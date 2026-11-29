@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "godot-mcp": {
+      "command": "/home/akitaonrails/Projects/rea-godot-streets-of-rage-2/tools/godot-mcp-server/node_modules/.bin/godot-mcp",
+      "args": []
+    }
+  }
+}

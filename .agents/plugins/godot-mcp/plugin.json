@@ -1,0 +1,4 @@
+{
+  "name": "godot-mcp",
+  "description": "Godot 4.7 MCP integration (@satelliteoflove/godot-mcp) for live editor control, scene inspection, input injection, and deterministic 60Hz frame-stepping."
+}

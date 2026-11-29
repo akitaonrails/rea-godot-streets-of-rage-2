@@ -1,0 +1,29 @@
+# Godot 4+ specific ignores
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+*.translation
+
+# Mono / C# ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# Copyrighted ROMs & large intermediate RE dumps
+roms/*.gen
+roms/*.md
+roms/*.bin
+roms/*.smd
+tools/.cache/
+tools/ghidra_proj/
+*.pyc
+__pycache__/
+.venv/
+node_modules/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*~
+*.swp
