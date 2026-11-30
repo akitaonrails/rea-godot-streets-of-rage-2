@@ -41,14 +41,18 @@
   "enemies": [
     {
       "stream": 0,
+      "section": 11,
       "rom_eid": "0x26",
       "name": "ABADEDE",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 352,
       "spawn_z": 196,
       "pal_line": 0,
       "tier": 0,
-      "hp_segments_raw": 0
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 0
     }
   ],
   "props": [

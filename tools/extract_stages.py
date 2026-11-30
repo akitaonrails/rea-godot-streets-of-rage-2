@@ -248,8 +248,8 @@ def main() -> None:
                     rec = rom[p : p + 0x18]
                     if rec[1] == fc44:
                         eid = rec[0]
-                        trigger_x = u16(rom, p + 6)
-                        spawn_x = u16(rom, p + 8)
+                        trigger_word = u16(rom, p + 6)
+                        spawn_x_signed = s16(rom, p + 8)
                         spawn_z = u16(rom, p + 10)
                         pal_line = (rec[3] & 0x30) >> 4
                         tier = rec[3] & 0x0F
@@ -258,10 +258,13 @@ def main() -> None:
                         enemies.append(
                             {
                                 "stream": stream_idx,
+                                "section": sec,
                                 "rom_eid": f"0x{eid:02X}",
                                 "name": name_str,
-                                "trigger_x": trigger_x,
-                                "spawn_x": spawn_x,
+                                "trigger_x": trigger_word if stream_idx == 0 else 0,
+                                "timer_sec": (trigger_word >> 8) if stream_idx == 1 else 0,
+                                "spawn_from_left": spawn_x_signed < 0,
+                                "spawn_x": spawn_x_signed,
                                 "spawn_z": max(136, min(210, spawn_z if 100 <= spawn_z <= 220 else 176)),
                                 "pal_line": pal_line,
                                 "tier": tier,
@@ -355,11 +358,24 @@ def main() -> None:
             areas_out.append(area_meta)
             area_counter += 1
 
-        # Re-save merged stage_meta.json files and compute wave lock points
+        # Re-save merged stage_meta.json files and compute authentic monotonic effective_trigger_x
         for am in areas_out:
-            # Sort enemies by trigger_x and derive camera scroll-lock X positions
-            am["enemies"].sort(key=lambda e: (e["trigger_x"], e["spawn_x"]))
-            locks = sorted({max(0, min(am["width_px"] - 320, e["trigger_x"])) for e in am["enemies"] if e["trigger_x"] > 0})
+            sec_list = sorted(set(e.get("section", 0) for e in am["enemies"]))
+            sec_rank = {s: idx for idx, s in enumerate(sec_list)}
+            max_w = max(320, am["width_px"] - 320)
+            for e in am["enemies"]:
+                sr = sec_rank.get(e.get("section", 0), 0)
+                base_x = int((sr / max(1, len(sec_list))) * max_w)
+                if e.get("stream") == 1:
+                    # Timer reinforcement: 0x99/0x95 at opening section -> immediate opening wave
+                    t_sec = int(e.get("timer_sec", 0))
+                    delay_x = max(0, (0x99 - t_sec) * 6) if t_sec > 0 else 64
+                    e["effective_trigger_x"] = min(max_w, base_x + delay_x)
+                else:
+                    tx = int(e.get("trigger_x", 0))
+                    e["effective_trigger_x"] = min(max_w, max(base_x, tx))
+            am["enemies"].sort(key=lambda e: (e["effective_trigger_x"], e.get("section", 0), 0 if e.get("rom_eid") == "0x08" else 1))
+            locks = sorted({e["effective_trigger_x"] for e in am["enemies"] if e["effective_trigger_x"] > 0})
             am["camera_locks_x"] = locks[:8]
             adir = stage_out_dir / f"area_{am['area_index']}"
             (adir / "stage_meta.json").write_text(json.dumps(am, indent=2) + "\n", encoding="utf-8")

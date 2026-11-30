@@ -49,124 +49,168 @@
   "enemies": [
     {
       "stream": 0,
+      "section": 0,
       "rom_eid": "0x08",
       "name": "GALSIA",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 320,
       "spawn_z": 154,
       "pal_line": 0,
       "tier": 0,
-      "hp_segments_raw": 0
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 0
     },
     {
       "stream": 0,
+      "section": 0,
       "rom_eid": "0x0A",
       "name": "Z",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 544,
       "spawn_z": 154,
       "pal_line": 1,
       "tier": 0,
-      "hp_segments_raw": 0
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 0
     },
     {
       "stream": 0,
+      "section": 0,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 720,
       "spawn_z": 200,
       "pal_line": 0,
       "tier": 2,
-      "hp_segments_raw": 0
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 0
     },
     {
       "stream": 0,
+      "section": 0,
       "rom_eid": "0x0A",
       "name": "Z",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 728,
       "spawn_z": 184,
       "pal_line": 1,
       "tier": 2,
-      "hp_segments_raw": 32
+      "hp_segments_raw": 32,
+      "effective_trigger_x": 0
+    },
+    {
+      "stream": 1,
+      "section": 0,
+      "rom_eid": "0x08",
+      "name": "B.T",
+      "trigger_x": 0,
+      "timer_sec": 128,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 18,
+      "effective_trigger_x": 150
     },
     {
       "stream": 0,
+      "section": 0,
       "rom_eid": "0x08",
       "name": "GALSIA",
       "trigger_x": 160,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 0,
-      "hp_segments_raw": 1
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 160
     },
     {
       "stream": 0,
+      "section": 0,
       "rom_eid": "0x14",
       "name": "MIST",
       "trigger_x": 256,
-      "spawn_x": 65416,
+      "timer_sec": 0,
+      "spawn_from_left": true,
+      "spawn_x": -120,
       "spawn_z": 192,
       "pal_line": 1,
       "tier": 0,
-      "hp_segments_raw": 33
-    },
-    {
-      "stream": 0,
-      "rom_eid": "0x14",
-      "name": "FOG",
-      "trigger_x": 456,
-      "spawn_x": 65416,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 0,
-      "hp_segments_raw": 1
+      "hp_segments_raw": 33,
+      "effective_trigger_x": 256
     },
     {
       "stream": 1,
+      "section": 0,
+      "rom_eid": "0x08",
+      "name": "B.T",
+      "trigger_x": 0,
+      "timer_sec": 101,
+      "spawn_from_left": true,
+      "spawn_x": -120,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 34,
+      "effective_trigger_x": 312
+    },
+    {
+      "stream": 1,
+      "section": 0,
       "rom_eid": "0x0A",
       "name": "Z",
-      "trigger_x": 21765,
-      "spawn_x": 65416,
+      "trigger_x": 0,
+      "timer_sec": 96,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 50,
+      "effective_trigger_x": 342
+    },
+    {
+      "stream": 1,
+      "section": 0,
+      "rom_eid": "0x0A",
+      "name": "Z",
+      "trigger_x": 0,
+      "timer_sec": 85,
+      "spawn_from_left": true,
+      "spawn_x": -120,
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
-      "hp_segments_raw": 66
+      "hp_segments_raw": 66,
+      "effective_trigger_x": 408
     },
     {
-      "stream": 1,
-      "rom_eid": "0x0A",
-      "name": "Z",
-      "trigger_x": 24581,
-      "spawn_x": 360,
+      "stream": 0,
+      "section": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 456,
+      "timer_sec": 0,
+      "spawn_from_left": true,
+      "spawn_x": -120,
       "spawn_z": 176,
-      "pal_line": 1,
+      "pal_line": 0,
       "tier": 0,
-      "hp_segments_raw": 50
-    },
-    {
-      "stream": 1,
-      "rom_eid": "0x08",
-      "name": "B.T",
-      "trigger_x": 25860,
-      "spawn_x": 65416,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 0,
-      "hp_segments_raw": 34
-    },
-    {
-      "stream": 1,
-      "rom_eid": "0x08",
-      "name": "B.T",
-      "trigger_x": 32771,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 0,
-      "hp_segments_raw": 18
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 456
     }
   ],
   "props": [
@@ -184,9 +228,12 @@
     }
   ],
   "camera_locks_x": [
+    150,
     160,
     256,
-    456,
-    2752
+    312,
+    342,
+    408,
+    456
   ]
 }

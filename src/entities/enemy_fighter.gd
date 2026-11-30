@@ -38,9 +38,13 @@ var active_attack_kd: bool = false
 var hit_players_this_swing: Array = []
 var thrown_collateral_dmg: int = 16
 var grabber: Node = null
+var guard_frames: int = 0
+var burst_shots_left: int = 0
+var burst_shot_timer: int = 0
 
 signal enemy_defeated(enemy: EnemyFighter)
 signal sfx_requested(slug: String)
+signal projectile_fired(kind: String, x: float, y: float, z: float, dir: int, speed: float, dmg: int, kd: bool)
 
 
 func init_enemy(eid_hex: String, custom_name: String, difficulty_name: String, tier_idx: int = 0) -> void:
@@ -119,6 +123,8 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 
 	if ai_cooldown > 0:
 		ai_cooldown -= 1
+	if guard_frames > 0:
+		guard_frames -= 1
 
 	var target: PlayerFighter = _find_nearest_player(players)
 
@@ -135,13 +141,21 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.ATTACK_ACTIVE
-				state_timer = 10
+				state_timer = 14 if enemy_slug in ["signal", "jet", "zamza", "abadede", "biker"] else 10
 				hit_players_this_swing.clear()
-				sfx_requested.emit("gun_shot" if enemy_slug == "mr_x" else "punch_swing")
+				_fire_class_projectile_if_applicable()
 		State.ATTACK_ACTIVE:
 			step_animation()
-			if enemy_slug in ["jet", "zamza", "abadede", "biker"]:
-				pos_x = clampf(pos_x + float(facing) * (walk_vx * 2.1), cam_min_x, cam_max_x)
+			if enemy_slug in ["signal", "jet", "zamza", "abadede", "r_bear", "biker"]:
+				var rush_mult := 3.0 if enemy_slug == "signal" else (2.4 if enemy_slug in ["jet", "zamza", "biker"] else 2.0)
+				pos_x = clampf(pos_x + float(facing) * (walk_vx * rush_mult), cam_min_x, cam_max_x)
+			if burst_shots_left > 0:
+				burst_shot_timer -= 1
+				if burst_shot_timer <= 0:
+					burst_shots_left -= 1
+					burst_shot_timer = 5
+					projectile_fired.emit("bullet", pos_x + float(facing) * 20.0, 48.0, pos_z, facing, 6.0, 12, false)
+					sfx_requested.emit("gun_shot")
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.IDLE_PAUSE
@@ -217,20 +231,37 @@ func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_mi
 		return
 
 	facing = 1 if target.pos_x >= pos_x else -1
-	var desired_range := 110.0 if enemy_slug == "mr_x" else (48.0 if is_boss else 36.0)
-	var desired_x := target.pos_x + float(flank_side) * desired_range
-	var dx := desired_x - pos_x
+	var dist_x := absf(target.pos_x - pos_x)
 	var dz := target.pos_z - pos_z
 
-	# Jet hovers slightly above ground
+	# Donovan & Zamza iconic anti-air reaction when player jumps nearby
+	if enemy_slug in ["donovan", "zamza"] and target.pos_y > 12.0 and dist_x <= 48.0 and absf(dz) <= 12.0 and ai_cooldown <= 10:
+		_begin_enemy_attack(true)
+		return
+
+	# Ranged/dash engagement distances per class
+	var desired_range := 40.0
+	match enemy_slug:
+		"mr_x": desired_range = 135.0
+		"particle": desired_range = 120.0
+		"jack", "ninja_kunai": desired_range = 105.0
+		"signal", "jet", "zamza", "abadede": desired_range = 88.0
+		"electra": desired_range = 72.0
+		"big_ben": desired_range = 68.0
+		_: desired_range = 48.0 if is_boss else 36.0
+
+	var desired_x := target.pos_x + float(flank_side) * desired_range
+	var dx := desired_x - pos_x
+
+	# Jet hovers above ground
 	if enemy_slug == "jet":
 		pos_y = 22.0 + sin(float(Time.get_ticks_msec()) * 0.006) * 4.0
 
-	var in_strike_x := absf(target.pos_x - pos_x) <= (desired_range + 10.0)
-	var in_strike_z := absf(dz) <= 9.0
+	var in_strike_x := dist_x <= (desired_range + 12.0)
+	var in_strike_z := absf(dz) <= 10.0
 
 	if in_strike_x and in_strike_z and ai_cooldown <= 0:
-		_begin_enemy_attack()
+		_begin_enemy_attack(false)
 		return
 
 	if absf(dx) > 4.0:
@@ -242,12 +273,32 @@ func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_mi
 	step_animation()
 
 
-func _begin_enemy_attack() -> void:
+func _fire_class_projectile_if_applicable() -> void:
+	match enemy_slug:
+		"mr_x":
+			burst_shots_left = 2 # +1 immediate = 3-round Thompson burst!
+			burst_shot_timer = 5
+			projectile_fired.emit("bullet", pos_x + float(facing) * 20.0, 48.0, pos_z, facing, 6.0, 12, false)
+			sfx_requested.emit("gun_shot")
+		"particle":
+			projectile_fired.emit("laser", pos_x + float(facing) * 20.0, 48.0, pos_z, facing, 6.5, 16, true)
+			sfx_requested.emit("laser_beam")
+		"big_ben":
+			projectile_fired.emit("fire", pos_x + float(facing) * 20.0, 42.0, pos_z, facing, 3.2, 16, true)
+			sfx_requested.emit("special_burst")
+		"jack", "ninja_kunai":
+			projectile_fired.emit("knife" if enemy_slug == "jack" else "kunai", pos_x + float(facing) * 18.0, 44.0, pos_z, facing, 4.8, 14, true)
+			sfx_requested.emit("knife_slash")
+		_:
+			sfx_requested.emit("punch_swing")
+
+
+func _begin_enemy_attack(is_anti_air: bool = false) -> void:
 	state = State.ATTACK_WINDUP
-	state_timer = 10 if is_boss else 14
-	active_attack_dmg = 16 if is_boss else 10
-	active_attack_reach = 115.0 if enemy_slug == "mr_x" else (54.0 if is_boss else 40.0)
-	active_attack_kd = is_boss
+	state_timer = 6 if is_anti_air else (10 if is_boss else 14)
+	active_attack_dmg = 16 if (is_boss or is_anti_air) else 10
+	active_attack_reach = 72.0 if enemy_slug == "electra" else (54.0 if is_boss else 42.0)
+	active_attack_kd = is_boss or is_anti_air or enemy_slug in ["signal", "electra", "biker"]
 
 	# Pull actual ROM attack hitbox if present
 	var attacks: Dictionary = enemy_data.get("attacks", {})
@@ -277,6 +328,13 @@ func get_active_hitbox() -> Dictionary:
 
 func take_hit(damage: int, knockdown: bool, attacker_x: float) -> bool:
 	if state in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN] or invuln_frames > 0:
+		return false
+	# Barbon & Shiva iconic guard-block against frontal non-knockdown standing jabs!
+	if enemy_slug in ["barbon", "shiva"] and not knockdown and state == State.APPROACH and signf(attacker_x - pos_x) == float(facing) and guard_frames == 0:
+		guard_frames = 20
+		hitstop_frames = 4
+		ai_cooldown = 4 # Immediate counter-kick window!
+		sfx_requested.emit("pipe_hit")
 		return false
 	var res := CombatResolver.resolve_strike(damage, knockdown, pos_y > 0.0 and enemy_slug != "jet", false, attacker_x, pos_x)
 	hp = maxi(0, hp - int(res["damage"]))

@@ -50,146 +50,198 @@
   "enemies": [
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x36",
       "name": "KUSANAGI",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 640,
       "spawn_z": 168,
       "pal_line": 0,
       "tier": 0,
-      "hp_segments_raw": 32
+      "hp_segments_raw": 32,
+      "effective_trigger_x": 0
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x34",
       "name": "HANZOU",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 708,
       "spawn_z": 168,
       "pal_line": 1,
       "tier": 0,
-      "hp_segments_raw": 0
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 0
+    },
+    {
+      "stream": 1,
+      "section": 4,
+      "rom_eid": "0x08",
+      "name": "JOSEPH",
+      "trigger_x": 0,
+      "timer_sec": 149,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 18,
+      "effective_trigger_x": 24
+    },
+    {
+      "stream": 1,
+      "section": 4,
+      "rom_eid": "0x08",
+      "name": "JOSEPH",
+      "trigger_x": 0,
+      "timer_sec": 144,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 34,
+      "effective_trigger_x": 54
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x08",
       "name": "GALSIA",
       "trigger_x": 60,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 3
+      "hp_segments_raw": 3,
+      "effective_trigger_x": 60
+    },
+    {
+      "stream": 1,
+      "section": 4,
+      "rom_eid": "0x0A",
+      "name": "GONZALEZ",
+      "trigger_x": 0,
+      "timer_sec": 133,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 50,
+      "effective_trigger_x": 120
+    },
+    {
+      "stream": 1,
+      "section": 4,
+      "rom_eid": "0x0A",
+      "name": "GONZALEZ",
+      "trigger_x": 0,
+      "timer_sec": 128,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 66,
+      "effective_trigger_x": 150
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x08",
       "name": "GALSIA",
       "trigger_x": 160,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 1
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 160
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x08",
       "name": "GALSIA",
       "trigger_x": 240,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 17
+      "hp_segments_raw": 17,
+      "effective_trigger_x": 240
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
       "trigger_x": 320,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 1
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 320
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x08",
       "name": "GALSIA",
       "trigger_x": 400,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 17
+      "hp_segments_raw": 17,
+      "effective_trigger_x": 400
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
       "trigger_x": 400,
-      "spawn_x": 360,
+      "timer_sec": 0,
+      "spawn_from_left": true,
+      "spawn_x": -40,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 1
+      "hp_segments_raw": 33,
+      "effective_trigger_x": 400
     },
     {
       "stream": 0,
+      "section": 4,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
       "trigger_x": 400,
-      "spawn_x": 65496,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 33
-    },
-    {
-      "stream": 1,
-      "rom_eid": "0x0A",
-      "name": "GONZALEZ",
-      "trigger_x": 32773,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 3,
-      "hp_segments_raw": 66
-    },
-    {
-      "stream": 1,
-      "rom_eid": "0x0A",
-      "name": "GONZALEZ",
-      "trigger_x": 34052,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 3,
-      "hp_segments_raw": 50
-    },
-    {
-      "stream": 1,
-      "rom_eid": "0x08",
-      "name": "JOSEPH",
-      "trigger_x": 36868,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 3,
-      "hp_segments_raw": 34
-    },
-    {
-      "stream": 1,
-      "rom_eid": "0x08",
-      "name": "JOSEPH",
-      "trigger_x": 38147,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 3,
-      "hp_segments_raw": 18
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 400
     }
   ],
   "props": [
@@ -213,11 +265,13 @@
     }
   ],
   "camera_locks_x": [
+    24,
+    54,
     60,
+    120,
+    150,
     160,
     240,
-    320,
-    400,
-    1984
+    320
   ]
 }

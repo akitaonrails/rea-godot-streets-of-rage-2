@@ -35,6 +35,7 @@ var p1: PlayerFighter
 var p2: PlayerFighter
 var active_enemies: Array[EnemyFighter] = []
 var active_pickups: Array[PickupItem] = []
+var active_props: Array[WorldProp] = []
 var active_projectiles: Array[Projectile] = []
 var active_fx: Array[VisualFX] = []
 var last_hit_enemy: EnemyFighter = null
@@ -139,6 +140,7 @@ func load_stage_area(stg: int, area: int) -> void:
 		c.queue_free()
 	active_enemies.clear()
 	active_pickups.clear()
+	active_props.clear()
 	active_projectiles.clear()
 	active_fx.clear()
 	p1 = null
@@ -174,16 +176,15 @@ func load_stage_area(stg: int, area: int) -> void:
 	_plane_a_low.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_low", "")))
 	_plane_a_high.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_high", "")))
 
-	# Prepare wave spawn queue & camera scroll locks
+	# Prepare wave spawn queue & camera scroll locks (using ROM effective_trigger_x order)
 	next_wave_queue.clear()
 	var raw_enemies: Array = area_meta.get("enemies", [])
 	for idx in range(raw_enemies.size()):
 		var e_rec: Dictionary = raw_enemies[idx].duplicate()
-		# Normalize trigger_x across playable stage width
-		var raw_tx := float(e_rec.get("trigger_x", 0))
-		if raw_tx > stage_width_px - 320.0:
-			raw_tx = float(idx) / maxf(1.0, float(raw_enemies.size())) * maxf(0.0, stage_width_px - 340.0)
-		e_rec["_norm_trigger_x"] = raw_tx
+		var eff_tx := float(e_rec.get("effective_trigger_x", e_rec.get("trigger_x", 0)))
+		if eff_tx > stage_width_px - 320.0:
+			eff_tx = float(idx) / maxf(1.0, float(raw_enemies.size())) * maxf(0.0, stage_width_px - 340.0)
+		e_rec["_norm_trigger_x"] = eff_tx
 		next_wave_queue.append(e_rec)
 	next_wave_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["_norm_trigger_x"]) < float(b["_norm_trigger_x"]))
 
@@ -233,9 +234,28 @@ func load_stage_area(stg: int, area: int) -> void:
 		p2.invuln_frames = 30
 		sound_driver.play_bgm("duel_theme")
 	else:
-		# Spawn initial pickups/weapons on the street
-		_spawn_pickup("knife", true, 16, minf(stage_width_px - 80.0, 220.0), 182.0)
-		_spawn_pickup("apple", false, 32, minf(stage_width_px - 60.0, maxf(260.0, stage_width_px * 0.5)), 166.0)
+		# Spawn destructible ROM stage props (oil drums, phone booths, crates)
+		var raw_props: Array = area_meta.get("props", [])
+		var placed_x: Array[float] = []
+		var max_props := mini(8, raw_props.size())
+		for pidx in range(max_props):
+			var prec: Dictionary = raw_props[pidx]
+			var px := clampf(float(prec.get("x", 180 + pidx * 160)), 160.0, maxf(180.0, stage_width_px - 80.0))
+			if pidx == 0 and stage_width_px >= 320.0:
+				px = minf(px, 210.0)
+			# Avoid exact overlap when multiple subsections shared a local X coordinate
+			for prev_x in placed_x:
+				if absf(px - prev_x) < 64.0:
+					px = clampf(prev_x + 140.0, 160.0, maxf(180.0, stage_width_px - 80.0))
+			placed_x.append(px)
+			var pz := clampf(float(prec.get("z", z_min + 12.0)), z_min, z_max)
+			var prop := WorldProp.new()
+			prop.init_prop(String(prec.get("rom_oid", "0x4C")), px, pz, int(prec.get("drop_id", 2)))
+			prop.prop_broken.connect(_on_prop_broken)
+			_entities_root.add_child(prop)
+			active_props.append(prop)
+		# Spawn initial ground pickup/weapon
+		_spawn_pickup("knife", true, 16, minf(stage_width_px - 80.0, 240.0), 188.0)
 		sound_driver.play_stage_bgm(stage_num)
 	_update_camera_and_parallax()
 
@@ -263,6 +283,18 @@ func _on_player_weapon_thrown(player: PlayerFighter, wslug: String, x: float, y:
 
 func _on_player_weapon_dropped(wslug: String, drops_left: int, x: float, z: float) -> void:
 	_spawn_pickup(wslug, true, 16, clampf(x, camera_x + 16.0, camera_x + 304.0), clampf(z, z_min, z_max), drops_left)
+
+
+func _on_prop_broken(prop: WorldProp, drop_info: Dictionary) -> void:
+	sound_driver.play_sfx("barrel_break")
+	_spawn_fx(prop.pos_x, 18.0, prop.pos_z, true)
+	_spawn_pickup(
+		String(drop_info.get("slug", "apple")),
+		bool(drop_info.get("is_weapon", false)),
+		int(drop_info.get("value", 32)),
+		prop.pos_x,
+		prop.pos_z
+	)
 
 
 func _spawn_fx(x: float, y: float, z: float, heavy: bool = false) -> void:
@@ -319,6 +351,14 @@ func step_simulation_frame() -> void:
 
 	# Spawn wave enemies whose trigger_x <= camera_x + 280 (capped at 6 active simultaneously)
 	_process_wave_spawner()
+
+	# Step Destructible Props
+	var kept_props: Array[WorldProp] = []
+	for prop in active_props:
+		if is_instance_valid(prop) and not prop.broken:
+			prop.step_prop()
+			kept_props.append(prop)
+	active_props = kept_props
 
 	# Step Enemies
 	var alive_enemies: Array[EnemyFighter] = []
@@ -401,13 +441,16 @@ func _process_wave_spawner() -> void:
 		var ename := String(nxt.get("name", ""))
 		var tier := int(nxt.get("tier", 0))
 		en.init_enemy(eid_hex, ename, diff_name, tier)
-		# Enter cleanly from right or left screen edge
-		var from_left := (int(nxt.get("stream", 0)) == 1) and camera_x > 32.0
+		# Enter cleanly from right or left screen edge per ROM spawn_from_left
+		var from_left := bool(nxt.get("spawn_from_left", int(nxt.get("stream", 0)) == 1)) and camera_x > 32.0
 		en.pos_x = (camera_x - 16.0) if from_left else (camera_x + 332.0)
 		en.pos_z = clampf(float(nxt.get("spawn_z", 176.0)), z_min, z_max)
 		en.facing = 1 if from_left else -1
 		en.enemy_defeated.connect(_on_enemy_defeated)
 		en.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
+		en.projectile_fired.connect(func(kind: String, x: float, y: float, z: float, dir: int, spd: float, dmg: int, kd: bool) -> void:
+			spawn_projectile(kind, x, y, z, dir, spd, dmg, kd, false, 0)
+		)
 		_entities_root.add_child(en)
 		active_enemies.append(en)
 		if en.is_boss:
@@ -438,6 +481,20 @@ func _resolve_all_combat(players: Array) -> void:
 					last_hit_enemy = en
 					session.add_score(p.player_index, 50)
 					_spawn_fx((p.pos_x + en.pos_x) * 0.5, maxf(p.pos_y, en.pos_y) + 46.0, en.pos_z, kd or dmg >= 16)
+		# Players hitting Destructible Props
+		for prop in active_props:
+			if not is_instance_valid(prop) or prop.broken or prop in p.hit_targets_this_swing:
+				continue
+			if CombatResolver.check_hit_overlap(
+				p.pos_x, p.pos_y, p.pos_z, p.facing,
+				float(hb.get("reach_x", 44.0)), float(hb.get("offset_y", 52.0)),
+				prop.pos_x, 0.0, prop.pos_z, 14.0, 48.0, false
+			):
+				if prop.take_hit():
+					p.register_hit_landed(prop)
+					p.hitstop_frames = 3
+					sound_driver.play_sfx("hit_light")
+					_spawn_fx(prop.pos_x, 22.0, prop.pos_z, false)
 
 	# 2. Enemies hitting Players
 	for en in active_enemies:

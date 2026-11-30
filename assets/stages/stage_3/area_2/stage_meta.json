@@ -81,69 +81,93 @@
   "enemies": [
     {
       "stream": 0,
+      "section": 2,
       "rom_eid": "0x12",
       "name": "Y.SIGNAL",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 440,
       "spawn_z": 184,
       "pal_line": 0,
       "tier": 2,
-      "hp_segments_raw": 0
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 0
     },
     {
       "stream": 0,
+      "section": 2,
       "rom_eid": "0x12",
       "name": "R.SIGNAL",
       "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 464,
       "spawn_z": 200,
       "pal_line": 1,
       "tier": 2,
-      "hp_segments_raw": 0
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 0
     },
     {
       "stream": 0,
+      "section": 2,
       "rom_eid": "0x08",
       "name": "GALSIA",
       "trigger_x": 160,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 1
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 160
     },
     {
       "stream": 0,
+      "section": 2,
       "rom_eid": "0x08",
       "name": "JOSEPH",
       "trigger_x": 240,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 3,
-      "hp_segments_raw": 33
+      "hp_segments_raw": 33,
+      "effective_trigger_x": 240
     },
     {
       "stream": 0,
+      "section": 2,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
       "trigger_x": 320,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
-      "hp_segments_raw": 33
+      "hp_segments_raw": 33,
+      "effective_trigger_x": 320
     },
     {
       "stream": 0,
+      "section": 2,
       "rom_eid": "0x0A",
       "name": "GONZALEZ",
       "trigger_x": 400,
+      "timer_sec": 0,
+      "spawn_from_left": false,
       "spawn_x": 360,
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 3,
-      "hp_segments_raw": 1
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 400
     }
   ],
   "props": [],
