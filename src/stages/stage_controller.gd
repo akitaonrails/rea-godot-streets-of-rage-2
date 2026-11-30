@@ -35,8 +35,15 @@ var p1: PlayerFighter
 var p2: PlayerFighter
 var active_enemies: Array[EnemyFighter] = []
 var active_pickups: Array[PickupItem] = []
+var active_projectiles: Array[Projectile] = []
 var active_fx: Array[VisualFX] = []
 var last_hit_enemy: EnemyFighter = null
+
+# True 2P Duel Mode state (Best of 3 rounds, locked 1-screen arena)
+var duel_p1_wins: int = 0
+var duel_p2_wins: int = 0
+var duel_round_reset_timer: int = 0
+var duel_banner: String = ""
 
 # Optional test input overrides (when >= 0, bypasses OS Input polling for deterministic testing)
 var test_input_p1: int = -1
@@ -132,9 +139,12 @@ func load_stage_area(stg: int, area: int) -> void:
 		c.queue_free()
 	active_enemies.clear()
 	active_pickups.clear()
+	active_projectiles.clear()
 	active_fx.clear()
 	p1 = null
 	p2 = null
+	duel_round_reset_timer = 0
+	duel_banner = ""
 
 	area_meta = AssetRegistry.get_stage_area_meta(stage_num, area_idx)
 	stage_width_px = maxf(320.0, float(area_meta.get("width_px", 1536)))
@@ -185,44 +195,74 @@ func load_stage_area(stg: int, area: int) -> void:
 		lx += lock_step
 	pending_locks_x.append(maxf(0.0, stage_width_px - 320.0))
 
-	# Spawn Players
+	# Spawn Players (1P / 2P Co-op / True 2P Duel Arena)
 	p1 = PlayerFighter.new()
 	p1.name = "Player1"
-	p1.pos_x = 72.0
-	p1.pos_z = 172.0
+	p1.pos_x = 90.0 if session.is_duel_mode else 72.0
+	p1.pos_z = 176.0 if session.is_duel_mode else 172.0
 	p1.facing = 1
+	p1.is_duel_mode = session.is_duel_mode
 	p1.init_character(1, session.p1_char)
 	p1.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
 	p1.voice_requested.connect(func(v: String) -> void: sound_driver.play_voice(v))
+	p1.weapon_thrown.connect(_on_player_weapon_thrown)
+	p1.weapon_dropped.connect(_on_player_weapon_dropped)
 	p1.player_ko.connect(_on_player_ko)
 	_entities_root.add_child(p1)
 
-	if session.num_players == 2:
+	if session.num_players == 2 or session.is_duel_mode:
 		p2 = PlayerFighter.new()
 		p2.name = "Player2"
-		p2.pos_x = 56.0
-		p2.pos_z = 192.0
-		p2.facing = 1
+		p2.pos_x = 230.0 if session.is_duel_mode else 56.0
+		p2.pos_z = 176.0 if session.is_duel_mode else 192.0
+		p2.facing = -1 if session.is_duel_mode else 1
+		p2.is_duel_mode = session.is_duel_mode
 		p2.init_character(2, session.p2_char)
 		p2.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
 		p2.voice_requested.connect(func(v: String) -> void: sound_driver.play_voice(v))
+		p2.weapon_thrown.connect(_on_player_weapon_thrown)
+		p2.weapon_dropped.connect(_on_player_weapon_dropped)
 		p2.player_ko.connect(_on_player_ko)
 		_entities_root.add_child(p2)
 
-	# Spawn initial pickups/weapons on the street (e.g., knife + apple per area)
-	_spawn_pickup("knife", true, 16, minf(stage_width_px - 80.0, 220.0), 182.0)
-	_spawn_pickup("apple", false, 32, minf(stage_width_px - 60.0, maxf(260.0, stage_width_px * 0.5)), 166.0)
-
-	# Start stage BGM
-	sound_driver.play_stage_bgm(stage_num)
+	if session.is_duel_mode:
+		next_wave_queue.clear()
+		pending_locks_x.clear()
+		camera_lock_active = true
+		p1.invuln_frames = 30
+		p2.invuln_frames = 30
+		sound_driver.play_bgm("duel_theme")
+	else:
+		# Spawn initial pickups/weapons on the street
+		_spawn_pickup("knife", true, 16, minf(stage_width_px - 80.0, 220.0), 182.0)
+		_spawn_pickup("apple", false, 32, minf(stage_width_px - 60.0, maxf(260.0, stage_width_px * 0.5)), 166.0)
+		sound_driver.play_stage_bgm(stage_num)
 	_update_camera_and_parallax()
 
 
-func _spawn_pickup(slug: String, is_weapon: bool, val: int, x: float, z: float) -> void:
+func _spawn_pickup(slug: String, is_weapon: bool, val: int, x: float, z: float, drops_left: int = 3) -> void:
 	var item := PickupItem.new()
-	item.init_item(slug, is_weapon, val, x, z)
+	item.init_item(slug, is_weapon, val, x, z, drops_left)
 	_entities_root.add_child(item)
 	active_pickups.append(item)
+
+
+func spawn_projectile(kind: String, x: float, y: float, z: float, dir: int, speed: float, dmg: int, kd: bool, is_player_owned: bool, p_idx: int = 1) -> Projectile:
+	var proj := Projectile.new()
+	proj.init_projectile(kind, x, y, z, dir, speed, dmg, kd, is_player_owned, p_idx)
+	_entities_root.add_child(proj)
+	active_projectiles.append(proj)
+	return proj
+
+
+func _on_player_weapon_thrown(player: PlayerFighter, wslug: String, x: float, y: float, z: float, dir: int) -> void:
+	var spd := 5.5 if wslug == "kunai" else (5.0 if wslug == "knife" else 4.25)
+	var dmg := 22 if wslug == "kunai" else (20 if wslug == "knife" else 28)
+	spawn_projectile(wslug, x, y, z, dir, spd, dmg, true, true, player.player_index)
+
+
+func _on_player_weapon_dropped(wslug: String, drops_left: int, x: float, z: float) -> void:
+	_spawn_pickup(wslug, true, 16, clampf(x, camera_x + 16.0, camera_x + 304.0), clampf(z, z_min, z_max), drops_left)
 
 
 func _spawn_fx(x: float, y: float, z: float, heavy: bool = false) -> void:
@@ -289,7 +329,37 @@ func step_simulation_frame() -> void:
 				alive_enemies.append(en)
 	active_enemies = alive_enemies
 
-	# Resolve Combat Collisions (Player -> Enemy & Enemy -> Player)
+	# Step Projectiles (Player thrown weapons & Enemy/Boss bullets/fire/lasers)
+	var kept_proj: Array[Projectile] = []
+	for pr in active_projectiles:
+		if not is_instance_valid(pr):
+			continue
+		if not pr.step_projectile(cam_min_x, cam_max_x):
+			continue
+		var hit_something := false
+		if pr.from_player:
+			for en in active_enemies:
+				if en.hp > 0 and absf(pr.pos_z - en.pos_z) <= 12.0 and absf(pr.pos_x - en.pos_x) <= (en.hurt_half_w + 8.0) and pr.pos_y <= en.hurt_height_y + 12.0:
+					if en.take_hit(pr.damage, pr.knockdown, pr.pos_x):
+						last_hit_enemy = en
+						session.add_score(pr.owner_player_idx, 100)
+						_spawn_fx(pr.pos_x, pr.pos_y, pr.pos_z, true)
+						hit_something = true
+						break
+		else:
+			for p in players:
+				if p is PlayerFighter and p.hp > 0 and absf(pr.pos_z - p.pos_z) <= 12.0 and absf(pr.pos_x - p.pos_x) <= (p.hurt_half_w + 6.0) and pr.pos_y <= p.hurt_height_y + 12.0:
+					if p.take_hit(pr.damage, pr.knockdown, pr.pos_x, false):
+						_spawn_fx(pr.pos_x, pr.pos_y, pr.pos_z, pr.knockdown)
+						hit_something = true
+						break
+		if hit_something:
+			pr.queue_free()
+		else:
+			kept_proj.append(pr)
+	active_projectiles = kept_proj
+
+	# Resolve Combat Collisions (Player -> Enemy, Enemy -> Player, and 2P PvP / Friendly Fire)
 	_resolve_all_combat(players)
 
 	# Step Visual FX
@@ -308,8 +378,10 @@ func step_simulation_frame() -> void:
 	_check_area_completion()
 
 	var banner := ""
-	if banner_timer > 0:
-		banner = "ROUND %d  AREA %d" % [stage_num, area_idx + 1]
+	if duel_banner != "":
+		banner = duel_banner
+	elif banner_timer > 0:
+		banner = "DUEL!  P1 %d - %d P2" % [duel_p1_wins, duel_p2_wins] if session.is_duel_mode else ("ROUND %d  AREA %d" % [stage_num, area_idx + 1])
 	elif area_cleared:
 		banner = "AREA CLEAR!"
 
@@ -390,6 +462,28 @@ func _resolve_all_combat(players: Array) -> void:
 					_spawn_fx((en.pos_x + p.pos_x) * 0.5, p.pos_y + 44.0, p.pos_z, ekd)
 
 
+	# 3. Player vs Player (100% damage in 2P Duel; 25% friendly fire in 2P Co-op per ROM 0x004DCE)
+	if p1 != null and p2 != null and p1.hp > 0 and p2.hp > 0:
+		for pair in [[p1, p2], [p2, p1]]:
+			var att: PlayerFighter = pair[0]
+			var def: PlayerFighter = pair[1]
+			var phb: Dictionary = att.get_active_hitbox()
+			if phb.is_empty() or def in att.hit_targets_this_swing:
+				continue
+			if CombatResolver.check_hit_overlap(
+				att.pos_x, att.pos_y, att.pos_z, att.facing,
+				float(phb.get("reach_x", 40.0)), float(phb.get("offset_y", 52.0)),
+				def.pos_x, def.pos_y, def.pos_z, def.hurt_half_w, def.hurt_height_y, true
+			):
+				var pdmg := int(phb.get("damage", 8))
+				var pkd := bool(phb.get("knockdown", false))
+				var is_ff := not session.is_duel_mode
+				if def.take_hit(pdmg, pkd, att.pos_x, is_ff):
+					att.register_hit_landed(def)
+					att.hitstop_frames = CombatResolver.compute_hitstop_frames(pdmg)
+					_spawn_fx((att.pos_x + def.pos_x) * 0.5, def.pos_y + 44.0, def.pos_z, pkd)
+
+
 func _update_camera_and_parallax() -> void:
 	if p1 == null:
 		return
@@ -416,6 +510,16 @@ func _update_camera_and_parallax() -> void:
 
 
 func _check_area_completion() -> void:
+	if session.is_duel_mode:
+		if duel_round_reset_timer > 0:
+			duel_round_reset_timer -= 1
+			if duel_round_reset_timer == 0:
+				if duel_p1_wins >= 2 or duel_p2_wins >= 2:
+					stage_completed.emit(stage_num)
+				else:
+					load_stage_area(stage_num, area_idx)
+		return
+
 	if area_cleared:
 		area_clear_delay -= 1
 		if area_clear_delay <= 0:
@@ -442,6 +546,17 @@ func _on_enemy_defeated(enemy: EnemyFighter) -> void:
 
 
 func _on_player_ko(player: PlayerFighter) -> void:
+	if session.is_duel_mode:
+		if player.player_index == 1:
+			duel_p2_wins += 1
+			duel_banner = "P2 WINS ROUND! (%d-%d)" % [duel_p1_wins, duel_p2_wins]
+		else:
+			duel_p1_wins += 1
+			duel_banner = "P1 WINS ROUND! (%d-%d)" % [duel_p1_wins, duel_p2_wins]
+		duel_round_reset_timer = 90
+		sound_driver.play_bgm("stage_clear", true)
+		return
+
 	if player.player_index == 1:
 		session.p1_lives -= 1
 		if session.p1_lives >= 0:

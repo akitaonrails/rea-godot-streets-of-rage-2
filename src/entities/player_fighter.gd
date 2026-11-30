@@ -54,10 +54,26 @@ var grab_hits_done: int = 0
 var held_weapon_slug: String = ""
 var held_weapon_drops_left: int = 3
 
+# Exact verified ROM non-attack animation IDs (common across Max, Axel, Blaze, Skate)
+const ANIM_IDLE: int = 0x00
+const ANIM_WALK: int = 0x02
+const ANIM_SQUAT_DASH: int = 0x04
+const ANIM_JUMP: int = 0x06
+const ANIM_GRAB_FRONT: int = 0x08
+const ANIM_GRAB_BACK: int = 0x0A
+const ANIM_PICKUP: int = 0x0C
+const ANIM_HITSTUN: int = 0x10
+const ANIM_KNOCKDOWN: int = 0x14
+const ANIM_LYING: int = 0x16
+const ANIM_WAKEUP: int = 0x18
+
+var is_duel_mode: bool = false
+
 # Signals for StageController & SoundDriver
 signal sfx_requested(slug: String)
 signal voice_requested(voice_id: String)
 signal weapon_thrown(player: PlayerFighter, weapon_slug: String, x: float, y: float, z: float, dir: int)
+signal weapon_dropped(weapon_slug: String, drops_left: int, x: float, z: float)
 signal player_ko(player: PlayerFighter)
 
 
@@ -110,7 +126,7 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 				state = State.JUMP_AIR
 				vel_y = jump_vy0
 				air_attack_used = false
-				play_anim(0x0A, false, true)
+				play_anim(ANIM_JUMP, false, true)
 				sfx_requested.emit("jump_whoosh")
 		State.JUMP_AIR:
 			_step_jump_air(z_min, z_max, cam_min_x, cam_max_x)
@@ -127,20 +143,20 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 				facing = -facing
 				state = State.GRAB_BACK
 				state_timer = 120
-				play_anim(0x16, true, true)
+				play_anim(ANIM_GRAB_BACK, true, true)
 		State.THROW:
 			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
 				is_vulnerable = true
 				state = State.IDLE
-				play_anim(0x00, true, true)
+				play_anim(ANIM_IDLE, true, true)
 		State.HITSTUN:
 			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.IDLE
-				play_anim(0x00, true, true)
+				play_anim(ANIM_IDLE, true, true)
 		State.KNOCKDOWN:
 			step_animation()
 			# Ukemi safe landing (ROM 0x00C32A: UP + C right before landing)
@@ -150,20 +166,24 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 				vel_y = 0.0
 				invuln_frames = 30
 				state = State.IDLE
-				play_anim(0x00, true, true)
+				play_anim(ANIM_IDLE, true, true)
 			elif step_knockdown_arc(z_min, z_max, cam_min_x, cam_max_x):
 				if hp <= 0:
 					state = State.KO
+					play_anim(ANIM_LYING, false, true)
 					player_ko.emit(self)
 				else:
 					state = State.LYING
 					lie_timer = 45
+					play_anim(ANIM_LYING, false, true)
 		State.LYING:
 			lie_timer -= 1
+			if lie_timer == 12:
+				play_anim(ANIM_WAKEUP, false, true)
 			if lie_timer <= 0:
-				invuln_frames = 60 # ROM 0x00C452 wakeup i-frames
+				invuln_frames = 30 if is_duel_mode else 60 # ROM 0x00C452 wakeup i-frames
 				state = State.IDLE
-				play_anim(0x00, true, true)
+				play_anim(ANIM_IDLE, true, true)
 		State.KO:
 			pass
 
@@ -207,32 +227,38 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 	if input_buf.is_just_pressed(InputBuffer.BIT_C):
 		state = State.JUMP_SQUAT
 		state_timer = 4 # ROM 0x00BDB0 4-frame pre-jump squat
-		vel_x = float(input_buf.get_horizontal_axis()) * walk_vx
+		var cur_spd := dash_vx if (state == State.DASH and dash_vx > 0.0) else walk_vx
+		vel_x = float(input_buf.get_horizontal_axis()) * cur_spd
 		vel_z = 0.0
-		play_anim(0x08, false, true)
+		play_anim(ANIM_SQUAT_DASH, false, true)
 		return
 
-	# 5. Check Attack / Weapon Swing (B)
+	# 5. Check Attack / Weapon Swing or Throw (B)
 	if input_buf.is_just_pressed(InputBuffer.BIT_B):
 		if held_weapon_slug != "":
-			_start_weapon_attack()
+			_start_weapon_attack(enemies)
 		else:
 			_start_combo_attack()
 		return
 
-	# 6. Movement (D-pad)
+	# 6. Movement (D-pad + Skate's continuous rollerblade dash →→ hold!)
 	var hx := input_buf.get_horizontal_axis()
 	var vz := input_buf.get_vertical_axis()
+	var dash_dir := input_buf.get_double_tap_held_dir()
 	if hx != 0:
 		facing = hx
 
-	if hx != 0 or vz != 0:
-		var spd_x := dash_vx if (state == State.DASH and dash_vx > 0.0) else walk_vx
-		pos_x = clampf(pos_x + float(hx) * spd_x, cam_min_x, cam_max_x)
+	if dash_vx > 0.0 and dash_dir != 0 and hx == dash_dir:
+		state = State.DASH
+		pos_x = clampf(pos_x + float(hx) * dash_vx, cam_min_x, cam_max_x)
 		pos_z = clampf(pos_z + float(vz) * walk_vz, z_min, z_max)
-		if state == State.IDLE:
-			state = State.WALK
-		play_anim(0x02, true, false)
+		play_anim(ANIM_SQUAT_DASH, true, false)
+		step_animation()
+	elif hx != 0 or vz != 0:
+		pos_x = clampf(pos_x + float(hx) * walk_vx, cam_min_x, cam_max_x)
+		pos_z = clampf(pos_z + float(vz) * walk_vz, z_min, z_max)
+		state = State.WALK
+		play_anim(ANIM_WALK, true, false)
 		step_animation()
 
 		# Auto-grab check when walking directly into a standing enemy (ROM front grab)
@@ -243,7 +269,7 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 					return
 	else:
 		state = State.IDLE
-		play_anim(0x00, true, false)
+		play_anim(ANIM_IDLE, true, false)
 		step_animation()
 
 
@@ -284,7 +310,33 @@ func _start_combo_attack() -> void:
 	sfx_requested.emit("punch_swing")
 
 
-func _start_weapon_attack() -> void:
+func _start_weapon_attack(enemies: Array = []) -> void:
+	# Authentic SoR2 Knife/Kunai behavior:
+	# Blaze stabs up close; Axel/Max/Skate throw Knife/Kunai when no enemy is within 48px (or when holding forward)
+	var enemy_close := false
+	for en in enemies:
+		if en != null and is_instance_valid(en) and en.hp > 0:
+			if absf(en.pos_x - pos_x) <= 52.0 and absf(en.pos_z - pos_z) <= 12.0:
+				enemy_close = true
+				break
+
+	var should_throw := false
+	if held_weapon_slug in ["knife", "kunai"]:
+		if char_slug == "blaze":
+			should_throw = (not enemy_close) and (input_buf.get_horizontal_axis() == facing)
+		else:
+			should_throw = not enemy_close
+	elif input_buf.is_held(InputBuffer.BIT_RIGHT if facing > 0 else InputBuffer.BIT_LEFT) and input_buf.is_held(InputBuffer.BIT_DOWN):
+		should_throw = true
+
+	if should_throw:
+		var wslug := held_weapon_slug
+		held_weapon_slug = ""
+		_start_move("weapon_throw_knife" if wslug in ["knife", "kunai"] else "weapon_throw_heavy", State.ATTACK)
+		weapon_thrown.emit(self, wslug, pos_x + float(facing) * 16.0, pos_y + 44.0, pos_z, facing)
+		sfx_requested.emit("knife_slash")
+		return
+
 	var key := "weapon_knife_stab"
 	match held_weapon_slug:
 		"pipe": key = "weapon_pipe_swing"
@@ -356,7 +408,7 @@ func _enter_front_grab(enemy: Node) -> void:
 	state = State.GRAB_FRONT
 	state_timer = 150
 	enemy.set_grabbed(self, true)
-	play_anim(0x14, true, true)
+	play_anim(ANIM_GRAB_FRONT, true, true)
 
 
 func _step_grab_state(_enemies: Array) -> void:
@@ -446,16 +498,24 @@ func take_hit(damage: int, knockdown: bool, attacker_x: float, is_coop_ff: bool 
 	current_move_key = ""
 	current_move_data = {}
 
+	# ROM $72 weapon drop-on-hit: taking damage knocks held weapon onto the street (despawns after 3 drops)
+	if held_weapon_slug != "":
+		var dropped := held_weapon_slug
+		held_weapon_slug = ""
+		held_weapon_drops_left -= 1
+		if held_weapon_drops_left > 0:
+			weapon_dropped.emit(dropped, held_weapon_drops_left, pos_x - float(facing) * 14.0, pos_z)
+
 	if hp <= 0 or bool(res["knockdown"]):
 		state = State.KNOCKDOWN
 		knocked_down_bounced = false
 		vel_y = float(res["launch_vy"])
 		vel_x = (3.0 if hp <= 0 else 2.0) * float(res["push_dir"])
-		play_anim(0x1E, false, true)
+		play_anim(ANIM_KNOCKDOWN, false, true)
 		sfx_requested.emit("ko_fall" if hp <= 0 else "hit_knockdown")
 	else:
 		state = State.HITSTUN
 		state_timer = int(res["hitstun_frames"])
-		play_anim(0x1C, false, true)
+		play_anim(ANIM_HITSTUN, false, true)
 		sfx_requested.emit("hit_light")
 	return true

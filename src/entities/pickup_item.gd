@@ -5,15 +5,17 @@ extends Node2D
 var item_slug: String = "apple"
 var is_weapon: bool = false
 var value: int = 32
+var drops_left: int = 3
 var pos_x: float = 0.0
 var pos_z: float = 176.0
 var _sprite: Sprite2D
 
 
-func init_item(slug: String, weapon: bool, val: int, x: float, z: float) -> void:
+func init_item(slug: String, weapon: bool, val: int, x: float, z: float, p_drops_left: int = 3) -> void:
 	item_slug = slug
 	is_weapon = weapon
 	value = val
+	drops_left = p_drops_left
 	pos_x = x
 	pos_z = z
 	position = Vector2(roundf(pos_x), roundf(pos_z))
@@ -36,7 +38,7 @@ func try_collect(player: PlayerFighter, session: GameSession) -> bool:
 	if is_weapon:
 		if player.held_weapon_slug == "":
 			player.held_weapon_slug = item_slug
-			player.held_weapon_drops_left = 3
+			player.held_weapon_drops_left = drops_left
 			queue_free()
 			return true
 		return false

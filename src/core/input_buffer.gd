@@ -146,6 +146,11 @@ func consume_back_attack_chord() -> bool:
 	return false
 
 
+## Returns -1 (left) or +1 (right) if player is currently holding a double-tap horizontal dash (Skate).
+func get_double_tap_held_dir() -> int:
+	return _double_tap_active_dir
+
+
 ## Returns -1 (left) or +1 (right) if player triggered Blitz (→ → + B), and consumes double-tap.
 func consume_blitz_attack() -> int:
 	if _double_tap_active_dir != 0 and is_just_pressed(BIT_B):
