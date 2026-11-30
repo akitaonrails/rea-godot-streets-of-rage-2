@@ -1,0 +1,502 @@
+class_name StageController
+extends Node2D
+## Runs any Streets of Rage 2 Round (1..8) & Area (0..N) at deterministic 60 Hz:
+##   - Renders VDP Backdrop, Parallax Plane B, Plane A Low (P=0), Entities (Z-sorted), Plane A High (P=1)
+##   - Enforces walkable Z-bounds, camera scroll locks, and max-6 simultaneous ROM enemy wave spawning
+##   - Runs 1:1 CombatResolver hit/hurt/grab/throw collision between Players, Enemies, and Pickups
+##   - Supports both live keyboard/gamepad input and deterministic injected test masks
+
+const MAX_ACTIVE_ENEMIES: int = 6
+
+var session: GameSession
+var sound_driver: SoundDriver
+var hud: ArcadeHUD
+
+var stage_num: int = 1
+var area_idx: int = 0
+var area_meta: Dictionary = {}
+var stage_width_px: float = 1536.0
+var z_min: float = 136.0
+var z_max: float = 212.0
+var parallax_ratio_x: float = 0.5
+
+var camera_x: float = 0.0
+var camera_lock_active: bool = false
+var pending_locks_x: Array[float] = []
+var next_wave_queue: Array[Dictionary] = []
+var area_cleared: bool = false
+var area_clear_delay: int = 0
+var banner_timer: int = 90
+var timer_sub_ticks: int = 0
+var frame_counter: int = 0
+
+var p1: PlayerFighter
+var p2: PlayerFighter
+var active_enemies: Array[EnemyFighter] = []
+var active_pickups: Array[PickupItem] = []
+var active_fx: Array[VisualFX] = []
+var last_hit_enemy: EnemyFighter = null
+
+# Optional test input overrides (when >= 0, bypasses OS Input polling for deterministic testing)
+var test_input_p1: int = -1
+var test_input_p2: int = -1
+var manual_step_only: bool = false
+
+var _world_root: Node2D
+var _backdrop: ColorRect
+var _plane_b_root: Node2D
+var _plane_a_low: Sprite2D
+var _entities_root: Node2D
+var _plane_a_high: Sprite2D
+
+signal area_completed(stage: int, area: int)
+signal stage_completed(stage: int)
+signal all_players_ko()
+
+
+func _ready() -> void:
+	_ensure_scene_nodes()
+	if session == null:
+		session = GameSession.new()
+		load_stage_area(session.current_stage, session.current_area)
+
+
+func _ensure_scene_nodes() -> void:
+	if _world_root != null:
+		return
+	_backdrop = ColorRect.new()
+	_backdrop.name = "Backdrop"
+	_backdrop.position = Vector2.ZERO
+	_backdrop.size = Vector2(320, 224)
+	_backdrop.z_index = -300
+	add_child(_backdrop)
+
+	_plane_b_root = Node2D.new()
+	_plane_b_root.name = "PlaneB"
+	_plane_b_root.z_index = -200
+	add_child(_plane_b_root)
+
+	_world_root = Node2D.new()
+	_world_root.name = "WorldRoot"
+	add_child(_world_root)
+
+	_plane_a_low = Sprite2D.new()
+	_plane_a_low.name = "PlaneALow"
+	_plane_a_low.centered = false
+	_plane_a_low.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_plane_a_low.z_index = -100
+	_world_root.add_child(_plane_a_low)
+
+	_entities_root = Node2D.new()
+	_entities_root.name = "Entities"
+	_world_root.add_child(_entities_root)
+
+	_plane_a_high = Sprite2D.new()
+	_plane_a_high.name = "PlaneAHigh"
+	_plane_a_high.centered = false
+	_plane_a_high.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_plane_a_high.z_index = 2000
+	_world_root.add_child(_plane_a_high)
+
+	if sound_driver == null:
+		sound_driver = SoundDriver.new()
+		sound_driver.name = "SoundDriver"
+		add_child(sound_driver)
+
+	if hud == null:
+		hud = ArcadeHUD.new()
+		hud.name = "ArcadeHUD"
+		add_child(hud)
+
+
+func load_stage_area(stg: int, area: int) -> void:
+	_ensure_scene_nodes()
+	stage_num = clampi(stg, 1, 8)
+	area_idx = maxi(0, area)
+	session.current_stage = stage_num
+	session.current_area = area_idx
+	session.stage_timer_seconds = 99
+	timer_sub_ticks = 0
+	banner_timer = 90
+	area_cleared = false
+	area_clear_delay = 0
+	camera_x = 0.0
+	camera_lock_active = false
+	last_hit_enemy = null
+
+	# Clear existing entities
+	for c in _entities_root.get_children():
+		c.queue_free()
+	active_enemies.clear()
+	active_pickups.clear()
+	active_fx.clear()
+	p1 = null
+	p2 = null
+
+	area_meta = AssetRegistry.get_stage_area_meta(stage_num, area_idx)
+	stage_width_px = maxf(320.0, float(area_meta.get("width_px", 1536)))
+	var wz: Dictionary = area_meta.get("walkable_z", {"min": 136, "max": 212})
+	z_min = float(wz.get("min", 136))
+	z_max = float(wz.get("max", 212))
+	parallax_ratio_x = float(area_meta.get("parallax_ratio_x", 0.5))
+
+	var bd: Array = area_meta.get("backdrop_rgba", [0, 0, 16, 255])
+	_backdrop.color = Color8(int(bd[0]), int(bd[1]), int(bd[2]), 255)
+
+	# Load Plane B parallax strips
+	for c in _plane_b_root.get_children():
+		c.queue_free()
+	var files: Dictionary = area_meta.get("files", {})
+	var pb_tex := AssetRegistry.load_texture("res://" + String(files.get("plane_b", "")))
+	if pb_tex != null:
+		var tiles_needed := int(ceil((stage_width_px + 512.0) / maxf(1.0, float(pb_tex.get_width()))))
+		for i in range(maxi(2, mini(8, tiles_needed))):
+			var sp := Sprite2D.new()
+			sp.centered = false
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sp.texture = pb_tex
+			sp.position = Vector2(float(i * pb_tex.get_width()), 0.0)
+			_plane_b_root.add_child(sp)
+
+	_plane_a_low.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_low", "")))
+	_plane_a_high.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_high", "")))
+
+	# Prepare wave spawn queue & camera scroll locks
+	next_wave_queue.clear()
+	var raw_enemies: Array = area_meta.get("enemies", [])
+	for idx in range(raw_enemies.size()):
+		var e_rec: Dictionary = raw_enemies[idx].duplicate()
+		# Normalize trigger_x across playable stage width
+		var raw_tx := float(e_rec.get("trigger_x", 0))
+		if raw_tx > stage_width_px - 320.0:
+			raw_tx = float(idx) / maxf(1.0, float(raw_enemies.size())) * maxf(0.0, stage_width_px - 340.0)
+		e_rec["_norm_trigger_x"] = raw_tx
+		next_wave_queue.append(e_rec)
+	next_wave_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["_norm_trigger_x"]) < float(b["_norm_trigger_x"]))
+
+	pending_locks_x.clear()
+	var lock_step := 320.0
+	var lx := 240.0
+	while lx < stage_width_px - 340.0:
+		pending_locks_x.append(lx)
+		lx += lock_step
+	pending_locks_x.append(maxf(0.0, stage_width_px - 320.0))
+
+	# Spawn Players
+	p1 = PlayerFighter.new()
+	p1.name = "Player1"
+	p1.pos_x = 72.0
+	p1.pos_z = 172.0
+	p1.facing = 1
+	p1.init_character(1, session.p1_char)
+	p1.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
+	p1.voice_requested.connect(func(v: String) -> void: sound_driver.play_voice(v))
+	p1.player_ko.connect(_on_player_ko)
+	_entities_root.add_child(p1)
+
+	if session.num_players == 2:
+		p2 = PlayerFighter.new()
+		p2.name = "Player2"
+		p2.pos_x = 56.0
+		p2.pos_z = 192.0
+		p2.facing = 1
+		p2.init_character(2, session.p2_char)
+		p2.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
+		p2.voice_requested.connect(func(v: String) -> void: sound_driver.play_voice(v))
+		p2.player_ko.connect(_on_player_ko)
+		_entities_root.add_child(p2)
+
+	# Spawn initial pickups/weapons on the street (e.g., knife + apple per area)
+	_spawn_pickup("knife", true, 16, minf(stage_width_px - 80.0, 220.0), 182.0)
+	_spawn_pickup("apple", false, 32, minf(stage_width_px - 60.0, maxf(260.0, stage_width_px * 0.5)), 166.0)
+
+	# Start stage BGM
+	sound_driver.play_stage_bgm(stage_num)
+	_update_camera_and_parallax()
+
+
+func _spawn_pickup(slug: String, is_weapon: bool, val: int, x: float, z: float) -> void:
+	var item := PickupItem.new()
+	item.init_item(slug, is_weapon, val, x, z)
+	_entities_root.add_child(item)
+	active_pickups.append(item)
+
+
+func _spawn_fx(x: float, y: float, z: float, heavy: bool = false) -> void:
+	var fx := VisualFX.new()
+	fx.init_spark(x, y, z, heavy)
+	_entities_root.add_child(fx)
+	active_fx.append(fx)
+
+
+func _physics_process(_delta: float) -> void:
+	if manual_step_only:
+		return
+	step_simulation_frame()
+
+
+func step_simulation_frame() -> void:
+	frame_counter += 1
+	if banner_timer > 0:
+		banner_timer -= 1
+
+	# Stage 60Hz countdown timer (1 second every 60 frames)
+	timer_sub_ticks += 1
+	if timer_sub_ticks >= 60:
+		timer_sub_ticks = 0
+		if session.stage_timer_seconds > 0 and not area_cleared:
+			session.stage_timer_seconds -= 1
+
+	var cam_min_x := camera_x + 14.0
+	var cam_max_x := camera_x + 306.0
+	var players: Array = [p1] if p2 == null else [p1, p2]
+
+	# Step Players
+	if p1 != null:
+		var m1 := test_input_p1 if test_input_p1 >= 0 else _poll_p1_keyboard()
+		p1.step_player(m1, z_min, z_max, cam_min_x, cam_max_x, active_enemies)
+	if p2 != null:
+		var m2 := test_input_p2 if test_input_p2 >= 0 else _poll_p2_keyboard()
+		p2.step_player(m2, z_min, z_max, cam_min_x, cam_max_x, active_enemies)
+
+	# Collect ground pickups/weapons
+	var kept_pickups: Array[PickupItem] = []
+	for item in active_pickups:
+		if not is_instance_valid(item):
+			continue
+		var collected := false
+		for p in players:
+			if p is PlayerFighter and p.hp > 0 and item.try_collect(p, session):
+				sound_driver.play_sfx("pickup_food" if not item.is_weapon else "pickup_item")
+				collected = true
+				break
+		if not collected:
+			kept_pickups.append(item)
+	active_pickups = kept_pickups
+
+	# Spawn wave enemies whose trigger_x <= camera_x + 280 (capped at 6 active simultaneously)
+	_process_wave_spawner()
+
+	# Step Enemies
+	var alive_enemies: Array[EnemyFighter] = []
+	for en in active_enemies:
+		if is_instance_valid(en):
+			en.step_enemy(players, z_min, z_max, cam_min_x, cam_max_x, active_enemies)
+			if is_instance_valid(en):
+				alive_enemies.append(en)
+	active_enemies = alive_enemies
+
+	# Resolve Combat Collisions (Player -> Enemy & Enemy -> Player)
+	_resolve_all_combat(players)
+
+	# Step Visual FX
+	var kept_fx: Array[VisualFX] = []
+	for fx in active_fx:
+		if is_instance_valid(fx):
+			fx.step_fx()
+			if is_instance_valid(fx):
+				kept_fx.append(fx)
+	active_fx = kept_fx
+
+	# Update Camera & Scroll Locks
+	_update_camera_and_parallax()
+
+	# Check Area / Stage Clear
+	_check_area_completion()
+
+	var banner := ""
+	if banner_timer > 0:
+		banner = "ROUND %d  AREA %d" % [stage_num, area_idx + 1]
+	elif area_cleared:
+		banner = "AREA CLEAR!"
+
+	var show_go := (not camera_lock_active) and active_enemies.is_empty() and (camera_x < stage_width_px - 324.0)
+	hud.update_hud(session, p1, p2, last_hit_enemy, show_go, banner)
+
+
+func _process_wave_spawner() -> void:
+	var diff_name := String(session.get_difficulty_dict().get("name", "NORMAL"))
+	while active_enemies.size() < MAX_ACTIVE_ENEMIES and not next_wave_queue.is_empty():
+		var nxt: Dictionary = next_wave_queue[0]
+		if float(nxt.get("_norm_trigger_x", 0.0)) > camera_x + 220.0:
+			break
+		next_wave_queue.pop_front()
+		var en := EnemyFighter.new()
+		var eid_hex := String(nxt.get("rom_eid", "0x08"))
+		var ename := String(nxt.get("name", ""))
+		var tier := int(nxt.get("tier", 0))
+		en.init_enemy(eid_hex, ename, diff_name, tier)
+		# Enter cleanly from right or left screen edge
+		var from_left := (int(nxt.get("stream", 0)) == 1) and camera_x > 32.0
+		en.pos_x = (camera_x - 16.0) if from_left else (camera_x + 332.0)
+		en.pos_z = clampf(float(nxt.get("spawn_z", 176.0)), z_min, z_max)
+		en.facing = 1 if from_left else -1
+		en.enemy_defeated.connect(_on_enemy_defeated)
+		en.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
+		_entities_root.add_child(en)
+		active_enemies.append(en)
+		if en.is_boss:
+			sound_driver.play_bgm("revenge_of_mr_x" if en.enemy_slug == "mr_x" else "never_return_alive")
+
+
+func _resolve_all_combat(players: Array) -> void:
+	# 1. Players hitting Enemies
+	for p in players:
+		if not (p is PlayerFighter) or p.hp <= 0:
+			continue
+		var hb: Dictionary = p.get_active_hitbox()
+		if hb.is_empty():
+			continue
+		for en in active_enemies:
+			if en.hp <= 0 or en in p.hit_targets_this_swing:
+				continue
+			if CombatResolver.check_hit_overlap(
+				p.pos_x, p.pos_y, p.pos_z, p.facing,
+				float(hb.get("reach_x", 44.0)), float(hb.get("offset_y", 52.0)),
+				en.pos_x, en.pos_y, en.pos_z, en.hurt_half_w, en.hurt_height_y, false
+			):
+				var dmg := int(hb.get("damage", 8))
+				var kd := bool(hb.get("knockdown", false))
+				if en.take_hit(dmg, kd, p.pos_x):
+					p.register_hit_landed(en)
+					p.hitstop_frames = CombatResolver.compute_hitstop_frames(dmg)
+					last_hit_enemy = en
+					session.add_score(p.player_index, 50)
+					_spawn_fx((p.pos_x + en.pos_x) * 0.5, maxf(p.pos_y, en.pos_y) + 46.0, en.pos_z, kd or dmg >= 16)
+
+	# 2. Enemies hitting Players
+	for en in active_enemies:
+		if en.hp <= 0:
+			continue
+		var ehb: Dictionary = en.get_active_hitbox()
+		if ehb.is_empty():
+			continue
+		for p in players:
+			if not (p is PlayerFighter) or p.hp <= 0 or p in en.hit_players_this_swing:
+				continue
+			if CombatResolver.check_hit_overlap(
+				en.pos_x, en.pos_y, en.pos_z, en.facing,
+				float(ehb.get("reach_x", 40.0)), float(ehb.get("offset_y", 48.0)),
+				p.pos_x, p.pos_y, p.pos_z, p.hurt_half_w, p.hurt_height_y, false
+			):
+				var edmg := int(ehb.get("damage", 10))
+				var ekd := bool(ehb.get("knockdown", false))
+				if p.take_hit(edmg, ekd, en.pos_x, false):
+					en.hit_players_this_swing.append(p)
+					en.hitstop_frames = CombatResolver.compute_hitstop_frames(edmg)
+					_spawn_fx((en.pos_x + p.pos_x) * 0.5, p.pos_y + 44.0, p.pos_z, ekd)
+
+
+func _update_camera_and_parallax() -> void:
+	if p1 == null:
+		return
+	var lead_x := p1.pos_x
+	if p2 != null and p2.hp > 0:
+		lead_x = maxf(lead_x, p2.pos_x)
+
+	# Check camera scroll lock
+	if not pending_locks_x.is_empty():
+		var next_lock: float = pending_locks_x[0]
+		if camera_x >= next_lock and (not active_enemies.is_empty() or (not next_wave_queue.is_empty() and float(next_wave_queue[0]["_norm_trigger_x"]) <= next_lock + 220.0)):
+			camera_lock_active = true
+		elif camera_lock_active and active_enemies.is_empty():
+			camera_lock_active = false
+			pending_locks_x.pop_front()
+			sound_driver.play_sfx("go_arrow_beep")
+
+	if not camera_lock_active:
+		var target_cam := clampf(lead_x - 140.0, camera_x, maxf(0.0, stage_width_px - 320.0))
+		camera_x = lerpf(camera_x, target_cam, 0.25)
+
+	_world_root.position.x = -roundf(camera_x)
+	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
+
+
+func _check_area_completion() -> void:
+	if area_cleared:
+		area_clear_delay -= 1
+		if area_clear_delay <= 0:
+			var manifest := AssetRegistry.get_stages_manifest()
+			var stg_entry: Dictionary = manifest.get("stages", [])[stage_num - 1]
+			var area_count := int(stg_entry.get("area_count", 1))
+			if area_idx + 1 < area_count:
+				area_completed.emit(stage_num, area_idx)
+				load_stage_area(stage_num, area_idx + 1)
+			else:
+				stage_completed.emit(stage_num)
+		return
+
+	if active_enemies.is_empty() and next_wave_queue.is_empty() and camera_x >= maxf(0.0, stage_width_px - 328.0):
+		area_cleared = true
+		area_clear_delay = 90
+		sound_driver.play_bgm("stage_clear", true)
+
+
+func _on_enemy_defeated(enemy: EnemyFighter) -> void:
+	session.add_score(1, enemy.ko_score)
+	if last_hit_enemy == enemy:
+		last_hit_enemy = null
+
+
+func _on_player_ko(player: PlayerFighter) -> void:
+	if player.player_index == 1:
+		session.p1_lives -= 1
+		if session.p1_lives >= 0:
+			player.hp = player.max_hp
+			player.display_hp = float(player.hp)
+			player.state = PlayerFighter.State.IDLE
+			player.invuln_frames = 120
+			player.play_anim(0x00, true, true)
+			return
+	else:
+		session.p2_lives -= 1
+		if session.p2_lives >= 0:
+			player.hp = player.max_hp
+			player.display_hp = float(player.hp)
+			player.state = PlayerFighter.State.IDLE
+			player.invuln_frames = 120
+			player.play_anim(0x00, true, true)
+			return
+
+	var p1_dead := (p1 == null or p1.state == PlayerFighter.State.KO)
+	var p2_dead := (p2 == null or p2.state == PlayerFighter.State.KO)
+	if p1_dead and p2_dead:
+		all_players_ko.emit()
+
+
+func _poll_p1_keyboard() -> int:
+	var mask := 0
+	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W): mask |= InputBuffer.BIT_UP
+	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): mask |= InputBuffer.BIT_DOWN
+	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A): mask |= InputBuffer.BIT_LEFT
+	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): mask |= InputBuffer.BIT_RIGHT
+	if Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z): mask |= InputBuffer.BIT_B
+	if Input.is_key_pressed(KEY_K) or Input.is_key_pressed(KEY_X): mask |= InputBuffer.BIT_C
+	if Input.is_key_pressed(KEY_L) or Input.is_key_pressed(KEY_C): mask |= InputBuffer.BIT_A
+	if Input.is_key_pressed(KEY_ENTER): mask |= InputBuffer.BIT_START
+	return mask
+
+
+func _poll_p2_keyboard() -> int:
+	var mask := 0
+	if Input.is_key_pressed(KEY_I): mask |= InputBuffer.BIT_UP
+	if Input.is_key_pressed(KEY_K): mask |= InputBuffer.BIT_DOWN
+	if Input.is_key_pressed(KEY_J): mask |= InputBuffer.BIT_LEFT
+	if Input.is_key_pressed(KEY_L): mask |= InputBuffer.BIT_RIGHT
+	if Input.is_key_pressed(KEY_U): mask |= InputBuffer.BIT_B
+	if Input.is_key_pressed(KEY_O): mask |= InputBuffer.BIT_C
+	if Input.is_key_pressed(KEY_P): mask |= InputBuffer.BIT_A
+	return mask
+
+
+func get_runtime_digest() -> Dictionary:
+	return {
+		"stage": stage_num,
+		"area": area_idx,
+		"camera_x": roundf(camera_x),
+		"camera_locked": camera_lock_active,
+		"p1": {"char": p1.char_slug, "x": roundf(p1.pos_x), "y": roundf(p1.pos_y), "z": roundf(p1.pos_z), "hp": p1.hp, "state": p1.state} if p1 != null else {},
+		"active_enemies": active_enemies.size(),
+		"remaining_wave_spawns": next_wave_queue.size(),
+		"score": session.p1_score,
+	}

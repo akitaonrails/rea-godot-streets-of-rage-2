@@ -1,0 +1,304 @@
+class_name EnemyFighter
+extends Entity25D
+## 1:1 Streets of Rage 2 enemy & boss fighter driven by ROM enemies.json,
+## difficulty-scaled multi-bar HP, flanking slot AI, and boss signature behaviors.
+
+enum State {
+	APPROACH,
+	IDLE_PAUSE,
+	ATTACK_WINDUP,
+	ATTACK_ACTIVE,
+	BOSS_SPECIAL,
+	GRABBED,
+	THROWN,
+	HITSTUN,
+	KNOCKDOWN,
+	LYING,
+	KO_FADE,
+}
+
+var rom_eid: String = "0x08"
+var enemy_slug: String = "galsia"
+var hud_name: String = "GALSIA"
+var is_boss: bool = false
+var throwable_by_all: bool = true
+var ko_score: int = 100
+var extra_bars: int = 0
+
+var walk_vx: float = 0.75
+var walk_vz: float = 0.45
+var enemy_data: Dictionary = {}
+var state: State = State.APPROACH
+var state_timer: int = 0
+var ai_cooldown: int = 30
+var flank_side: int = 1 # +1 right of player, -1 left of player
+var active_attack_dmg: int = 10
+var active_attack_reach: float = 42.0
+var active_attack_kd: bool = false
+var hit_players_this_swing: Array = []
+var thrown_collateral_dmg: int = 16
+var grabber: Node = null
+
+signal enemy_defeated(enemy: EnemyFighter)
+signal sfx_requested(slug: String)
+
+
+func init_enemy(eid_hex: String, custom_name: String, difficulty_name: String, tier_idx: int = 0) -> void:
+	rom_eid = eid_hex.to_upper()
+	enemy_data = AssetRegistry.get_enemy_by_eid(rom_eid)
+	if enemy_data.is_empty():
+		enemy_data = AssetRegistry.get_enemy_by_slug("galsia")
+	enemy_slug = String(enemy_data.get("slug", "galsia"))
+	hud_name = custom_name if custom_name != "" else String(enemy_data.get("class_name", "GALSIA")).to_upper()
+	is_boss = bool(enemy_data.get("is_boss", false))
+	throwable_by_all = bool(enemy_data.get("throwable_by_all", true))
+	ko_score = int(enemy_data.get("ko_score", 100))
+	lie_duration = int(enemy_data.get("knockdown_lie_frames", 100 if is_boss else 60))
+
+	var hp_info: Dictionary = enemy_data.get("hp_by_difficulty", {}).get(difficulty_name, {"total_hp": 56, "extra_bars": 0})
+	max_hp = int(hp_info.get("total_hp", 56))
+	extra_bars = int(hp_info.get("extra_bars", 0))
+	hp = max_hp
+	display_hp = float(hp)
+
+	walk_vx = float(enemy_data.get("walk_vx_px", 0.75))
+	walk_vz = float(enemy_data.get("walk_vz_px", 0.45))
+
+	var hb: Dictionary = enemy_data.get("hurtbox", {})
+	hurt_half_w = float(hb.get("half_width_x", 14))
+	hurt_height_y = float(hb.get("height_y", 80))
+	hurt_z_tol = float(hb.get("z_tolerance", 6))
+
+	load_sprite_set("enemies", enemy_slug)
+
+	# Apply tier CRAM palette LUT swap if tier_idx > 0
+	var pals: Dictionary = AssetRegistry.load_json("res://assets/palettes/palettes.json")
+	var e_pals: Array = pals.get("enemies", {}).get(enemy_slug, [])
+	if tier_idx > 0 and e_pals.size() > 1:
+		var base_lut := "res://" + String(e_pals[0]["lut"])
+		var target_lut := "res://" + String(e_pals[tier_idx % e_pals.size()]["lut"])
+		apply_palette_lut(base_lut, target_lut)
+
+	flank_side = 1 if (tier_idx % 2 == 0) else -1
+	state = State.APPROACH
+	ai_cooldown = 25
+	sync_transform_to_screen()
+
+
+func can_be_grabbed() -> bool:
+	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN] and pos_y <= 0.0 and hp > 0
+
+
+func set_grabbed(by_player: Node, _from_front: bool) -> void:
+	grabber = by_player
+	state = State.GRABBED
+	play_anim(0x04, true, true)
+
+
+func release_grab() -> void:
+	grabber = null
+	if state == State.GRABBED:
+		state = State.APPROACH
+
+
+func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
+	grabber = null
+	hp = maxi(0, hp - damage)
+	thrown_collateral_dmg = collateral_dmg
+	state = State.THROWN
+	knocked_down_bounced = false
+	vel_x = float(throw_dir) * 3.25
+	vel_y = 4.75
+	vel_z = 0.0
+	play_anim(0x16, false, true)
+
+
+func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, other_enemies: Array) -> void:
+	if step_common_timers():
+		return
+
+	if ai_cooldown > 0:
+		ai_cooldown -= 1
+
+	var target: PlayerFighter = _find_nearest_player(players)
+
+	match state:
+		State.APPROACH:
+			_step_approach_ai(target, z_min, z_max, cam_min_x, cam_max_x)
+		State.IDLE_PAUSE:
+			step_animation()
+			state_timer -= 1
+			if state_timer <= 0:
+				state = State.APPROACH
+		State.ATTACK_WINDUP:
+			step_animation()
+			state_timer -= 1
+			if state_timer <= 0:
+				state = State.ATTACK_ACTIVE
+				state_timer = 10
+				hit_players_this_swing.clear()
+				sfx_requested.emit("gun_shot" if enemy_slug == "mr_x" else "punch_swing")
+		State.ATTACK_ACTIVE:
+			step_animation()
+			if enemy_slug in ["jet", "zamza", "abadede", "biker"]:
+				pos_x = clampf(pos_x + float(facing) * (walk_vx * 2.1), cam_min_x, cam_max_x)
+			state_timer -= 1
+			if state_timer <= 0:
+				state = State.IDLE_PAUSE
+				state_timer = 22 if is_boss else 34
+				ai_cooldown = 36 if is_boss else 55
+				play_anim(0x00, true, true)
+		State.GRABBED:
+			if grabber == null or not is_instance_valid(grabber):
+				state = State.APPROACH
+			else:
+				pos_x = grabber.pos_x + float(grabber.facing) * 18.0
+				pos_z = grabber.pos_z
+		State.THROWN:
+			step_animation()
+			# Thrown-body collateral collision against other enemies (ROM 0x00513A: 16 dmg / 32 Max)
+			for oe in other_enemies:
+				if oe != self and oe is EnemyFighter and oe.hp > 0 and oe.state not in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN]:
+					if absf(pos_x - oe.pos_x) <= 22.0 and absf(pos_z - oe.pos_z) <= 12.0:
+						oe.take_hit(thrown_collateral_dmg, true, pos_x)
+			if step_knockdown_arc(z_min, z_max, cam_min_x - 32.0, cam_max_x + 32.0):
+				if hp <= 0:
+					_enter_ko_fade()
+				else:
+					state = State.LYING
+					lie_timer = lie_duration
+		State.HITSTUN:
+			step_animation()
+			state_timer -= 1
+			if state_timer <= 0:
+				state = State.APPROACH
+				play_anim(0x00, true, true)
+		State.KNOCKDOWN:
+			step_animation()
+			if step_knockdown_arc(z_min, z_max, cam_min_x - 32.0, cam_max_x + 32.0):
+				if hp <= 0:
+					_enter_ko_fade()
+				else:
+					state = State.LYING
+					lie_timer = lie_duration
+		State.LYING:
+			lie_timer -= 1
+			if lie_timer <= 0:
+				invuln_frames = 20
+				state = State.APPROACH
+				play_anim(0x00, true, true)
+		State.KO_FADE:
+			state_timer -= 1
+			if _body_sprite != null:
+				_body_sprite.visible = (state_timer % 4) < 2
+			if state_timer <= 0:
+				queue_free()
+				return
+
+	sync_transform_to_screen()
+
+
+func _find_nearest_player(players: Array) -> PlayerFighter:
+	var best: PlayerFighter = null
+	var best_dist := 1e9
+	for p in players:
+		if p is PlayerFighter and p.hp > 0 and p.state != PlayerFighter.State.KO:
+			var d := absf(p.pos_x - pos_x) + absf(p.pos_z - pos_z) * 1.5
+			if d < best_dist:
+				best_dist = d
+				best = p
+	return best
+
+
+func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float) -> void:
+	if target == null:
+		play_anim(0x00, true, false)
+		step_animation()
+		return
+
+	facing = 1 if target.pos_x >= pos_x else -1
+	var desired_range := 110.0 if enemy_slug == "mr_x" else (48.0 if is_boss else 36.0)
+	var desired_x := target.pos_x + float(flank_side) * desired_range
+	var dx := desired_x - pos_x
+	var dz := target.pos_z - pos_z
+
+	# Jet hovers slightly above ground
+	if enemy_slug == "jet":
+		pos_y = 22.0 + sin(float(Time.get_ticks_msec()) * 0.006) * 4.0
+
+	var in_strike_x := absf(target.pos_x - pos_x) <= (desired_range + 10.0)
+	var in_strike_z := absf(dz) <= 9.0
+
+	if in_strike_x and in_strike_z and ai_cooldown <= 0:
+		_begin_enemy_attack()
+		return
+
+	if absf(dx) > 4.0:
+		pos_x = clampf(pos_x + signf(dx) * walk_vx, cam_min_x - 24.0, cam_max_x + 24.0)
+	if absf(dz) > 2.0:
+		pos_z = clampf(pos_z + signf(dz) * walk_vz, z_min, z_max)
+
+	play_anim(0x02 if _anim_map.has(0x02) else 0x00, true, false)
+	step_animation()
+
+
+func _begin_enemy_attack() -> void:
+	state = State.ATTACK_WINDUP
+	state_timer = 10 if is_boss else 14
+	active_attack_dmg = 16 if is_boss else 10
+	active_attack_reach = 115.0 if enemy_slug == "mr_x" else (54.0 if is_boss else 40.0)
+	active_attack_kd = is_boss
+
+	# Pull actual ROM attack hitbox if present
+	var attacks: Dictionary = enemy_data.get("attacks", {})
+	if not attacks.is_empty():
+		var first_key: String = String(attacks.keys()[0])
+		var mv: Dictionary = attacks[first_key]
+		var hbs: Array = mv.get("hitboxes", [])
+		if not hbs.is_empty():
+			active_attack_dmg = clampi(int(hbs[0].get("damage", active_attack_dmg)), 6, 32)
+			active_attack_reach = maxf(36.0, absf(float(hbs[0].get("reach_x", active_attack_reach))))
+			active_attack_kd = bool(hbs[0].get("knockdown", active_attack_kd))
+		play_anim(int(mv.get("anim_id", 0x30)), false, true)
+	else:
+		play_anim(0x30 if _anim_map.has(0x30) else 0x00, false, true)
+
+
+func get_active_hitbox() -> Dictionary:
+	if state != State.ATTACK_ACTIVE:
+		return {}
+	return {
+		"reach_x": active_attack_reach,
+		"offset_y": 48.0,
+		"damage": active_attack_dmg,
+		"knockdown": active_attack_kd,
+	}
+
+
+func take_hit(damage: int, knockdown: bool, attacker_x: float) -> bool:
+	if state in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN] or invuln_frames > 0:
+		return false
+	var res := CombatResolver.resolve_strike(damage, knockdown, pos_y > 0.0 and enemy_slug != "jet", false, attacker_x, pos_x)
+	hp = maxi(0, hp - int(res["damage"]))
+	hitstop_frames = int(res["hitstop_frames"])
+	flash_frames = 6
+
+	if hp <= 0 or bool(res["knockdown"]):
+		state = State.KNOCKDOWN
+		knocked_down_bounced = false
+		vel_y = float(res["launch_vy"])
+		vel_x = (3.0 if hp <= 0 else 2.0) * float(res["push_dir"])
+		play_anim(0x16 if _anim_map.has(0x16) else 0x04, false, true)
+		sfx_requested.emit("ko_fall" if hp <= 0 else "hit_knockdown")
+	else:
+		state = State.HITSTUN
+		state_timer = int(res["hitstun_frames"])
+		play_anim(0x04 if _anim_map.has(0x04) else 0x00, false, true)
+		sfx_requested.emit("hit_light")
+	return true
+
+
+func _enter_ko_fade() -> void:
+	state = State.KO_FADE
+	state_timer = 36
+	enemy_defeated.emit(self)
