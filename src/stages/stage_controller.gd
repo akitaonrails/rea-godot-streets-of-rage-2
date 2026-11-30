@@ -22,6 +22,8 @@ var z_max: float = 212.0
 var parallax_ratio_x: float = 0.5
 
 var camera_x: float = 0.0
+var camera_y: float = 0.0
+var camera_path: Array = []
 var camera_lock_active: bool = false
 var pending_locks_x: Array[float] = []
 var next_wave_queue: Array[Dictionary] = []
@@ -56,6 +58,7 @@ var _backdrop: ColorRect
 var _plane_b_root: Node2D
 var _plane_a_low: Sprite2D
 var _entities_root: Node2D
+var _plane_overlay: Sprite2D
 var _plane_a_high: Sprite2D
 
 signal area_completed(stage: int, area: int)
@@ -102,6 +105,14 @@ func _ensure_scene_nodes() -> void:
 	_entities_root.name = "Entities"
 	_world_root.add_child(_entities_root)
 
+	_plane_overlay = Sprite2D.new()
+	_plane_overlay.name = "PlaneOverlay"
+	_plane_overlay.centered = false
+	_plane_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_plane_overlay.z_index = 1850
+	_plane_overlay.modulate = Color(1.0, 1.0, 1.0, 0.72)
+	_world_root.add_child(_plane_overlay)
+
 	_plane_a_high = Sprite2D.new()
 	_plane_a_high.name = "PlaneAHigh"
 	_plane_a_high.centered = false
@@ -132,6 +143,8 @@ func load_stage_area(stg: int, area: int) -> void:
 	area_cleared = false
 	area_clear_delay = 0
 	camera_x = 0.0
+	camera_y = 0.0
+	camera_path = []
 	camera_lock_active = false
 	last_hit_enemy = null
 
@@ -175,6 +188,9 @@ func load_stage_area(stg: int, area: int) -> void:
 
 	_plane_a_low.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_low", "")))
 	_plane_a_high.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_high", "")))
+	var ov_path := String(files.get("plane_overlay", ""))
+	_plane_overlay.texture = AssetRegistry.load_texture("res://" + ov_path) if ov_path != "" else null
+	camera_path = area_meta.get("camera_path", [])
 
 	# Prepare wave spawn queue & camera scroll locks (using ROM effective_trigger_x order)
 	next_wave_queue.clear()
@@ -256,7 +272,10 @@ func load_stage_area(stg: int, area: int) -> void:
 			active_props.append(prop)
 		# Spawn initial ground pickup/weapon
 		_spawn_pickup("knife", true, 16, minf(stage_width_px - 80.0, 240.0), 188.0)
-		sound_driver.play_stage_bgm(stage_num)
+		if stage_num == 1 and area_idx == 1:
+			sound_driver.play_bgm("in_the_bar")
+		else:
+			sound_driver.play_stage_bgm(stage_num)
 	_update_camera_and_parallax()
 
 
@@ -324,15 +343,17 @@ func step_simulation_frame() -> void:
 
 	var cam_min_x := camera_x + 14.0
 	var cam_max_x := camera_x + 306.0
+	var cur_z_min := z_min + camera_y
+	var cur_z_max := z_max + camera_y
 	var players: Array = [p1] if p2 == null else [p1, p2]
 
 	# Step Players
 	if p1 != null:
 		var m1 := test_input_p1 if test_input_p1 >= 0 else _poll_p1_keyboard()
-		p1.step_player(m1, z_min, z_max, cam_min_x, cam_max_x, active_enemies)
+		p1.step_player(m1, cur_z_min, cur_z_max, cam_min_x, cam_max_x, active_enemies)
 	if p2 != null:
 		var m2 := test_input_p2 if test_input_p2 >= 0 else _poll_p2_keyboard()
-		p2.step_player(m2, z_min, z_max, cam_min_x, cam_max_x, active_enemies)
+		p2.step_player(m2, cur_z_min, cur_z_max, cam_min_x, cam_max_x, active_enemies)
 
 	# Collect ground pickups/weapons
 	var kept_pickups: Array[PickupItem] = []
@@ -364,7 +385,7 @@ func step_simulation_frame() -> void:
 	var alive_enemies: Array[EnemyFighter] = []
 	for en in active_enemies:
 		if is_instance_valid(en):
-			en.step_enemy(players, z_min, z_max, cam_min_x, cam_max_x, active_enemies)
+			en.step_enemy(players, cur_z_min, cur_z_max, cam_min_x, cam_max_x, active_enemies)
 			if is_instance_valid(en):
 				alive_enemies.append(en)
 	active_enemies = alive_enemies
@@ -447,7 +468,7 @@ func _process_wave_spawner() -> void:
 		# Enter cleanly from right or left screen edge per ROM spawn_from_left
 		var from_left := bool(nxt.get("spawn_from_left", int(nxt.get("stream", 0)) == 1)) and camera_x > 32.0
 		en.pos_x = (camera_x - 16.0) if from_left else (camera_x + 332.0)
-		en.pos_z = clampf(float(nxt.get("spawn_z", 176.0)), z_min, z_max)
+		en.pos_z = clampf(float(nxt.get("spawn_z", 176.0)) + camera_y, z_min + camera_y, z_max + camera_y)
 		en.facing = 1 if from_left else -1
 		en.enemy_defeated.connect(_on_enemy_defeated)
 		en.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
@@ -565,13 +586,41 @@ func _update_camera_and_parallax() -> void:
 		var target_cam := clampf(lead_x - 140.0, camera_x, maxf(0.0, stage_width_px - 320.0))
 		camera_x = lerpf(camera_x, target_cam, 0.25)
 
-	_world_root.position.x = -roundf(camera_x)
+	# Evaluate 2D diagonal camera_y path (e.g. Stage 1 Area 0 Downtown -> Diagonal Corridor -> Lower Street)
+	var prev_cam_y := camera_y
+	camera_y = _eval_camera_path_y(camera_x)
+	var dy := camera_y - prev_cam_y
+	if absf(dy) > 0.001:
+		# Keep grounded fighters tracking the sloping street floor smoothly
+		if p1 != null:
+			p1.pos_z = clampf(p1.pos_z + dy, z_min + camera_y, z_max + camera_y)
+		if p2 != null:
+			p2.pos_z = clampf(p2.pos_z + dy, z_min + camera_y, z_max + camera_y)
+		for en in active_enemies:
+			if is_instance_valid(en):
+				en.pos_z = clampf(en.pos_z + dy, z_min + camera_y, z_max + camera_y)
+
+	_world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
 	# Elevator vertical background scroll (Stage 4 Area 1, Stage 7 Area 1, Stage 8 Area 0)
 	if (stage_num == 4 and area_idx == 1) or (stage_num == 7 and area_idx == 1) or (stage_num == 8 and area_idx == 0):
 		_plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
 	else:
-		_plane_b_root.position.y = 0.0
+		_plane_b_root.position.y = -roundf(camera_y)
+
+
+func _eval_camera_path_y(cx: float) -> float:
+	if camera_path.size() < 2:
+		return 0.0
+	for i in range(camera_path.size() - 1):
+		var a: Dictionary = camera_path[i]
+		var b: Dictionary = camera_path[i + 1]
+		var ax := float(a.get("x", 0.0))
+		var bx := float(b.get("x", 0.0))
+		if cx <= bx or i == camera_path.size() - 2:
+			var t := clampf((cx - ax) / maxf(1.0, bx - ax), 0.0, 1.0)
+			return lerpf(float(a.get("y", 0.0)), float(b.get("y", 0.0)), t)
+	return float(camera_path[-1].get("y", 0.0))
 
 
 func _apply_stage_hazards(players: Array, cam_min_x: float, cam_max_x: float) -> void:

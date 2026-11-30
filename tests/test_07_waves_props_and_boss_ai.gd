@@ -173,3 +173,59 @@ func test_donovan_anti_air_reacts_to_jumping_player() -> bool:
 	p.free()
 	don.free()
 	return true
+
+
+func test_stage1_full_length_bar_lights_and_jack_knives() -> bool:
+	var stg := StageController.new()
+	stg.manual_step_only = true
+	stg.session = GameSession.new()
+	add_child(stg)
+	stg.load_stage_area(1, 0)
+	if stg.stage_width_px < 3000.0:
+		printerr("Expected Stage 1 Area 0 full width >= 3000px, got %.1f" % stg.stage_width_px)
+		stg.free()
+		return false
+	if absf(stg._eval_camera_path_y(1600.0) - 256.0) > 1.0:
+		printerr("Expected Stage 1 Area 0 diagonal camera_y == 256 at x=1600")
+		stg.free()
+		return false
+
+	# Verify Jack throws spinning 'knife' projectiles at mid-range
+	stg.active_enemies.clear()
+	stg.next_wave_queue.clear()
+	var jack := EnemyFighter.new()
+	jack.init_enemy("0x0C", "JACK", "NORMAL", 0)
+	jack.pos_x = 210.0
+	jack.pos_z = stg.p1.pos_z
+	jack.facing = -1
+	jack.ai_cooldown = 0
+	jack.projectile_fired.connect(func(kind: String, x: float, y: float, z: float, dir: int, spd: float, dmg: int, kd: bool) -> void:
+		stg.spawn_projectile(kind, x, y, z, dir, spd, dmg, kd, false, 0)
+	)
+	stg._entities_root.add_child(jack)
+	stg.active_enemies.append(jack)
+	stg.p1.pos_x = 70.0
+	stg.test_input_p1 = 0
+	var saw_knife := false
+	for _f in range(45):
+		stg.step_simulation_frame()
+		for pr in stg.active_projectiles:
+			if pr.kind == "knife":
+				saw_knife = true
+				break
+		if saw_knife:
+			break
+	if not saw_knife:
+		printerr("Expected Jack (0x0C) to throw 'knife' projectile at mid-range player")
+		stg.free()
+		return false
+
+	# Verify Stage 1 Area 1 (Inside the Bar) is 1536px with light-cone overlay texture
+	stg.load_stage_area(1, 1)
+	if stg.stage_width_px != 1536.0 or stg._plane_overlay.texture == null:
+		printerr("Expected Stage 1 Area 1 Bar to be 1536px with plane_overlay light cones")
+		stg.free()
+		return false
+
+	stg.free()
+	return true

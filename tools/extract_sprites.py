@@ -609,6 +609,15 @@ def main() -> None:
         ctx = sim["enemy_contexts"].get(eid)
         if ctx is None:
             continue
+        # Bosses Jack (0x0C) & Barbon (0x0E) use their Stage 1 CRAM Line 3 boss palettes from 0x00983C
+        if eid == 0x0C:
+            pal_stg = 0x00983C + s16(rom, 0x00983C)
+            pal_sec = pal_stg + 3 * 2 + s16(rom, pal_stg + 3 * 2)
+            ctx["pal_words"] = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
+        elif eid == 0x0E:
+            pal_stg = 0x00983C + s16(rom, 0x00983C)
+            pal_sec = pal_stg + 4 * 2 + s16(rom, pal_stg + 4 * 2)
+            ctx["pal_words"] = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
         # Save all unique palette tiers for this enemy class
         tiers = sim["enemy_palettes"].get(eid, [])
         pal_manifest["enemies"][slug] = []

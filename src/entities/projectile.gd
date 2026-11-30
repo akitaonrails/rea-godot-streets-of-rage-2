@@ -51,6 +51,8 @@ func init_projectile(
 func step_projectile(cam_min_x: float, cam_max_x: float) -> bool:
 	pos_x += vel_x
 	ttl_frames -= 1
+	if _sprite != null and kind in ["knife", "kunai"]:
+		_sprite.rotation += 0.38 * signf(vel_x)
 	_sync_pos()
 	if _sprite == null:
 		queue_redraw()

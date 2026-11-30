@@ -10,15 +10,15 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 1536,
+          "width_px": 3072,
           "enemy_count": 47,
           "prop_count": 12,
           "meta_file": "assets/stages/stage_1/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 3072,
-          "enemy_count": 26,
+          "width_px": 1536,
+          "enemy_count": 25,
           "prop_count": 10,
           "meta_file": "assets/stages/stage_1/area_1/stage_meta.json"
         },

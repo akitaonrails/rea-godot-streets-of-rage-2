@@ -153,9 +153,13 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 				burst_shot_timer -= 1
 				if burst_shot_timer <= 0:
 					burst_shots_left -= 1
-					burst_shot_timer = 5
-					projectile_fired.emit("bullet", pos_x + float(facing) * 20.0, 48.0, pos_z, facing, 6.0, 12, false)
-					sfx_requested.emit("gun_shot")
+					burst_shot_timer = 5 if enemy_slug == "mr_x" else 8
+					if enemy_slug == "jack":
+						projectile_fired.emit("knife", pos_x + float(facing) * 18.0, 44.0, pos_z, facing, 4.8, 14, true)
+						sfx_requested.emit("knife_slash")
+					else:
+						projectile_fired.emit("bullet", pos_x + float(facing) * 20.0, 48.0, pos_z, facing, 6.0, 12, false)
+						sfx_requested.emit("gun_shot")
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.IDLE_PAUSE
@@ -258,13 +262,19 @@ func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_mi
 		pos_y = 22.0 + sin(float(Time.get_ticks_msec()) * 0.006) * 4.0
 
 	var in_strike_x := dist_x <= (desired_range + 12.0)
-	var in_strike_z := absf(dz) <= 10.0
+	if enemy_slug == "jack":
+		# Jack's iconic behavior: throw spinning knives at mid/long range (56..220px), backstep if cornered!
+		in_strike_x = (dist_x >= 56.0 and dist_x <= 220.0) or dist_x <= 40.0
+	var in_strike_z := absf(dz) <= (16.0 if enemy_slug in ["jack", "mr_x", "particle"] else 10.0)
 
 	if in_strike_x and in_strike_z and ai_cooldown <= 0:
 		_begin_enemy_attack(false)
 		return
 
-	if absf(dx) > 4.0:
+	if enemy_slug == "jack" and dist_x < 52.0 and ai_cooldown > 0:
+		# Backstep to knife-throwing range after melee
+		pos_x = clampf(pos_x - float(facing) * walk_vx * 1.1, cam_min_x - 12.0, cam_max_x + 12.0)
+	elif absf(dx) > 4.0:
 		pos_x = clampf(pos_x + signf(dx) * walk_vx, cam_min_x - 24.0, cam_max_x + 24.0)
 	if absf(dz) > 2.0:
 		pos_z = clampf(pos_z + signf(dz) * walk_vz, z_min, z_max)
@@ -287,6 +297,9 @@ func _fire_class_projectile_if_applicable() -> void:
 			projectile_fired.emit("fire", pos_x + float(facing) * 20.0, 42.0, pos_z, facing, 3.2, 16, true)
 			sfx_requested.emit("special_burst")
 		"jack", "ninja_kunai":
+			if enemy_slug == "jack" and hp * 2 <= max_hp:
+				burst_shots_left = 1 # Double-knife throw when below 50% HP!
+				burst_shot_timer = 8
 			projectile_fired.emit("knife" if enemy_slug == "jack" else "kunai", pos_x + float(facing) * 18.0, 44.0, pos_z, facing, 4.8, 14, true)
 			sfx_requested.emit("knife_slash")
 		_:

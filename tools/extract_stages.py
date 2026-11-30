@@ -91,12 +91,13 @@ def render_chunk_strip(
     vram: bytearray,
     cram_lines: list[list[tuple[int, int, int, int]]],
     priority_filter: int | None = None,
+    height_tiles: int = 28,
 ) -> Image.Image:
-    """Render a horizontal strip of 256x256 (32x32-tile) VDP chunks cropped to 224px tall."""
+    """Render a horizontal strip of 256x256 (32x32-tile) VDP chunks."""
     if not chunk_ids:
-        return Image.new("RGBA", (320, 224), (0, 0, 0, 0))
+        return Image.new("RGBA", (320, height_tiles * 8), (0, 0, 0, 0))
     width_px = len(chunk_ids) * 256
-    height_px = 224  # 28 visible tile rows (NTSC V28)
+    height_px = height_tiles * 8
     img = Image.new("RGBA", (width_px, height_px), (0, 0, 0, 0))
     pix = img.load()
 
@@ -107,7 +108,7 @@ def render_chunk_strip(
         if c_off + 0x800 > len(chunk_buf):
             continue
         base_x = c_idx * 256
-        for ty in range(28):  # 28 * 8 = 224px
+        for ty in range(height_tiles):
             row_off = c_off + ty * 64
             for tx in range(32):
                 word = u16(chunk_buf, row_off + tx * 2)
@@ -138,6 +139,24 @@ def render_chunk_strip(
                         if ci != 0:
                             pix[dx0 + px, dy0 + py] = pal[ci]
     return img
+
+
+def render_stage1_downtown_2d(
+    chunk_buf: bytes,
+    vram: bytearray,
+    cram_lines: list[list[tuple[int, int, int, int]]],
+    priority_filter: int | None = None,
+) -> Image.Image:
+    """Render Stage 1 Area 0 full 2D multi-row map (3072x480):
+      Row 0 (y=0..256,   x=0..1536):    chunks [4, 5, 6, 8, 9, 12]
+      Row 1 (y=256..480, x=512..3072):  chunks [7, 10, 11, 13, 14, 14, 15, 16, 17, 18]
+    """
+    r0 = render_chunk_strip(chunk_buf, [4, 5, 6, 8, 9, 12], vram, cram_lines, priority_filter, height_tiles=32)
+    r1 = render_chunk_strip(chunk_buf, [7, 10, 11, 13, 14, 14, 15, 16, 17, 18], vram, cram_lines, priority_filter, height_tiles=28)
+    full = Image.new("RGBA", (3072, 480), (0, 0, 0, 0))
+    full.alpha_composite(r0, dest=(0, 0))
+    full.alpha_composite(r1, dest=(512, 256))
+    return full
 
 
 def main() -> None:
@@ -312,13 +331,41 @@ def main() -> None:
             cram_lines = [cram_line_to_rgba_list(cram[i * 16 : (i + 1) * 16]) for i in range(4)]
             backdrop_rgba = cram_to_rgba(cram[32], index_zero=False)
 
-            plane_a_low = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=0)
-            plane_a_high = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=1)
-            plane_b = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else fg_chunks[:2], vram, cram_lines, priority_filter=None)
+            overlay_rel = ""
+            camera_path: list[dict[str, Any]] = []
+            area_height_px = 224
+
+            if stage_num == 1 and area_counter == 0:
+                # Stage 1 Area 0: Full 3072x480 2D multi-row Downtown Street + Diagonal Alley!
+                area_height_px = 480
+                plane_a_low = render_stage1_downtown_2d(chunk_buf, vram, cram_lines, priority_filter=0)
+                plane_a_high = render_stage1_downtown_2d(chunk_buf, vram, cram_lines, priority_filter=1)
+                plane_b = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else [0, 1], vram, cram_lines, priority_filter=None)
+                camera_path = [
+                    {"x": 0, "y": 0},
+                    {"x": 768, "y": 0},
+                    {"x": 1280, "y": 256},
+                    {"x": 3072, "y": 256},
+                ]
+            elif stage_num == 1 and area_counter == 1:
+                # Stage 1 Area 1 (Inside the Bar): first 6 chunks [5..10] = 1536px Bar; next 6 chunks [2,3,0,1,0,1] = Pillars & Cones of Light overlay!
+                bar_fg = [5, 6, 7, 8, 9, 10]
+                bar_lights = [2, 3, 0, 1, 0, 1]
+                fg_chunks = bar_fg
+                plane_a_low = render_chunk_strip(chunk_buf, bar_fg, vram, cram_lines, priority_filter=0)
+                plane_a_high = render_chunk_strip(chunk_buf, bar_fg, vram, cram_lines, priority_filter=1)
+                plane_b = Image.new("RGBA", (320, 224), backdrop_rgba)
+                plane_overlay = render_chunk_strip(chunk_buf, bar_lights, vram, cram_lines, priority_filter=None)
+                plane_overlay.save(area_dir / "plane_overlay.png")
+                overlay_rel = str((area_dir / "plane_overlay.png").relative_to(ROOT))
+            else:
+                plane_a_low = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=0)
+                plane_a_high = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=1)
+                plane_b = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else fg_chunks[:2], vram, cram_lines, priority_filter=None)
 
             # Composite preview for visual inspection
             comp_w = max(plane_a_low.width, 320)
-            comp = Image.new("RGBA", (comp_w, 224), backdrop_rgba)
+            comp = Image.new("RGBA", (comp_w, area_height_px), backdrop_rgba)
             # Tile Plane B across composite width
             for bx in range(0, comp_w, max(1, plane_b.width)):
                 comp.alpha_composite(plane_b, dest=(bx, 0))
@@ -331,26 +378,30 @@ def main() -> None:
             comp.save(area_dir / "preview_composite.png")
 
             z_min, z_max = DEFAULT_Z_BOUNDS[stage_num]
+            files_dict = {
+                "plane_b": str((area_dir / "plane_b.png").relative_to(ROOT)),
+                "plane_a_low": str((area_dir / "plane_a_low.png").relative_to(ROOT)),
+                "plane_a_high": str((area_dir / "plane_a_high.png").relative_to(ROOT)),
+                "preview": str((area_dir / "preview_composite.png").relative_to(ROOT)),
+            }
+            if overlay_rel:
+                files_dict["plane_overlay"] = overlay_rel
             area_meta = {
                 "stage": stage_num,
                 "area_index": area_counter,
                 "sections_merged": [sec],
                 "width_px": comp_w,
-                "height_px": 224,
+                "height_px": area_height_px,
                 "plane_b_width_px": plane_b.width,
                 "parallax_ratio_x": 0.5 if bg_chunks else 0.25,
                 "swap_planes": bool(swap_b),
                 "scroll_mode": scroll_b & 0x7F,
                 "backdrop_rgba": list(backdrop_rgba),
                 "walkable_z": {"min": z_min, "max": z_max},
+                "camera_path": camera_path,
                 "fg_chunk_ids": fg_chunks,
                 "bg_chunk_ids": bg_chunks,
-                "files": {
-                    "plane_b": str((area_dir / "plane_b.png").relative_to(ROOT)),
-                    "plane_a_low": str((area_dir / "plane_a_low.png").relative_to(ROOT)),
-                    "plane_a_high": str((area_dir / "plane_a_high.png").relative_to(ROOT)),
-                    "preview": str((area_dir / "preview_composite.png").relative_to(ROOT)),
-                },
+                "files": files_dict,
                 "enemies": enemies,
                 "props": props,
             }
@@ -360,6 +411,9 @@ def main() -> None:
 
         # Re-save merged stage_meta.json files and compute authentic monotonic effective_trigger_x
         for am in areas_out:
+            # Stage 1 Area 1 (Inside the Bar): exclude the cutscene-only Barbon (0x0E) who belongs to Area 2 Boss fight
+            if stage_num == 1 and am["area_index"] == 1:
+                am["enemies"] = [e for e in am["enemies"] if e.get("rom_eid") != "0x0E"]
             sec_list = sorted(set(e.get("section", 0) for e in am["enemies"]))
             sec_rank = {s: idx for idx, s in enumerate(sec_list)}
             max_w = max(320, am["width_px"] - 320)
@@ -374,6 +428,9 @@ def main() -> None:
                 else:
                     tx = int(e.get("trigger_x", 0))
                     e["effective_trigger_x"] = min(max_w, max(base_x, tx))
+                # Stage 1 Area 2 (Rainy Alley): place Barbon Boss encounter at the end of the alley, not x=0
+                if stage_num == 1 and am["area_index"] == 2 and e.get("rom_eid") == "0x0E":
+                    e["effective_trigger_x"] = max_w - 64
             am["enemies"].sort(key=lambda e: (e["effective_trigger_x"], e.get("section", 0), 0 if e.get("rom_eid") == "0x08" else 1))
             locks = sorted({e["effective_trigger_x"] for e in am["enemies"] if e["effective_trigger_x"] > 0})
             am["camera_locks_x"] = locks[:8]
