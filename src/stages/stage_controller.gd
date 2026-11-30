@@ -197,8 +197,9 @@ func load_stage_area(stg: int, area: int) -> void:
 	if pbh_path != "":
 		var pbh_tex := AssetRegistry.load_texture("res://" + pbh_path)
 		if pbh_tex != null:
-			var tiles_needed := int(ceil((stage_width_px + 512.0) / maxf(1.0, float(pbh_tex.get_width()))))
-			for i in range(maxi(2, mini(8, tiles_needed))):
+			# Stage 1 Area 0 foreground chain-link fence ONLY spans the flat upper street (0..768px)!
+			var max_tiles := 1 if (stage_num == 1 and area_idx == 0) else maxi(2, mini(8, int(ceil((stage_width_px + 512.0) / maxf(1.0, float(pbh_tex.get_width()))))))
+			for i in range(max_tiles):
 				var sp := Sprite2D.new()
 				sp.centered = false
 				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -270,21 +271,20 @@ func load_stage_area(stg: int, area: int) -> void:
 		p2.invuln_frames = 30
 		sound_driver.play_bgm("duel_theme")
 	else:
-		# Spawn destructible ROM stage props (oil drums, phone booths, crates)
+		# Spawn destructible ROM stage props at their real ROM (x, z) street positions!
 		var raw_props: Array = area_meta.get("props", [])
 		var placed_x: Array[float] = []
 		var max_props := mini(8, raw_props.size())
 		for pidx in range(max_props):
 			var prec: Dictionary = raw_props[pidx]
-			var px := clampf(float(prec.get("x", 180 + pidx * 160)), 160.0, maxf(180.0, stage_width_px - 80.0))
-			if pidx == 0 and stage_width_px >= 320.0:
-				px = minf(px, 210.0)
-			# Avoid exact overlap when multiple subsections shared a local X coordinate
+			var px := clampf(float(prec.get("x", 220 + pidx * 200)), 160.0, maxf(180.0, stage_width_px - 80.0))
 			for prev_x in placed_x:
-				if absf(px - prev_x) < 64.0:
-					px = clampf(prev_x + 140.0, 160.0, maxf(180.0, stage_width_px - 80.0))
+				if absf(px - prev_x) < 48.0:
+					px = clampf(prev_x + 72.0, 160.0, maxf(180.0, stage_width_px - 80.0))
 			placed_x.append(px)
-			var pz := clampf(float(prec.get("z", z_min + 12.0)), z_min, z_max)
+			var road_y := _eval_camera_path_y(px)
+			var raw_z := float(prec.get("z", z_min + 12.0 + road_y))
+			var pz := clampf(raw_z, z_min + road_y, z_max + road_y)
 			var prop := WorldProp.new()
 			prop.init_prop(String(prec.get("rom_oid", "0x4C")), px, pz, int(prec.get("drop_id", 2)))
 			prop.prop_broken.connect(_on_prop_broken)
@@ -365,6 +365,9 @@ func step_simulation_frame() -> void:
 	var cam_max_x := camera_x + 306.0
 	var cur_z_min := z_min + camera_y
 	var cur_z_max := z_max + camera_y
+	# In Stage 1 Area 0 diagonal alley (x=660..1360), allow walking freely downward to drive camera_y!
+	if not camera_path.is_empty() and p1 != null and p1.pos_x >= 660.0 and camera_y < 256.0:
+		cur_z_max = minf(z_max + 256.0, z_max + camera_y + 96.0)
 	var players: Array = [p1] if p2 == null else [p1, p2]
 
 	# Step Players
@@ -606,32 +609,47 @@ func _update_camera_and_parallax() -> void:
 		var target_cam := clampf(lead_x - 140.0, camera_x, maxf(0.0, stage_width_px - 320.0))
 		camera_x = lerpf(camera_x, target_cam, 0.25)
 
-	# Evaluate 2D diagonal camera_y path (e.g. Stage 1 Area 0 Downtown -> Diagonal Corridor -> Lower Street)
+	# Evaluate 2D diagonal camera_y path driven by BOTH camera_x AND player walking DOWN in the diagonal alley!
 	var prev_cam_y := camera_y
-	camera_y = _eval_camera_path_y(camera_x)
+	if not camera_path.is_empty():
+		var path_y := _eval_camera_path_y(camera_x)
+		var lead_z := p1.pos_z
+		if p2 != null and p2.hp > 0:
+			lead_z = maxf(lead_z, p2.pos_z)
+		var z_driven_y := clampf(lead_z - 172.0, 0.0, 256.0) if lead_x >= 660.0 else 0.0
+		var target_cam_y := maxf(path_y, z_driven_y)
+		camera_y = lerpf(camera_y, target_cam_y, 0.22)
+		# Keep camera_x synced cleanly along the diagonal corridor when walking straight DOWN
+		if camera_y > 8.0 and camera_y < 252.0 and not camera_lock_active:
+			var diag_x := lerpf(720.0, 1280.0, camera_y / 256.0)
+			if camera_x < diag_x:
+				camera_x = lerpf(camera_x, diag_x, 0.18)
+	else:
+		camera_y = 0.0
+
 	var dy := camera_y - prev_cam_y
 	if absf(dy) > 0.001:
-		# Keep grounded fighters tracking the sloping street floor smoothly
-		if p1 != null:
-			p1.pos_z = clampf(p1.pos_z + dy, z_min + camera_y, z_max + camera_y)
-		if p2 != null:
-			p2.pos_z = clampf(p2.pos_z + dy, z_min + camera_y, z_max + camera_y)
 		for en in active_enemies:
 			if is_instance_valid(en):
 				en.pos_z = clampf(en.pos_z + dy, z_min + camera_y, z_max + camera_y)
 
 	_world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
-	_plane_b_high_root.position.x = -roundf(camera_x * (1.25 if stage_num == 1 and area_idx == 0 else parallax_ratio_x))
+	if stage_num == 1 and area_idx == 0:
+		# Anchor Stage 1 Area 0 foreground chain-link fence 1:1 to the upper street (0..768px) so it NEVER floats over Axel!
+		_plane_b_high_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
+		_plane_b_high_root.visible = (camera_x < 768.0 and camera_y < 140.0)
+	else:
+		_plane_b_high_root.position.x = -roundf(camera_x * parallax_ratio_x)
+		_plane_b_high_root.visible = true
 	# Elevator vertical background scroll (Stage 4 Area 1, Stage 7 Area 1, Stage 8 Area 0)
 	if (stage_num == 4 and area_idx == 1) or (stage_num == 7 and area_idx == 1) or (stage_num == 8 and area_idx == 0):
 		_plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
 		_plane_b_high_root.position.y = _plane_b_root.position.y
 	else:
 		_plane_b_root.position.y = -roundf(camera_y)
-		# Stage 1 Area 0 foreground fence sits on the upper street foreground and hides cleanly on the lower street
-		_plane_b_high_root.position.y = -roundf(camera_y) + (36.0 if stage_num == 1 and area_idx == 0 else 0.0)
-		_plane_b_high_root.visible = (camera_y < 160.0) if (stage_num == 1 and area_idx == 0) else true
+		if not (stage_num == 1 and area_idx == 0):
+			_plane_b_high_root.position.y = -roundf(camera_y)
 
 
 func _eval_camera_path_y(cx: float) -> float:

@@ -292,7 +292,7 @@ def main() -> None:
                         )
                     p += 0x18
 
-            # Parse Breakable Props / Objects for this section
+            # Parse Breakable Props / Objects for this section (18-byte records: X at +10, Z at +12, drop at +16)
             props: list[dict[str, Any]] = []
             if fcca:
                 p = fcca
@@ -300,17 +300,18 @@ def main() -> None:
                     rec = rom[p : p + 0x12]
                     if rec[1] == fc44:
                         oid = rec[0]
-                        px_val = u16(rom, p + 2)
-                        pz_val = u16(rom, p + 4)
+                        px_val = u16(rom, p + 10)
+                        pz_val = u16(rom, p + 12)
                         drop_id = rec[0x10]
-                        props.append(
-                            {
-                                "rom_oid": f"0x{oid:02X}",
-                                "x": px_val,
-                                "z": max(136, min(210, pz_val if 100 <= pz_val <= 220 else 168)),
-                                "drop_id": drop_id,
-                            }
-                        )
+                        if oid != 0x90 and px_val >= 64:
+                            props.append(
+                                {
+                                    "rom_oid": f"0x{oid:02X}",
+                                    "x": px_val,
+                                    "z": pz_val if 120 <= pz_val <= 460 else 168,
+                                    "drop_id": drop_id,
+                                }
+                            )
                     p += 0x12
 
             # Deduplicate repeated or chunk-less camera-lock subsections,

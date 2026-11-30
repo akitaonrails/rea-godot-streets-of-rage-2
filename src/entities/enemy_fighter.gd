@@ -177,7 +177,7 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 			step_animation()
 			# Thrown-body collateral collision against other enemies (ROM 0x00513A: 16 dmg / 32 Max)
 			for oe in other_enemies:
-				if oe != self and oe is EnemyFighter and oe.hp > 0 and oe.state not in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN]:
+				if is_instance_valid(oe) and oe != self and oe is EnemyFighter and oe.hp > 0 and oe.state not in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN]:
 					if absf(pos_x - oe.pos_x) <= 22.0 and absf(pos_z - oe.pos_z) <= 12.0:
 						oe.take_hit(thrown_collateral_dmg, true, pos_x)
 			if step_knockdown_arc(z_min, z_max, cam_min_x - 32.0, cam_max_x + 32.0):
