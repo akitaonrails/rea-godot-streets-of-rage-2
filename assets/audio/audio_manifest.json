@@ -1,0 +1,962 @@
+{
+  "schema_version": 1,
+  "rom_sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+  "driver_signature": "MUSIC DRIVER  Mucom-MD Ver0.85Programmed by         T.Maruyama(M.N.M Software)",
+  "stage_bgm_map": {
+    "1": "go_straight",
+    "2": "spin_on_the_bridge",
+    "3": "dreamer",
+    "4": "under_logic",
+    "5": "too_deep",
+    "6": "slow_moon",
+    "7": "expander",
+    "8": "max_man",
+    "boss": "never_return_alive",
+    "final_boss": "revenge_of_mr_x",
+    "title": "title_theme",
+    "char_select": "player_select",
+    "stage_clear": "stage_clear",
+    "game_over": "game_over",
+    "ending": "good_end"
+  },
+  "bgm": [
+    {
+      "sound_id": 0,
+      "slug": "go_straight",
+      "title": "Go Straight (Round 1)",
+      "file": "assets/audio/bgm/00_go_straight.ogg",
+      "rom_offset": "0x042BCE",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/00_go_straight.mid",
+      "vgm_ref": "assets/audio/reference/vgm/00_go_straight.vgm"
+    },
+    {
+      "sound_id": 1,
+      "slug": "in_the_bar",
+      "title": "In the Bar (Round 1-2)",
+      "file": "assets/audio/bgm/01_in_the_bar.ogg",
+      "rom_offset": "0x04358E",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/01_in_the_bar.mid",
+      "vgm_ref": "assets/audio/reference/vgm/01_in_the_bar.vgm"
+    },
+    {
+      "sound_id": 2,
+      "slug": "never_return_alive",
+      "title": "Never Return Alive (Boss)",
+      "file": "assets/audio/bgm/02_never_return_alive.ogg",
+      "rom_offset": "0x0440F0",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/02_never_return_alive.mid",
+      "vgm_ref": "assets/audio/reference/vgm/02_never_return_alive.vgm"
+    },
+    {
+      "sound_id": 3,
+      "slug": "spin_on_the_bridge",
+      "title": "Spin on the Bridge (Round 2)",
+      "file": "assets/audio/bgm/03_spin_on_the_bridge.ogg",
+      "rom_offset": "0x044C8A",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.25,
+      "midi_ref": "assets/audio/reference/midi/03_spin_on_the_bridge.mid",
+      "vgm_ref": "assets/audio/reference/vgm/03_spin_on_the_bridge.vgm"
+    },
+    {
+      "sound_id": 4,
+      "slug": "ready_funk",
+      "title": "Ready Funk (Round 2 Truck)",
+      "file": "assets/audio/bgm/04_ready_funk.ogg",
+      "rom_offset": "0x0455C2",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.3,
+      "midi_ref": "assets/audio/reference/midi/04_ready_funk.mid",
+      "vgm_ref": "assets/audio/reference/vgm/04_ready_funk.vgm"
+    },
+    {
+      "sound_id": 5,
+      "slug": "dreamer",
+      "title": "Dreamer (Round 3)",
+      "file": "assets/audio/bgm/05_dreamer.ogg",
+      "rom_offset": "0x045F08",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/05_dreamer.mid",
+      "vgm_ref": "assets/audio/reference/vgm/05_dreamer.vgm"
+    },
+    {
+      "sound_id": 6,
+      "slug": "alien_power",
+      "title": "Alien Power (Round 3 Horror)",
+      "file": "assets/audio/bgm/06_alien_power.ogg",
+      "rom_offset": "0x047606",
+      "duration_sec": 11.45,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/06_alien_power.mid",
+      "vgm_ref": "assets/audio/reference/vgm/06_alien_power.vgm"
+    },
+    {
+      "sound_id": 7,
+      "slug": "under_logic",
+      "title": "Under Logic (Round 4)",
+      "file": "assets/audio/bgm/07_under_logic.ogg",
+      "rom_offset": "0x048052",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/07_under_logic.mid",
+      "vgm_ref": "assets/audio/reference/vgm/07_under_logic.vgm"
+    },
+    {
+      "sound_id": 8,
+      "slug": "too_deep",
+      "title": "Too Deep (Round 5)",
+      "file": "assets/audio/bgm/08_too_deep.ogg",
+      "rom_offset": "0x04933E",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/08_too_deep.mid",
+      "vgm_ref": "assets/audio/reference/vgm/08_too_deep.vgm"
+    },
+    {
+      "sound_id": 9,
+      "slug": "slow_moon",
+      "title": "Slow Moon (Round 6)",
+      "file": "assets/audio/bgm/09_slow_moon.ogg",
+      "rom_offset": "0x049D9C",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/09_slow_moon.mid",
+      "vgm_ref": "assets/audio/reference/vgm/09_slow_moon.vgm"
+    },
+    {
+      "sound_id": 10,
+      "slug": "wave_131",
+      "title": "Wave 131 (Round 6 Jungle)",
+      "file": "assets/audio/bgm/10_wave_131.ogg",
+      "rom_offset": "0x04AAF2",
+      "duration_sec": 11.117,
+      "loop": true,
+      "loop_offset": 9.2833,
+      "midi_ref": "assets/audio/reference/midi/10_wave_131.mid",
+      "vgm_ref": "assets/audio/reference/vgm/10_wave_131.vgm"
+    },
+    {
+      "sound_id": 11,
+      "slug": "expander",
+      "title": "Expander (Round 7)",
+      "file": "assets/audio/bgm/11_expander.ogg",
+      "rom_offset": "0x04B5D0",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/11_expander.mid",
+      "vgm_ref": "assets/audio/reference/vgm/11_expander.vgm"
+    },
+    {
+      "sound_id": 12,
+      "slug": "stage_clear",
+      "title": "Stage Clear",
+      "file": "assets/audio/bgm/12_stage_clear.ogg",
+      "rom_offset": "0x04B92E",
+      "duration_sec": 10.0,
+      "loop": false,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/12_stage_clear.mid",
+      "vgm_ref": "assets/audio/reference/vgm/12_stage_clear.vgm"
+    },
+    {
+      "sound_id": 13,
+      "slug": "max_man",
+      "title": "Max Man (Round 8)",
+      "file": "assets/audio/bgm/13_max_man.ogg",
+      "rom_offset": "0x04B98E",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 1.1667,
+      "midi_ref": "assets/audio/reference/midi/13_max_man.mid",
+      "vgm_ref": "assets/audio/reference/vgm/13_max_man.vgm"
+    },
+    {
+      "sound_id": 14,
+      "slug": "revenge_of_mr_x",
+      "title": "Revenge of Mr. X (Final Boss)",
+      "file": "assets/audio/bgm/14_revenge_of_mr_x.ogg",
+      "rom_offset": "0x04C6D2",
+      "duration_sec": 12.0,
+      "loop": true,
+      "loop_offset": 1.1667,
+      "midi_ref": "assets/audio/reference/midi/14_revenge_of_mr_x.mid",
+      "vgm_ref": "assets/audio/reference/vgm/14_revenge_of_mr_x.vgm"
+    },
+    {
+      "sound_id": 15,
+      "slug": "player_select",
+      "title": "Player Select",
+      "file": "assets/audio/bgm/15_player_select.ogg",
+      "rom_offset": "0x04D2E6",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 2.05,
+      "midi_ref": "assets/audio/reference/midi/15_player_select.mid",
+      "vgm_ref": "assets/audio/reference/vgm/15_player_select.vgm"
+    },
+    {
+      "sound_id": 16,
+      "slug": "game_over",
+      "title": "Game Over",
+      "file": "assets/audio/bgm/16_game_over.ogg",
+      "rom_offset": "0x04E0B8",
+      "duration_sec": 10.0,
+      "loop": false,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/16_game_over.mid",
+      "vgm_ref": "assets/audio/reference/vgm/16_game_over.vgm"
+    },
+    {
+      "sound_id": 17,
+      "slug": "title_theme",
+      "title": "Streets of Rage 2 (Title)",
+      "file": "assets/audio/bgm/17_title_theme.ogg",
+      "rom_offset": "0x04E118",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/17_title_theme.mid",
+      "vgm_ref": "assets/audio/reference/vgm/17_title_theme.vgm"
+    },
+    {
+      "sound_id": 18,
+      "slug": "good_end",
+      "title": "Good End (Ending)",
+      "file": "assets/audio/bgm/18_good_end.ogg",
+      "rom_offset": "0x04EDF2",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/18_good_end.mid",
+      "vgm_ref": "assets/audio/reference/vgm/18_good_end.vgm"
+    },
+    {
+      "sound_id": 19,
+      "slug": "little_money_avenue",
+      "title": "Little Money Avenue (Intro)",
+      "file": "assets/audio/bgm/19_little_money_avenue.ogg",
+      "rom_offset": "0x04FA38",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/19_little_money_avenue.mid",
+      "vgm_ref": "assets/audio/reference/vgm/19_little_money_avenue.vgm"
+    },
+    {
+      "sound_id": 20,
+      "slug": "jungle_base",
+      "title": "Jungle Base",
+      "file": "assets/audio/bgm/20_jungle_base.ogg",
+      "rom_offset": "0x0502A4",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 1.1667,
+      "midi_ref": "assets/audio/reference/midi/20_jungle_base.mid",
+      "vgm_ref": "assets/audio/reference/vgm/20_jungle_base.vgm"
+    },
+    {
+      "sound_id": 21,
+      "slug": "back_to_the_industry",
+      "title": "Back to the Industry",
+      "file": "assets/audio/bgm/21_back_to_the_industry.ogg",
+      "rom_offset": "0x050B34",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 1.1667,
+      "midi_ref": "assets/audio/reference/midi/21_back_to_the_industry.mid",
+      "vgm_ref": "assets/audio/reference/vgm/21_back_to_the_industry.vgm"
+    },
+    {
+      "sound_id": 22,
+      "slug": "walking_bottom",
+      "title": "Walking Bottom",
+      "file": "assets/audio/bgm/22_walking_bottom.ogg",
+      "rom_offset": "0x051996",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/22_walking_bottom.mid",
+      "vgm_ref": "assets/audio/reference/vgm/22_walking_bottom.vgm"
+    },
+    {
+      "sound_id": 23,
+      "slug": "beat_ambience",
+      "title": "Beat Ambience",
+      "file": "assets/audio/bgm/23_beat_ambience.ogg",
+      "rom_offset": "0x05206E",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/23_beat_ambience.mid",
+      "vgm_ref": "assets/audio/reference/vgm/23_beat_ambience.vgm"
+    },
+    {
+      "sound_id": 24,
+      "slug": "super_mix",
+      "title": "Super Mix",
+      "file": "assets/audio/bgm/24_super_mix.ogg",
+      "rom_offset": "0x052744",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 1.1667,
+      "midi_ref": "assets/audio/reference/midi/24_super_mix.mid",
+      "vgm_ref": "assets/audio/reference/vgm/24_super_mix.vgm"
+    },
+    {
+      "sound_id": 25,
+      "slug": "duel_theme",
+      "title": "Duel Mode",
+      "file": "assets/audio/bgm/25_duel_theme.ogg",
+      "rom_offset": "0x052B96",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 0.0,
+      "midi_ref": "assets/audio/reference/midi/25_duel_theme.mid",
+      "vgm_ref": "assets/audio/reference/vgm/25_duel_theme.vgm"
+    },
+    {
+      "sound_id": 26,
+      "slug": "ranking_theme",
+      "title": "High Score Ranking",
+      "file": "assets/audio/bgm/26_ranking_theme.ogg",
+      "rom_offset": "0x052D74",
+      "duration_sec": 10.0,
+      "loop": true,
+      "loop_offset": 1.1667,
+      "midi_ref": "assets/audio/reference/midi/26_ranking_theme.mid",
+      "vgm_ref": "assets/audio/reference/vgm/26_ranking_theme.vgm"
+    }
+  ],
+  "sfx": [
+    {
+      "sound_id": 27,
+      "slug": "menu_cursor",
+      "file": "assets/audio/sfx/27_menu_cursor.wav",
+      "rom_offset": "0x05342A",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 28,
+      "slug": "menu_confirm",
+      "file": "assets/audio/sfx/28_menu_confirm.wav",
+      "rom_offset": "0x000000",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 29,
+      "slug": "punch_swing",
+      "file": "assets/audio/sfx/29_punch_swing.wav",
+      "rom_offset": "0x000000",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 30,
+      "slug": "hit_light",
+      "file": "assets/audio/sfx/30_hit_light.wav",
+      "rom_offset": "0x000000",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 31,
+      "slug": "hit_heavy",
+      "file": "assets/audio/sfx/31_hit_heavy.wav",
+      "rom_offset": "0x000000",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 32,
+      "slug": "hit_knockdown",
+      "file": "assets/audio/sfx/32_hit_knockdown.wav",
+      "rom_offset": "0x053C92",
+      "duration_sec": 1.2
+    },
+    {
+      "sound_id": 33,
+      "slug": "jump_whoosh",
+      "file": "assets/audio/sfx/33_jump_whoosh.wav",
+      "rom_offset": "0x053D1C",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 34,
+      "slug": "pickup_item",
+      "file": "assets/audio/sfx/34_pickup_item.wav",
+      "rom_offset": "0x053DAE",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 35,
+      "slug": "pickup_food",
+      "file": "assets/audio/sfx/35_pickup_food.wav",
+      "rom_offset": "0x053E1E",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 36,
+      "slug": "extra_life_1up",
+      "file": "assets/audio/sfx/36_extra_life_1up.wav",
+      "rom_offset": "0x053E88",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 37,
+      "slug": "glass_break",
+      "file": "assets/audio/sfx/37_glass_break.wav",
+      "rom_offset": "0x053F10",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 38,
+      "slug": "barrel_break",
+      "file": "assets/audio/sfx/38_barrel_break.wav",
+      "rom_offset": "0x053F94",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 39,
+      "slug": "pipe_hit",
+      "file": "assets/audio/sfx/39_pipe_hit.wav",
+      "rom_offset": "0x054036",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 40,
+      "slug": "knife_slash",
+      "file": "assets/audio/sfx/40_knife_slash.wav",
+      "rom_offset": "0x0540A2",
+      "duration_sec": 0.883
+    },
+    {
+      "sound_id": 41,
+      "slug": "go_arrow_beep",
+      "file": "assets/audio/sfx/41_go_arrow_beep.wav",
+      "rom_offset": "0x054124",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 42,
+      "slug": "special_burst",
+      "file": "assets/audio/sfx/42_special_burst.wav",
+      "rom_offset": "0x054198",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 43,
+      "slug": "blitz_whoosh",
+      "file": "assets/audio/sfx/43_blitz_whoosh.wav",
+      "rom_offset": "0x054212",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 44,
+      "slug": "explosion",
+      "file": "assets/audio/sfx/44_explosion.wav",
+      "rom_offset": "0x05429C",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 45,
+      "slug": "laser_beam",
+      "file": "assets/audio/sfx/45_laser_beam.wav",
+      "rom_offset": "0x05432C",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 46,
+      "slug": "gun_shot",
+      "file": "assets/audio/sfx/46_gun_shot.wav",
+      "rom_offset": "0x0543B6",
+      "duration_sec": 1.5
+    },
+    {
+      "sound_id": 47,
+      "slug": "boss_roar",
+      "file": "assets/audio/sfx/47_boss_roar.wav",
+      "rom_offset": "0x054444",
+      "duration_sec": 0.5
+    },
+    {
+      "sound_id": 48,
+      "slug": "ko_fall",
+      "file": "assets/audio/sfx/48_ko_fall.wav",
+      "rom_offset": "0x0544BC",
+      "duration_sec": 0.5
+    }
+  ],
+  "voices": [
+    {
+      "id": "dpcm_00",
+      "name": "DPCM Drum 00",
+      "file": "assets/audio/voices/dpcm_drum_00.wav",
+      "rom_offset": "0x055B95",
+      "sample_rate": 16000,
+      "samples": 2890
+    },
+    {
+      "id": "dpcm_01",
+      "name": "DPCM Drum 01",
+      "file": "assets/audio/voices/dpcm_drum_01.wav",
+      "rom_offset": "0x05613A",
+      "sample_rate": 16000,
+      "samples": 4182
+    },
+    {
+      "id": "dpcm_02",
+      "name": "DPCM Drum 02",
+      "file": "assets/audio/voices/dpcm_drum_02.wav",
+      "rom_offset": "0x056965",
+      "sample_rate": 16000,
+      "samples": 4194
+    },
+    {
+      "id": "dpcm_03",
+      "name": "DPCM Drum 03",
+      "file": "assets/audio/voices/dpcm_drum_03.wav",
+      "rom_offset": "0x057196",
+      "sample_rate": 6000,
+      "samples": 3642
+    },
+    {
+      "id": "pcm_00",
+      "name": "PCM bank0_drums #00",
+      "file": "assets/audio/voices/pcm_00_bank0_drums_00.wav",
+      "rom_offset": "0x060064",
+      "sample_rate": 12820,
+      "samples": 2507
+    },
+    {
+      "id": "pcm_01",
+      "name": "PCM bank0_drums #01",
+      "file": "assets/audio/voices/pcm_01_bank0_drums_01.wav",
+      "rom_offset": "0x060064",
+      "sample_rate": 12460,
+      "samples": 2507
+    },
+    {
+      "id": "pcm_02",
+      "name": "PCM bank0_drums #02",
+      "file": "assets/audio/voices/pcm_02_bank0_drums_02.wav",
+      "rom_offset": "0x060064",
+      "sample_rate": 12100,
+      "samples": 2507
+    },
+    {
+      "id": "pcm_03",
+      "name": "PCM bank0_drums #03",
+      "file": "assets/audio/voices/pcm_03_bank0_drums_03.wav",
+      "rom_offset": "0x060064",
+      "sample_rate": 11740,
+      "samples": 2507
+    },
+    {
+      "id": "pcm_04",
+      "name": "PCM bank0_drums #04",
+      "file": "assets/audio/voices/pcm_04_bank0_drums_04.wav",
+      "rom_offset": "0x060064",
+      "sample_rate": 9940,
+      "samples": 2507
+    },
+    {
+      "id": "pcm_05",
+      "name": "PCM bank0_drums #05",
+      "file": "assets/audio/voices/pcm_05_bank0_drums_05.wav",
+      "rom_offset": "0x060064",
+      "sample_rate": 8500,
+      "samples": 2507
+    },
+    {
+      "id": "pcm_06",
+      "name": "PCM bank0_drums #06",
+      "file": "assets/audio/voices/pcm_06_bank0_drums_06.wav",
+      "rom_offset": "0x060A2F",
+      "sample_rate": 10120,
+      "samples": 2458
+    },
+    {
+      "id": "pcm_07",
+      "name": "PCM bank0_drums #07",
+      "file": "assets/audio/voices/pcm_07_bank0_drums_07.wav",
+      "rom_offset": "0x0613C9",
+      "sample_rate": 10120,
+      "samples": 2037
+    },
+    {
+      "id": "pcm_08",
+      "name": "PCM bank0_drums #08",
+      "file": "assets/audio/voices/pcm_08_bank0_drums_08.wav",
+      "rom_offset": "0x061BBE",
+      "sample_rate": 10120,
+      "samples": 984
+    },
+    {
+      "id": "pcm_09",
+      "name": "PCM bank0_drums #09",
+      "file": "assets/audio/voices/pcm_09_bank0_drums_09.wav",
+      "rom_offset": "0x061F96",
+      "sample_rate": 10120,
+      "samples": 1072
+    },
+    {
+      "id": "pcm_10",
+      "name": "PCM bank0_drums #10",
+      "file": "assets/audio/voices/pcm_10_bank0_drums_10.wav",
+      "rom_offset": "0x0623C6",
+      "sample_rate": 10120,
+      "samples": 2746
+    },
+    {
+      "id": "pcm_11",
+      "name": "PCM bank0_drums #11",
+      "file": "assets/audio/voices/pcm_11_bank0_drums_11.wav",
+      "rom_offset": "0x062E80",
+      "sample_rate": 10120,
+      "samples": 3544
+    },
+    {
+      "id": "pcm_12",
+      "name": "PCM bank0_drums #12",
+      "file": "assets/audio/voices/pcm_12_bank0_drums_12.wav",
+      "rom_offset": "0x063C58",
+      "sample_rate": 10120,
+      "samples": 1551
+    },
+    {
+      "id": "pcm_13",
+      "name": "PCM bank0_drums #13",
+      "file": "assets/audio/voices/pcm_13_bank0_drums_13.wav",
+      "rom_offset": "0x064267",
+      "sample_rate": 10120,
+      "samples": 736
+    },
+    {
+      "id": "pcm_14",
+      "name": "PCM bank0_drums #14",
+      "file": "assets/audio/voices/pcm_14_bank0_drums_14.wav",
+      "rom_offset": "0x064547",
+      "sample_rate": 10120,
+      "samples": 1335
+    },
+    {
+      "id": "pcm_15",
+      "name": "PCM bank0_drums #15",
+      "file": "assets/audio/voices/pcm_15_bank0_drums_15.wav",
+      "rom_offset": "0x064A7E",
+      "sample_rate": 10120,
+      "samples": 2110
+    },
+    {
+      "id": "pcm_16",
+      "name": "PCM bank0_drums #16",
+      "file": "assets/audio/voices/pcm_16_bank0_drums_16.wav",
+      "rom_offset": "0x0652BC",
+      "sample_rate": 10120,
+      "samples": 758
+    },
+    {
+      "id": "pcm_17",
+      "name": "PCM bank0_drums #17",
+      "file": "assets/audio/voices/pcm_17_bank0_drums_17.wav",
+      "rom_offset": "0x0655B2",
+      "sample_rate": 10120,
+      "samples": 2102
+    },
+    {
+      "id": "pcm_18",
+      "name": "PCM bank0_drums #18",
+      "file": "assets/audio/voices/pcm_18_bank0_drums_18.wav",
+      "rom_offset": "0x065DE8",
+      "sample_rate": 10120,
+      "samples": 3560
+    },
+    {
+      "id": "pcm_19",
+      "name": "PCM bank0_drums #19",
+      "file": "assets/audio/voices/pcm_19_bank0_drums_19.wav",
+      "rom_offset": "0x066BD0",
+      "sample_rate": 10120,
+      "samples": 3855
+    },
+    {
+      "id": "pcm_20",
+      "name": "PCM bank1_voices_a #00",
+      "file": "assets/audio/voices/pcm_20_bank1_voices_a_00.wav",
+      "rom_offset": "0x06803C",
+      "sample_rate": 10120,
+      "samples": 4638
+    },
+    {
+      "id": "pcm_21",
+      "name": "PCM bank1_voices_a #01",
+      "file": "assets/audio/voices/pcm_21_bank1_voices_a_01.wav",
+      "rom_offset": "0x06925A",
+      "sample_rate": 10120,
+      "samples": 1839
+    },
+    {
+      "id": "pcm_22",
+      "name": "PCM bank1_voices_a #02",
+      "file": "assets/audio/voices/pcm_22_bank1_voices_a_02.wav",
+      "rom_offset": "0x069989",
+      "sample_rate": 10120,
+      "samples": 4210
+    },
+    {
+      "id": "pcm_23",
+      "name": "PCM bank1_voices_a #03",
+      "file": "assets/audio/voices/pcm_23_bank1_voices_a_03.wav",
+      "rom_offset": "0x06A9FB",
+      "sample_rate": 10120,
+      "samples": 4089
+    },
+    {
+      "id": "pcm_24",
+      "name": "PCM bank1_voices_a #04",
+      "file": "assets/audio/voices/pcm_24_bank1_voices_a_04.wav",
+      "rom_offset": "0x06B9F4",
+      "sample_rate": 10120,
+      "samples": 1986
+    },
+    {
+      "id": "pcm_25",
+      "name": "PCM bank1_voices_a #05",
+      "file": "assets/audio/voices/pcm_25_bank1_voices_a_05.wav",
+      "rom_offset": "0x06C1B6",
+      "sample_rate": 10120,
+      "samples": 2643
+    },
+    {
+      "id": "pcm_26",
+      "name": "PCM bank1_voices_a #06",
+      "file": "assets/audio/voices/pcm_26_bank1_voices_a_06.wav",
+      "rom_offset": "0x06CC09",
+      "sample_rate": 10120,
+      "samples": 1487
+    },
+    {
+      "id": "pcm_27",
+      "name": "PCM bank1_voices_a #07",
+      "file": "assets/audio/voices/pcm_27_bank1_voices_a_07.wav",
+      "rom_offset": "0x06D1D8",
+      "sample_rate": 10120,
+      "samples": 1159
+    },
+    {
+      "id": "pcm_28",
+      "name": "PCM bank1_voices_a #08",
+      "file": "assets/audio/voices/pcm_28_bank1_voices_a_08.wav",
+      "rom_offset": "0x06D65F",
+      "sample_rate": 10120,
+      "samples": 1890
+    },
+    {
+      "id": "pcm_29",
+      "name": "PCM bank1_voices_a #09",
+      "file": "assets/audio/voices/pcm_29_bank1_voices_a_09.wav",
+      "rom_offset": "0x06DDC1",
+      "sample_rate": 10120,
+      "samples": 3082
+    },
+    {
+      "id": "pcm_30",
+      "name": "PCM bank1_voices_a #10",
+      "file": "assets/audio/voices/pcm_30_bank1_voices_a_10.wav",
+      "rom_offset": "0x06E9CB",
+      "sample_rate": 10120,
+      "samples": 1451
+    },
+    {
+      "id": "pcm_31",
+      "name": "PCM bank1_voices_a #11",
+      "file": "assets/audio/voices/pcm_31_bank1_voices_a_11.wav",
+      "rom_offset": "0x06EF76",
+      "sample_rate": 10120,
+      "samples": 3333
+    },
+    {
+      "id": "pcm_32",
+      "name": "PCM bank2_voices_b #00",
+      "file": "assets/audio/voices/pcm_32_bank2_voices_b_00.wav",
+      "rom_offset": "0x070037",
+      "sample_rate": 10120,
+      "samples": 1480
+    },
+    {
+      "id": "pcm_33",
+      "name": "PCM bank2_voices_b #01",
+      "file": "assets/audio/voices/pcm_33_bank2_voices_b_01.wav",
+      "rom_offset": "0x0705FF",
+      "sample_rate": 10120,
+      "samples": 4128
+    },
+    {
+      "id": "pcm_34",
+      "name": "PCM bank2_voices_b #02",
+      "file": "assets/audio/voices/pcm_34_bank2_voices_b_02.wav",
+      "rom_offset": "0x07161F",
+      "sample_rate": 10120,
+      "samples": 1564
+    },
+    {
+      "id": "pcm_35",
+      "name": "PCM bank2_voices_b #03",
+      "file": "assets/audio/voices/pcm_35_bank2_voices_b_03.wav",
+      "rom_offset": "0x071C3B",
+      "sample_rate": 10120,
+      "samples": 2623
+    },
+    {
+      "id": "pcm_36",
+      "name": "PCM bank2_voices_b #04",
+      "file": "assets/audio/voices/pcm_36_bank2_voices_b_04.wav",
+      "rom_offset": "0x07267A",
+      "sample_rate": 10120,
+      "samples": 1337
+    },
+    {
+      "id": "pcm_37",
+      "name": "PCM bank2_voices_b #05",
+      "file": "assets/audio/voices/pcm_37_bank2_voices_b_05.wav",
+      "rom_offset": "0x072BB3",
+      "sample_rate": 10120,
+      "samples": 3833
+    },
+    {
+      "id": "pcm_38",
+      "name": "PCM bank2_voices_b #06",
+      "file": "assets/audio/voices/pcm_38_bank2_voices_b_06.wav",
+      "rom_offset": "0x073AAC",
+      "sample_rate": 10120,
+      "samples": 2983
+    },
+    {
+      "id": "pcm_39",
+      "name": "PCM bank2_voices_b #07",
+      "file": "assets/audio/voices/pcm_39_bank2_voices_b_07.wav",
+      "rom_offset": "0x074653",
+      "sample_rate": 10120,
+      "samples": 1378
+    },
+    {
+      "id": "pcm_40",
+      "name": "PCM bank2_voices_b #08",
+      "file": "assets/audio/voices/pcm_40_bank2_voices_b_08.wav",
+      "rom_offset": "0x074BB5",
+      "sample_rate": 10120,
+      "samples": 3942
+    },
+    {
+      "id": "pcm_41",
+      "name": "PCM bank2_voices_b #09",
+      "file": "assets/audio/voices/pcm_41_bank2_voices_b_09.wav",
+      "rom_offset": "0x075B1B",
+      "sample_rate": 10120,
+      "samples": 3928
+    },
+    {
+      "id": "pcm_42",
+      "name": "PCM bank2_voices_b #10",
+      "file": "assets/audio/voices/pcm_42_bank2_voices_b_10.wav",
+      "rom_offset": "0x076A73",
+      "sample_rate": 10120,
+      "samples": 4391
+    },
+    {
+      "id": "pcm_43",
+      "name": "PCM bank3_hits #00",
+      "file": "assets/audio/voices/pcm_43_bank3_hits_00.wav",
+      "rom_offset": "0x078041",
+      "sample_rate": 10120,
+      "samples": 1413
+    },
+    {
+      "id": "pcm_44",
+      "name": "PCM bank3_hits #01",
+      "file": "assets/audio/voices/pcm_44_bank3_hits_01.wav",
+      "rom_offset": "0x0785C6",
+      "sample_rate": 10120,
+      "samples": 1473
+    },
+    {
+      "id": "pcm_45",
+      "name": "PCM bank3_hits #02",
+      "file": "assets/audio/voices/pcm_45_bank3_hits_02.wav",
+      "rom_offset": "0x078B87",
+      "sample_rate": 10120,
+      "samples": 5284
+    },
+    {
+      "id": "pcm_46",
+      "name": "PCM bank3_hits #03",
+      "file": "assets/audio/voices/pcm_46_bank3_hits_03.wav",
+      "rom_offset": "0x07A02B",
+      "sample_rate": 9760,
+      "samples": 4660
+    },
+    {
+      "id": "pcm_47",
+      "name": "PCM bank3_hits #04",
+      "file": "assets/audio/voices/pcm_47_bank3_hits_04.wav",
+      "rom_offset": "0x07B25F",
+      "sample_rate": 9760,
+      "samples": 2184
+    },
+    {
+      "id": "pcm_48",
+      "name": "PCM bank3_hits #05",
+      "file": "assets/audio/voices/pcm_48_bank3_hits_05.wav",
+      "rom_offset": "0x07BAE7",
+      "sample_rate": 9760,
+      "samples": 6129
+    },
+    {
+      "id": "pcm_49",
+      "name": "PCM bank3_hits #06",
+      "file": "assets/audio/voices/pcm_49_bank3_hits_06.wav",
+      "rom_offset": "0x07D2D8",
+      "sample_rate": 10120,
+      "samples": 4089
+    },
+    {
+      "id": "pcm_50",
+      "name": "PCM bank3_hits #07",
+      "file": "assets/audio/voices/pcm_50_bank3_hits_07.wav",
+      "rom_offset": "0x07E2D1",
+      "sample_rate": 10120,
+      "samples": 1194
+    },
+    {
+      "id": "pcm_51",
+      "name": "PCM bank3_hits #08",
+      "file": "assets/audio/voices/pcm_51_bank3_hits_08.wav",
+      "rom_offset": "0x07E77B",
+      "sample_rate": 10120,
+      "samples": 1272
+    },
+    {
+      "id": "pcm_52",
+      "name": "PCM bank3_hits #09",
+      "file": "assets/audio/voices/pcm_52_bank3_hits_09.wav",
+      "rom_offset": "0x07EC73",
+      "sample_rate": 10120,
+      "samples": 2524
+    }
+  ]
+}

@@ -17,6 +17,7 @@ roms/*.bin
 roms/*.smd
 tools/.cache/
 tools/ghidra_proj/
+tools/extract_audio/fm_synth
 *.pyc
 __pycache__/
 .venv/
