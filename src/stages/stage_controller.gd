@@ -53,14 +53,10 @@ var test_input_p1: int = -1
 var test_input_p2: int = -1
 var manual_step_only: bool = false
 
-var _world_root: Node2D
-var _backdrop: ColorRect
+var vdp_renderer: StageVdpRenderer
 var _plane_b_root: Node2D
-var _plane_b_high_root: Node2D
-var _plane_a_low: Sprite2D
-var _entities_root: Node2D
 var _plane_overlay: Sprite2D
-var _plane_a_high: Sprite2D
+var _entities_root: Node2D
 
 signal area_completed(stage: int, area: int)
 signal stage_completed(stage: int)
@@ -77,55 +73,15 @@ func _ready() -> void:
 
 
 func _ensure_scene_nodes() -> void:
-	if _world_root != null:
+	if vdp_renderer != null:
 		return
-	_backdrop = ColorRect.new()
-	_backdrop.name = "Backdrop"
-	_backdrop.position = Vector2.ZERO
-	_backdrop.size = Vector2(320, 224)
-	_backdrop.z_index = -300
-	add_child(_backdrop)
-
-	_plane_b_root = Node2D.new()
-	_plane_b_root.name = "PlaneB"
-	_plane_b_root.z_index = -200
-	add_child(_plane_b_root)
-
-	_plane_b_high_root = Node2D.new()
-	_plane_b_high_root.name = "PlaneBHigh"
-	_plane_b_high_root.z_index = 1800
-	add_child(_plane_b_high_root)
-
-	_world_root = Node2D.new()
-	_world_root.name = "WorldRoot"
-	add_child(_world_root)
-
-	_plane_a_low = Sprite2D.new()
-	_plane_a_low.name = "PlaneALow"
-	_plane_a_low.centered = false
-	_plane_a_low.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_plane_a_low.z_index = -100
-	_world_root.add_child(_plane_a_low)
-
-	_entities_root = Node2D.new()
-	_entities_root.name = "Entities"
-	_world_root.add_child(_entities_root)
-
-	_plane_overlay = Sprite2D.new()
-	_plane_overlay.name = "PlaneOverlay"
-	_plane_overlay.centered = false
-	_plane_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_plane_overlay.z_index = 1850
-	_plane_overlay.modulate = Color(1.0, 1.0, 1.0, 0.72)
-	_world_root.add_child(_plane_overlay)
-
-	_plane_a_high = Sprite2D.new()
-	_plane_a_high.name = "PlaneAHigh"
-	_plane_a_high.centered = false
-	_plane_a_high.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	# True Mega Drive VDP rule: P=1 Sprites (z=0..1500) draw IN FRONT of P=1 Plane A (z=-50), fixing Stage 2 Bridge!
-	_plane_a_high.z_index = -50
-	_world_root.add_child(_plane_a_high)
+	vdp_renderer = StageVdpRenderer.new()
+	vdp_renderer.name = "VdpRenderer"
+	add_child(vdp_renderer)
+	vdp_renderer.ensure_layers()
+	_plane_b_root = vdp_renderer.plane_b_root
+	_plane_overlay = vdp_renderer.plane_overlay
+	_entities_root = vdp_renderer.entities_root
 
 	if sound_driver == null:
 		sound_driver = SoundDriver.new()
@@ -175,43 +131,7 @@ func load_stage_area(stg: int, area: int) -> void:
 	z_max = float(wz.get("max", 212))
 	parallax_ratio_x = float(area_meta.get("parallax_ratio_x", 0.5))
 
-	var bd: Array = area_meta.get("backdrop_rgba", [0, 0, 16, 255])
-	_backdrop.color = Color8(int(bd[0]), int(bd[1]), int(bd[2]), 255)
-
-	# Load Plane B Low (P=0 behind Plane A) and Plane B High (P=1 foreground parallax like Stage 1 fence/lamps!)
-	for c in _plane_b_root.get_children():
-		c.queue_free()
-	for c in _plane_b_high_root.get_children():
-		c.queue_free()
-	var files: Dictionary = area_meta.get("files", {})
-	var pb_tex := AssetRegistry.load_texture("res://" + String(files.get("plane_b", "")))
-	if pb_tex != null:
-		var tiles_needed := int(ceil((stage_width_px + 512.0) / maxf(1.0, float(pb_tex.get_width()))))
-		for i in range(maxi(2, mini(8, tiles_needed))):
-			var sp := Sprite2D.new()
-			sp.centered = false
-			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			sp.texture = pb_tex
-			sp.position = Vector2(float(i * pb_tex.get_width()), 0.0)
-			_plane_b_root.add_child(sp)
-	var pbh_path := String(files.get("plane_b_high", ""))
-	if pbh_path != "":
-		var pbh_tex := AssetRegistry.load_texture("res://" + pbh_path)
-		if pbh_tex != null:
-			# Stage 1 Area 0 foreground chain-link fence ONLY spans the flat upper street (0..768px)!
-			var max_tiles := 1 if (stage_num == 1 and area_idx == 0) else maxi(2, mini(8, int(ceil((stage_width_px + 512.0) / maxf(1.0, float(pbh_tex.get_width()))))))
-			for i in range(max_tiles):
-				var sp := Sprite2D.new()
-				sp.centered = false
-				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				sp.texture = pbh_tex
-				sp.position = Vector2(float(i * pbh_tex.get_width()), 0.0)
-				_plane_b_high_root.add_child(sp)
-
-	_plane_a_low.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_low", "")))
-	_plane_a_high.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_high", "")))
-	var ov_path := String(files.get("plane_overlay", ""))
-	_plane_overlay.texture = AssetRegistry.load_texture("res://" + ov_path) if ov_path != "" else null
+	vdp_renderer.load_area_textures(stage_num, area_idx, stage_width_px, area_meta)
 	camera_path = area_meta.get("camera_path", [])
 
 	# Prepare wave spawn queue & camera scroll locks (using ROM effective_trigger_x order)
@@ -631,32 +551,7 @@ func _update_camera_and_parallax() -> void:
 	else:
 		camera_y = 0.0
 
-	_world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
-	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
-	if stage_num == 1 and area_idx == 0:
-		# Anchor Stage 1 Area 0 foreground chain-link fence strictly to the upper street (x < 520) so it NEVER covers the diagonal alley!
-		_plane_b_high_root.z_index = 1800
-		_plane_b_high_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
-		_plane_b_high_root.visible = (camera_x < 520.0 and camera_y < 40.0)
-	else:
-		_plane_b_high_root.z_index = -75
-		_plane_b_high_root.position.x = -roundf(camera_x * parallax_ratio_x)
-		_plane_b_high_root.visible = true
-	# Animate falling diagonal rain in Stage 1 Area 2 (Rainy Back Alley)!
-	if stage_num == 1 and area_idx == 2 and _plane_overlay != null and _plane_overlay.texture != null:
-		_plane_overlay.modulate = Color(0.85, 0.95, 1.0, 0.78)
-		_plane_overlay.position = Vector2(-fmod(float(frame_counter) * 1.5, 48.0), fmod(float(frame_counter) * 4.5, 48.0) - 48.0)
-	elif _plane_overlay != null:
-		_plane_overlay.modulate = Color(1.0, 1.0, 1.0, 0.72)
-		_plane_overlay.position = Vector2.ZERO
-	# Elevator vertical background scroll (Stage 4 Area 1, Stage 7 Area 1, Stage 8 Area 0)
-	if (stage_num == 4 and area_idx == 1) or (stage_num == 7 and area_idx == 1) or (stage_num == 8 and area_idx == 0):
-		_plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
-		_plane_b_high_root.position.y = _plane_b_root.position.y
-	else:
-		_plane_b_root.position.y = -roundf(camera_y)
-		if not (stage_num == 1 and area_idx == 0):
-			_plane_b_high_root.position.y = -roundf(camera_y)
+	vdp_renderer.apply_scroll(stage_num, area_idx, camera_x, camera_y, parallax_ratio_x, frame_counter)
 
 
 func _eval_camera_path_y(cx: float) -> float:
@@ -678,12 +573,12 @@ func _apply_stage_hazards(players: Array, cam_min_x: float, cam_max_x: float) ->
 		return
 	var env_push_x := 0.0
 	if stage_num == 7 and area_idx == 0:
-		# Round 7 Munitions Factory conveyor belt pushes grounded fighters rightward (+0.75 px/f)
-		env_push_x = 0.75
+		# @rom Stage 7 Area 0 Munitions Factory conveyor belt pushes grounded fighters rightward
+		env_push_x = RomProvenance.STAGE7_CONVEYOR_PUSH_X
 	elif stage_num == 6 and area_idx == 0:
-		# Round 6 Island Beach periodic sea-wind drift (ROM 0x0076EE)
-		if (frame_counter % 180) < 120:
-			env_push_x = -0.25
+		# @rom 0x0076EE Round 6 Island Beach periodic sea-wind drift
+		if (frame_counter % RomProvenance.STAGE6_WIND_CYCLE_FRAMES) < RomProvenance.STAGE6_WIND_ACTIVE_FRAMES:
+			env_push_x = RomProvenance.STAGE6_WIND_PUSH_X
 	if env_push_x == 0.0:
 		return
 	for p in players:

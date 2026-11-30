@@ -61,20 +61,20 @@ var held_weapon_drops_left: int = 3
 var _weapon_sprite: Sprite2D = null
 var _weapon_tex_cache: Dictionary = {}
 
-# Exact visually verified ROM non-attack animation IDs (common across Max, Axel, Blaze, Skate)
-const ANIM_IDLE: int = 0x00
-const ANIM_WALK: int = 0x02
-const ANIM_VICTORY: int = 0x04
-const ANIM_VAULT: int = 0x06
-const ANIM_GRAB_FRONT: int = 0x08
-const ANIM_GRAB_BACK: int = 0x0A
-const ANIM_HITSTUN: int = 0x10
-const ANIM_KNOCKDOWN: int = 0x14
-const ANIM_LYING: int = 0x16
-const ANIM_WAKEUP: int = 0x18
-const ANIM_PICKUP: int = 0x1C
-const ANIM_SQUAT_DASH: int = 0x1E
-const ANIM_JUMP: int = 0x22
+# Visually verified ROM non-attack animation IDs (canonical source: RomProvenance.HERO_ANIM_*)
+const ANIM_IDLE: int = RomProvenance.HERO_ANIM_IDLE
+const ANIM_WALK: int = RomProvenance.HERO_ANIM_WALK
+const ANIM_VICTORY: int = RomProvenance.HERO_ANIM_VICTORY
+const ANIM_VAULT: int = RomProvenance.HERO_ANIM_VAULT
+const ANIM_GRAB_FRONT: int = RomProvenance.HERO_ANIM_GRAB_FRONT
+const ANIM_GRAB_BACK: int = RomProvenance.HERO_ANIM_GRAB_BACK
+const ANIM_HITSTUN: int = RomProvenance.HERO_ANIM_HITSTUN
+const ANIM_KNOCKDOWN: int = RomProvenance.HERO_ANIM_KNOCKDOWN
+const ANIM_LYING: int = RomProvenance.HERO_ANIM_LYING
+const ANIM_WAKEUP: int = RomProvenance.HERO_ANIM_WAKEUP
+const ANIM_PICKUP: int = RomProvenance.HERO_ANIM_PICKUP
+const ANIM_SQUAT_DASH: int = RomProvenance.HERO_ANIM_SQUAT_DASH
+const ANIM_JUMP: int = RomProvenance.HERO_ANIM_JUMP
 
 var is_duel_mode: bool = false
 
