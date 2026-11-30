@@ -54,18 +54,20 @@ var grab_hits_done: int = 0
 var held_weapon_slug: String = ""
 var held_weapon_drops_left: int = 3
 
-# Exact verified ROM non-attack animation IDs (common across Max, Axel, Blaze, Skate)
+# Exact visually verified ROM non-attack animation IDs (common across Max, Axel, Blaze, Skate)
 const ANIM_IDLE: int = 0x00
 const ANIM_WALK: int = 0x02
-const ANIM_SQUAT_DASH: int = 0x04
-const ANIM_JUMP: int = 0x06
+const ANIM_VICTORY: int = 0x04
+const ANIM_VAULT: int = 0x06
 const ANIM_GRAB_FRONT: int = 0x08
 const ANIM_GRAB_BACK: int = 0x0A
-const ANIM_PICKUP: int = 0x0C
 const ANIM_HITSTUN: int = 0x10
 const ANIM_KNOCKDOWN: int = 0x14
 const ANIM_LYING: int = 0x16
 const ANIM_WAKEUP: int = 0x18
+const ANIM_PICKUP: int = 0x1C
+const ANIM_SQUAT_DASH: int = 0x1E
+const ANIM_JUMP: int = 0x22
 
 var is_duel_mode: bool = false
 
@@ -276,10 +278,14 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 		play_anim(ANIM_WALK, true, false)
 		step_animation()
 
-		# Auto-grab check when walking directly into a standing enemy (ROM front grab)
+		# Auto-grab check when walking into a standing enemy (ROM front grab)
 		for en in enemies:
-			if en != null and en.has_method("can_be_grabbed") and en.can_be_grabbed():
-				if absf(pos_x - en.pos_x) <= 18.0 and absf(pos_z - en.pos_z) <= 8.0 and signf(en.pos_x - pos_x) == float(facing):
+			if en != null and is_instance_valid(en) and en.has_method("can_be_grabbed") and en.can_be_grabbed():
+				var dx_en: float = en.pos_x - pos_x
+				var dz_en: float = absf(en.pos_z - pos_z)
+				if dz_en <= 12.0 and absf(dx_en) <= 22.0 and (absf(dx_en) <= 12.0 or signf(dx_en) == float(facing)):
+					if absf(dx_en) > 1.0:
+						facing = 1 if dx_en >= 0.0 else -1
 					_enter_front_grab(en)
 					return
 	else:
@@ -422,6 +428,9 @@ func _enter_front_grab(enemy: Node) -> void:
 	grab_hits_done = 0
 	state = State.GRAB_FRONT
 	state_timer = 150
+	enemy.pos_x = pos_x + float(facing) * 18.0
+	enemy.pos_z = pos_z
+	enemy.facing = -facing
 	enemy.set_grabbed(self, true)
 	play_anim(ANIM_GRAB_FRONT, true, true)
 
@@ -441,11 +450,15 @@ func _step_grab_state(_enemies: Array) -> void:
 		play_anim(0x00, true, true)
 		return
 
-	# Vault (C while front-grabbing -> jump over to back-grab)
+	# Keep grabbed enemy locked directly in front of player
+	grabbed_enemy.pos_x = pos_x + float(facing) * 18.0
+	grabbed_enemy.pos_z = pos_z
+
+	# Vault (C while front-grabbing -> handspring over to back-grab using ANIM_VAULT 0x06!)
 	if state == State.GRAB_FRONT and input_buf.is_just_pressed(InputBuffer.BIT_C):
 		state = State.VAULT
 		state_timer = 14
-		play_anim(0x0A, false, true)
+		play_anim(ANIM_VAULT, false, true)
 		sfx_requested.emit("jump_whoosh")
 		return
 

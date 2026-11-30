@@ -90,13 +90,14 @@ func init_enemy(eid_hex: String, custom_name: String, difficulty_name: String, t
 
 
 func can_be_grabbed() -> bool:
-	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN] and pos_y <= 0.0 and hp > 0
+	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN, State.ATTACK_WINDUP] and pos_y <= 0.0 and hp > 0
 
 
 func set_grabbed(by_player: Node, _from_front: bool) -> void:
 	grabber = by_player
 	state = State.GRABBED
 	play_anim(0x04, true, true)
+	sync_transform_to_screen()
 
 
 func release_grab() -> void:

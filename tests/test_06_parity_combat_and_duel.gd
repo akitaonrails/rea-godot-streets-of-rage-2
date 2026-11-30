@@ -84,3 +84,38 @@ func test_coop_friendly_fire_and_true_duel_mode() -> bool:
 	var duel_win_ok := sc2.duel_p1_wins == 1
 	sc2.free()
 	return coop_ff_ok and duel_setup_ok and duel_win_ok
+
+
+func test_normal_jump_anim_and_enemy_grab_vault() -> bool:
+	var p := PlayerFighter.new()
+	add_child(p)
+	p.init_character(1, "axel")
+	p.pos_x = 100.0
+	p.pos_z = 172.0
+
+	# 1. Normal jump must use 0x1E (squat) -> 0x22 (jump), NOT 0x06 (vault)
+	p.step_player(InputBuffer.BIT_C, 136.0, 212.0, 14.0, 306.0, [])
+	var squat_ok := (p.state == PlayerFighter.State.JUMP_SQUAT and p.current_anim_id == 0x1E)
+	for _i in range(5):
+		p.step_player(0, 136.0, 212.0, 14.0, 306.0, [])
+	var air_ok := (p.state == PlayerFighter.State.JUMP_AIR and p.current_anim_id == 0x22)
+
+	# Land back on ground
+	for _i in range(45):
+		p.step_player(0, 136.0, 212.0, 14.0, 306.0, [])
+
+	# 2. Walking into standing enemy cleanly triggers Front Grab (0x08) and Vault (0x06)
+	var en := EnemyFighter.new()
+	add_child(en)
+	en.init_enemy("0x08", "GALSIA", "NORMAL", 0)
+	en.pos_x = p.pos_x + 20.0
+	en.pos_z = p.pos_z
+	p.step_player(InputBuffer.BIT_RIGHT, 136.0, 212.0, 14.0, 306.0, [en])
+	var grab_ok := (p.state == PlayerFighter.State.GRAB_FRONT and p.current_anim_id == 0x08 and en.state == EnemyFighter.State.GRABBED)
+
+	p.step_player(InputBuffer.BIT_C, 136.0, 212.0, 14.0, 306.0, [en])
+	var vault_ok := (p.state == PlayerFighter.State.VAULT and p.current_anim_id == 0x06)
+
+	en.free()
+	p.free()
+	return squat_ok and air_ok and grab_ok and vault_ok
