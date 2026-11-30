@@ -13,7 +13,7 @@ config_version=5
 config/name="Streets of Rage 2 (1:1 Godot Reimplementation)"
 config/description="1:1 reverse-engineered reimplementation of Streets of Rage 2 (Sega Mega Drive / Genesis) in Godot 4.7."
 config/version="0.1.0"
-run/main_scene="res://scenes/boot.tscn"
+run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
 
