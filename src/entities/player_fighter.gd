@@ -133,9 +133,8 @@ func _update_weapon_sprite() -> void:
 		return
 	var tex: Texture2D = _weapon_tex_cache.get(held_weapon_slug, null)
 	if tex == null:
-		var res_path := "res://assets/ui/%s.png" % held_weapon_slug
-		if ResourceLoader.exists(res_path):
-			tex = load(res_path) as Texture2D
+		tex = AssetRegistry.load_texture("res://assets/sprites/weapons/%s.png" % held_weapon_slug)
+		if tex != null:
 			_weapon_tex_cache[held_weapon_slug] = tex
 	if tex == null:
 		_weapon_sprite.visible = false
