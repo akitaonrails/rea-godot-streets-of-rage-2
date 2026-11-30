@@ -21,6 +21,7 @@
     "min": 132,
     "max": 212
   },
+  "camera_path": [],
   "fg_chunk_ids": [
     3,
     3,

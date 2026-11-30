@@ -56,6 +56,7 @@ var manual_step_only: bool = false
 var _world_root: Node2D
 var _backdrop: ColorRect
 var _plane_b_root: Node2D
+var _plane_b_high_root: Node2D
 var _plane_a_low: Sprite2D
 var _entities_root: Node2D
 var _plane_overlay: Sprite2D
@@ -89,6 +90,11 @@ func _ensure_scene_nodes() -> void:
 	_plane_b_root.name = "PlaneB"
 	_plane_b_root.z_index = -200
 	add_child(_plane_b_root)
+
+	_plane_b_high_root = Node2D.new()
+	_plane_b_high_root.name = "PlaneBHigh"
+	_plane_b_high_root.z_index = 1800
+	add_child(_plane_b_high_root)
 
 	_world_root = Node2D.new()
 	_world_root.name = "WorldRoot"
@@ -171,8 +177,10 @@ func load_stage_area(stg: int, area: int) -> void:
 	var bd: Array = area_meta.get("backdrop_rgba", [0, 0, 16, 255])
 	_backdrop.color = Color8(int(bd[0]), int(bd[1]), int(bd[2]), 255)
 
-	# Load Plane B parallax strips
+	# Load Plane B Low (P=0 behind Plane A) and Plane B High (P=1 foreground parallax like Stage 1 fence/lamps!)
 	for c in _plane_b_root.get_children():
+		c.queue_free()
+	for c in _plane_b_high_root.get_children():
 		c.queue_free()
 	var files: Dictionary = area_meta.get("files", {})
 	var pb_tex := AssetRegistry.load_texture("res://" + String(files.get("plane_b", "")))
@@ -185,6 +193,18 @@ func load_stage_area(stg: int, area: int) -> void:
 			sp.texture = pb_tex
 			sp.position = Vector2(float(i * pb_tex.get_width()), 0.0)
 			_plane_b_root.add_child(sp)
+	var pbh_path := String(files.get("plane_b_high", ""))
+	if pbh_path != "":
+		var pbh_tex := AssetRegistry.load_texture("res://" + pbh_path)
+		if pbh_tex != null:
+			var tiles_needed := int(ceil((stage_width_px + 512.0) / maxf(1.0, float(pbh_tex.get_width()))))
+			for i in range(maxi(2, mini(8, tiles_needed))):
+				var sp := Sprite2D.new()
+				sp.centered = false
+				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				sp.texture = pbh_tex
+				sp.position = Vector2(float(i * pbh_tex.get_width()), 0.0)
+				_plane_b_high_root.add_child(sp)
 
 	_plane_a_low.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_low", "")))
 	_plane_a_high.texture = AssetRegistry.load_texture("res://" + String(files.get("plane_a_high", "")))
@@ -602,11 +622,16 @@ func _update_camera_and_parallax() -> void:
 
 	_world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
+	_plane_b_high_root.position.x = -roundf(camera_x * (1.25 if stage_num == 1 and area_idx == 0 else parallax_ratio_x))
 	# Elevator vertical background scroll (Stage 4 Area 1, Stage 7 Area 1, Stage 8 Area 0)
 	if (stage_num == 4 and area_idx == 1) or (stage_num == 7 and area_idx == 1) or (stage_num == 8 and area_idx == 0):
 		_plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
+		_plane_b_high_root.position.y = _plane_b_root.position.y
 	else:
 		_plane_b_root.position.y = -roundf(camera_y)
+		# Stage 1 Area 0 foreground fence sits on the upper street foreground and hides cleanly on the lower street
+		_plane_b_high_root.position.y = -roundf(camera_y) + (36.0 if stage_num == 1 and area_idx == 0 else 0.0)
+		_plane_b_high_root.visible = (camera_y < 160.0) if (stage_num == 1 and area_idx == 0) else true
 
 
 func _eval_camera_path_y(cx: float) -> float:

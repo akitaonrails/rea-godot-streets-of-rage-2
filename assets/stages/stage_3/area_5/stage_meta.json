@@ -20,6 +20,7 @@
     "min": 136,
     "max": 212
   },
+  "camera_path": [],
   "fg_chunk_ids": [
     5,
     6,
@@ -40,7 +41,8 @@
     "plane_b": "assets/stages/stage_3/area_5/plane_b.png",
     "plane_a_low": "assets/stages/stage_3/area_5/plane_a_low.png",
     "plane_a_high": "assets/stages/stage_3/area_5/plane_a_high.png",
-    "preview": "assets/stages/stage_3/area_5/preview_composite.png"
+    "preview": "assets/stages/stage_3/area_5/preview_composite.png",
+    "plane_b_high": "assets/stages/stage_3/area_5/plane_b_high.png"
   },
   "enemies": [
     {

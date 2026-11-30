@@ -340,7 +340,8 @@ def main() -> None:
                 area_height_px = 480
                 plane_a_low = render_stage1_downtown_2d(chunk_buf, vram, cram_lines, priority_filter=0)
                 plane_a_high = render_stage1_downtown_2d(chunk_buf, vram, cram_lines, priority_filter=1)
-                plane_b = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else [0, 1], vram, cram_lines, priority_filter=None)
+                plane_b = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else [0, 1], vram, cram_lines, priority_filter=0)
+                plane_b_high = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else [0, 1], vram, cram_lines, priority_filter=1)
                 camera_path = [
                     {"x": 0, "y": 0},
                     {"x": 768, "y": 0},
@@ -354,25 +355,34 @@ def main() -> None:
                 fg_chunks = bar_fg
                 plane_a_low = render_chunk_strip(chunk_buf, bar_fg, vram, cram_lines, priority_filter=0)
                 plane_a_high = render_chunk_strip(chunk_buf, bar_fg, vram, cram_lines, priority_filter=1)
-                plane_b = Image.new("RGBA", (320, 224), backdrop_rgba)
+                plane_b = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
+                plane_b_high = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
                 plane_overlay = render_chunk_strip(chunk_buf, bar_lights, vram, cram_lines, priority_filter=None)
                 plane_overlay.save(area_dir / "plane_overlay.png")
                 overlay_rel = str((area_dir / "plane_overlay.png").relative_to(ROOT))
             else:
                 plane_a_low = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=0)
                 plane_a_high = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=1)
-                plane_b = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else fg_chunks[:2], vram, cram_lines, priority_filter=None)
+                b_src = bg_chunks if bg_chunks else fg_chunks[:2]
+                plane_b = render_chunk_strip(chunk_buf, b_src, vram, cram_lines, priority_filter=0)
+                plane_b_high = render_chunk_strip(chunk_buf, b_src, vram, cram_lines, priority_filter=1)
 
-            # Composite preview for visual inspection
+            # Composite preview for visual inspection (true VDP order: Backdrop -> B_low -> A_low -> B_high -> A_high)
             comp_w = max(plane_a_low.width, 320)
             comp = Image.new("RGBA", (comp_w, area_height_px), backdrop_rgba)
-            # Tile Plane B across composite width
             for bx in range(0, comp_w, max(1, plane_b.width)):
                 comp.alpha_composite(plane_b, dest=(bx, 0))
             comp.alpha_composite(plane_a_low, dest=(0, 0))
+            if plane_b_high.getbbox() is not None:
+                for bx in range(0, comp_w, max(1, plane_b_high.width)):
+                    comp.alpha_composite(plane_b_high, dest=(bx, 0))
             comp.alpha_composite(plane_a_high, dest=(0, 0))
 
             plane_b.save(area_dir / "plane_b.png")
+            plane_b_high_rel = ""
+            if plane_b_high.getbbox() is not None:
+                plane_b_high.save(area_dir / "plane_b_high.png")
+                plane_b_high_rel = str((area_dir / "plane_b_high.png").relative_to(ROOT))
             plane_a_low.save(area_dir / "plane_a_low.png")
             plane_a_high.save(area_dir / "plane_a_high.png")
             comp.save(area_dir / "preview_composite.png")
@@ -384,6 +394,8 @@ def main() -> None:
                 "plane_a_high": str((area_dir / "plane_a_high.png").relative_to(ROOT)),
                 "preview": str((area_dir / "preview_composite.png").relative_to(ROOT)),
             }
+            if plane_b_high_rel:
+                files_dict["plane_b_high"] = plane_b_high_rel
             if overlay_rel:
                 files_dict["plane_overlay"] = overlay_rel
             area_meta = {
