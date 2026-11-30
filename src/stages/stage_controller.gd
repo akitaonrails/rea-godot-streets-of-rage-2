@@ -402,6 +402,9 @@ func step_simulation_frame() -> void:
 	# Resolve Combat Collisions (Player -> Enemy, Enemy -> Player, and 2P PvP / Friendly Fire)
 	_resolve_all_combat(players)
 
+	# Stage-specific environmental hazards (Stage 6 beach wind, Stage 7 conveyor belt)
+	_apply_stage_hazards(players, cam_min_x, cam_max_x)
+
 	# Step Visual FX
 	var kept_fx: Array[VisualFX] = []
 	for fx in active_fx:
@@ -564,6 +567,34 @@ func _update_camera_and_parallax() -> void:
 
 	_world_root.position.x = -roundf(camera_x)
 	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
+	# Elevator vertical background scroll (Stage 4 Area 1, Stage 7 Area 1, Stage 8 Area 0)
+	if (stage_num == 4 and area_idx == 1) or (stage_num == 7 and area_idx == 1) or (stage_num == 8 and area_idx == 0):
+		_plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
+	else:
+		_plane_b_root.position.y = 0.0
+
+
+func _apply_stage_hazards(players: Array, cam_min_x: float, cam_max_x: float) -> void:
+	if session.is_duel_mode:
+		return
+	var env_push_x := 0.0
+	if stage_num == 7 and area_idx == 0:
+		# Round 7 Munitions Factory conveyor belt pushes grounded fighters rightward (+0.75 px/f)
+		env_push_x = 0.75
+	elif stage_num == 6 and area_idx == 0:
+		# Round 6 Island Beach periodic sea-wind drift (ROM 0x0076EE)
+		if (frame_counter % 180) < 120:
+			env_push_x = -0.25
+	if env_push_x == 0.0:
+		return
+	for p in players:
+		if p is PlayerFighter and p.hp > 0 and p.pos_y <= 0.0:
+			p.pos_x = clampf(p.pos_x + env_push_x, cam_min_x, cam_max_x)
+			p.sync_transform_to_screen()
+	for en in active_enemies:
+		if is_instance_valid(en) and en.hp > 0 and en.pos_y <= 0.0:
+			en.pos_x = clampf(en.pos_x + env_push_x, cam_min_x - 24.0, cam_max_x + 24.0)
+			en.sync_transform_to_screen()
 
 
 func _check_area_completion() -> void:

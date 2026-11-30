@@ -69,8 +69,9 @@ static void apply_patch(Channel *c, const uint8_t p[25]) {
     c->fb = ((p[24] >> 3) & 0x07) * 0.35;
 }
 
-static double step_fm(Channel *c) {
+static double step_fm(Channel *c, int ch_idx, uint32_t sample_idx) {
     double out[4];
+    double lfo = (ch_idx < 3) ? (1.0 + 0.0022 * sin(2.0 * PI * 5.5 * (double)sample_idx / SAMPLE_RATE)) : 1.0;
     for (int o = 0; o < 4; o++) {
         if (c->key_on) {
             if (c->env[o] < 0.999 && c->env[o] >= 0.0) {
@@ -94,7 +95,7 @@ static double step_fm(Channel *c) {
             if (lvl < 0.0) lvl = 0.0;
             c->env[o] = lvl;
         }
-        c->phase[o] += (2.0 * PI * c->freq * c->mul[o]) / SAMPLE_RATE;
+        c->phase[o] += (2.0 * PI * c->freq * lfo * c->mul[o]) / SAMPLE_RATE;
         if (c->phase[o] > 2.0 * PI) c->phase[o] -= 2.0 * PI;
     }
 
@@ -241,7 +242,7 @@ int main(int argc, char **argv) {
             }
             double l = 0.0, r = 0.0;
             for (int i = 0; i < MAX_CHANNELS; i++) {
-                double v = ch[i].is_psg ? step_psg(&ch[i]) : step_fm(&ch[i]);
+                double v = ch[i].is_psg ? step_psg(&ch[i]) : step_fm(&ch[i], i, s);
                 l += v * ch[i].pan_l;
                 r += v * ch[i].pan_r;
             }

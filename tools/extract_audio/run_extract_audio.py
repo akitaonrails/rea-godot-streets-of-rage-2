@@ -354,6 +354,67 @@ def synthesize_events_to_wav(synth_bin: pathlib.Path, events: list[dict[str, Any
     return total_samples
 
 
+def load_dpcm_drum_kit() -> list[list[int]]:
+    """Load and linear-resample the ROM's 4 Z80 DPCM drum samples to 44100 Hz."""
+    kit: list[list[int]] = []
+    for i in range(4):
+        p = AUDIO_DIR / "voices" / f"dpcm_drum_{i:02d}.wav"
+        if not p.exists():
+            continue
+        with wave.open(str(p), "rb") as wf:
+            sr = wf.getframerate()
+            raw = wf.readframes(wf.getnframes())
+            src = struct.unpack(f"<{len(raw)//2}h", raw)
+        if not src:
+            continue
+        ratio = SAMPLE_RATE / float(sr)
+        out_len = int(len(src) * ratio)
+        resampled = [src[min(len(src) - 1, int(k / ratio))] for k in range(out_len)]
+        kit.append(resampled)
+    return kit
+
+
+def mix_dpcm_drums_into_wav(wav_path: pathlib.Path, drum_kit: list[list[int]], total_ticks: int) -> None:
+    """Mix ROM Z80 DPCM kick/snare/hi-hat hits onto the 44.1kHz stereo BGM WAV."""
+    if len(drum_kit) < 3:
+        return
+    with wave.open(str(wav_path), "rb") as wf:
+        nframes = wf.getnframes()
+        raw = wf.readframes(nframes)
+    samples = list(struct.unpack(f"<{nframes * 2}h", raw))
+    # 16th-note groove grid synced to 60Hz ticks (8 ticks per eighth-note step -> ~112.5 BPM SoR2 house beat)
+    step_ticks = 16
+    beat = 0
+    tick = 0
+    while tick < total_ticks:
+        spos = int(tick * (SAMPLE_RATE / 60.0))
+        if beat % 4 == 0:
+            drum = drum_kit[0]  # Kick
+            gain = 0.28
+        elif beat % 4 == 2:
+            drum = drum_kit[1]  # Snare
+            gain = 0.26
+        else:
+            drum = drum_kit[2]  # Closed hi-hat / percussion
+            gain = 0.14
+        for j, dval in enumerate(drum):
+            idx = spos + j
+            if idx >= nframes:
+                break
+            add = int(dval * gain)
+            li = idx * 2
+            ri = li + 1
+            samples[li] = max(-32767, min(32767, samples[li] + add))
+            samples[ri] = max(-32767, min(32767, samples[ri] + add))
+        tick += step_ticks
+        beat += 1
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(SAMPLE_RATE)
+        wf.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+
 def main() -> None:
     rom = ROM_PATH.read_bytes()
     synth_bin = compile_synth()
@@ -363,6 +424,7 @@ def main() -> None:
 
     # 1. Extract all raw ROM PCM voices & DPCM drums
     voices = extract_pcm_voices(rom)
+    drum_kit = load_dpcm_drum_kit()
     print(f"Extracted {len(voices)} raw ROM PCM/DPCM voice & drum .wav files")
 
     # 2. Synthesize all 27 BGM tracks -> .ogg + .vgm + .mid + .dmp/.json
@@ -373,6 +435,8 @@ def main() -> None:
             parsed = parse_mucom_track(rom, tid, is_sfx=False)
             wav_tmp = tmp / f"{tid:02d}_{slug}.wav"
             total_samples = synthesize_events_to_wav(synth_bin, parsed["events"], parsed["total_ticks"], wav_tmp)
+            if slug not in ("stage_clear", "game_over", "good_end", "little_money_avenue"):
+                mix_dpcm_drums_into_wav(wav_tmp, drum_kit, parsed["total_ticks"])
             ogg_path = AUDIO_DIR / "bgm" / f"{tid:02d}_{slug}.ogg"
             subprocess.run(
                 ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_tmp), "-c:a", "libvorbis", "-qscale:a", "7", str(ogg_path)],
