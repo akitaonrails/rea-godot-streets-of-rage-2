@@ -4,9 +4,9 @@
   "sections_merged": [
     5
   ],
-  "width_px": 2048,
+  "width_px": 768,
   "height_px": 224,
-  "plane_b_width_px": 1024,
+  "plane_b_width_px": 768,
   "parallax_ratio_x": 0.5,
   "swap_planes": false,
   "scroll_mode": 0,
@@ -24,18 +24,12 @@
   "fg_chunk_ids": [
     5,
     6,
-    7,
-    0,
-    3,
-    4,
-    3,
-    0
+    7
   ],
   "bg_chunk_ids": [
     3,
     4,
-    3,
-    0
+    3
   ],
   "files": {
     "plane_b": "assets/stages/stage_3/area_5/plane_b.png",
@@ -118,7 +112,7 @@
       "pal_line": 0,
       "tier": 4,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 512
+      "effective_trigger_x": 448
     },
     {
       "stream": 0,
@@ -133,7 +127,7 @@
       "pal_line": 0,
       "tier": 6,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 512
+      "effective_trigger_x": 448
     },
     {
       "stream": 0,
@@ -148,7 +142,7 @@
       "pal_line": 0,
       "tier": 5,
       "hp_segments_raw": 65,
-      "effective_trigger_x": 512
+      "effective_trigger_x": 448
     }
   ],
   "props": [
@@ -163,6 +157,6 @@
     320,
     360,
     400,
-    512
+    448
   ]
 }

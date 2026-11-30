@@ -4,7 +4,7 @@
   "sections_merged": [
     1
   ],
-  "width_px": 6144,
+  "width_px": 1536,
   "height_px": 224,
   "plane_b_width_px": 512,
   "parallax_ratio_x": 0.25,
@@ -27,25 +27,7 @@
     2,
     3,
     4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    0,
-    1,
-    2,
-    0,
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    5,
-    6
+    5
   ],
   "bg_chunk_ids": [],
   "files": {

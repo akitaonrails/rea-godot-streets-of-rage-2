@@ -4,7 +4,7 @@
   "sections_merged": [
     4
   ],
-  "width_px": 1536,
+  "width_px": 512,
   "height_px": 224,
   "plane_b_width_px": 512,
   "parallax_ratio_x": 0.5,
@@ -23,11 +23,7 @@
   "camera_path": [],
   "fg_chunk_ids": [
     0,
-    2,
-    0,
-    1,
-    2,
-    3
+    2
   ],
   "bg_chunk_ids": [
     1,

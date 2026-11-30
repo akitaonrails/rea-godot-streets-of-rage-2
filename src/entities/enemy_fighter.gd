@@ -97,14 +97,17 @@ func can_be_grabbed() -> bool:
 func set_grabbed(by_player: Node, _from_front: bool) -> void:
 	grabber = by_player
 	state = State.GRABBED
-	play_anim(0x04, true, true)
+	play_anim(0x0C if _anim_map.has(0x0C) else 0x10, true, true)
 	sync_transform_to_screen()
 
 
 func release_grab() -> void:
 	grabber = null
 	if state == State.GRABBED:
-		state = State.APPROACH
+		state = State.IDLE_PAUSE
+		state_timer = 14
+		ai_cooldown = maxi(ai_cooldown, 24)
+		play_anim(0x00, true, true)
 
 
 func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
@@ -116,7 +119,7 @@ func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
 	vel_x = float(throw_dir) * 3.25
 	vel_y = 4.75
 	vel_z = 0.0
-	play_anim(0x16, false, true)
+	play_anim(0x14 if _anim_map.has(0x14) else 0x16, false, true)
 
 
 func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, other_enemies: Array) -> void:
@@ -132,7 +135,7 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 
 	match state:
 		State.APPROACH:
-			_step_approach_ai(target, z_min, z_max, cam_min_x, cam_max_x)
+			_step_approach_ai(target, z_min, z_max, cam_min_x, cam_max_x, other_enemies)
 		State.IDLE_PAUSE:
 			step_animation()
 			state_timer -= 1
@@ -170,10 +173,11 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 				play_anim(0x00, true, true)
 		State.GRABBED:
 			if grabber == null or not is_instance_valid(grabber):
-				state = State.APPROACH
+				state = State.IDLE_PAUSE
+				state_timer = 14
+				play_anim(0x00, true, true)
 			else:
-				pos_x = grabber.pos_x + float(grabber.facing) * 18.0
-				pos_z = grabber.pos_z
+				step_animation()
 		State.THROWN:
 			step_animation()
 			# Thrown-body collateral collision against other enemies (ROM 0x00513A: 16 dmg / 32 Max)
@@ -187,6 +191,7 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 				else:
 					state = State.LYING
 					lie_timer = lie_duration
+					play_anim(0x16 if _anim_map.has(0x16) else 0x14, false, true)
 		State.HITSTUN:
 			step_animation()
 			state_timer -= 1
@@ -202,11 +207,17 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 				else:
 					state = State.LYING
 					lie_timer = lie_duration
+					play_anim(0x16 if _anim_map.has(0x16) else 0x14, false, true)
 		State.LYING:
 			lie_timer -= 1
+			if lie_timer == 14 and _anim_map.has(0x18):
+				play_anim(0x18, false, true) # Authentic sitting-up wakeup animation!
+			step_animation()
 			if lie_timer <= 0:
 				invuln_frames = 20
-				state = State.APPROACH
+				ai_cooldown = 36 if is_boss else 54 # Authentic post-wakeup delay (no frame-1 wakeup attack!)
+				state = State.IDLE_PAUSE
+				state_timer = 14 if is_boss else 22
 				play_anim(0x00, true, true)
 		State.KO_FADE:
 			state_timer -= 1
@@ -231,7 +242,7 @@ func _find_nearest_player(players: Array) -> PlayerFighter:
 	return best
 
 
-func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float) -> void:
+func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, other_enemies: Array = []) -> void:
 	if target == null:
 		play_anim(0x00, true, false)
 		step_animation()
@@ -240,6 +251,31 @@ func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_mi
 	facing = 1 if target.pos_x >= pos_x else -1
 	var dist_x := absf(target.pos_x - pos_x)
 	var dz := target.pos_z - pos_z
+	var my_dist := dist_x + absf(dz) * 1.4
+
+	# Authentic SoR2 Crowd / Slot AI: at most 2 non-boss enemies rush in simultaneously;
+	# outer-ring enemies circle, flank left/right, and wait for an opening instead of stacking!
+	var closer_peers := 0
+	var active_attackers := 0
+	var sep_x := 0.0
+	var sep_z := 0.0
+	for oe in other_enemies:
+		if not is_instance_valid(oe) or oe == self or not (oe is EnemyFighter) or oe.hp <= 0:
+			continue
+		if oe.state in [State.ATTACK_WINDUP, State.ATTACK_ACTIVE]:
+			active_attackers += 1
+		if oe.state in [State.APPROACH, State.IDLE_PAUSE, State.ATTACK_WINDUP, State.ATTACK_ACTIVE]:
+			var od: float = absf(target.pos_x - oe.pos_x) + absf(target.pos_z - oe.pos_z) * 1.4
+			if od < my_dist - 4.0:
+				closer_peers += 1
+			# Soft crowd separation so enemies spread naturally across the street
+			var pdx: float = pos_x - oe.pos_x
+			var pdz: float = pos_z - oe.pos_z
+			if absf(pdx) < 22.0 and absf(pdz) < 12.0:
+				sep_x += (1.0 if pdx >= 0.0 else -1.0) * 0.45
+				sep_z += (1.0 if pdz >= 0.0 else -1.0) * 0.25
+
+	var is_outer_circle := (not is_boss) and (closer_peers >= 2 or active_attackers >= 2)
 
 	# Donovan & Zamza iconic anti-air reaction when player jumps nearby
 	if enemy_slug in ["donovan", "zamza"] and target.pos_y > 12.0 and dist_x <= 48.0 and absf(dz) <= 12.0 and ai_cooldown <= 10:
@@ -255,10 +291,14 @@ func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_mi
 		"signal", "jet", "zamza", "abadede": desired_range = 88.0
 		"electra": desired_range = 72.0
 		"big_ben": desired_range = 68.0
-		_: desired_range = 48.0 if is_boss else 36.0
+		_: desired_range = 48.0 if is_boss else 38.0
 
-	var desired_x := target.pos_x + float(flank_side) * desired_range
+	var ring_range := desired_range + 64.0 if is_outer_circle else desired_range
+	var target_z := target.pos_z + (float(flank_side) * 24.0 if is_outer_circle else 0.0)
+	target_z = clampf(target_z, z_min, z_max)
+	var desired_x := target.pos_x + float(flank_side) * ring_range
 	var dx := desired_x - pos_x
+	var move_dz := target_z - pos_z
 
 	# Jet hovers above ground
 	if enemy_slug == "jet":
@@ -270,19 +310,27 @@ func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_mi
 		in_strike_x = (dist_x >= 56.0 and dist_x <= 220.0) or dist_x <= 40.0
 	var in_strike_z := absf(dz) <= (16.0 if enemy_slug in ["jack", "mr_x", "particle"] else 10.0)
 
-	if in_strike_x and in_strike_z and ai_cooldown <= 0:
+	if not is_outer_circle and in_strike_x and in_strike_z and ai_cooldown <= 0:
 		_begin_enemy_attack(false)
 		return
 
+	var moved := false
 	if enemy_slug == "jack" and dist_x < 52.0 and ai_cooldown > 0:
-		# Backstep to knife-throwing range after melee
 		pos_x = clampf(pos_x - float(facing) * walk_vx * 1.1, cam_min_x - 12.0, cam_max_x + 12.0)
-	elif absf(dx) > 4.0:
-		pos_x = clampf(pos_x + signf(dx) * walk_vx, cam_min_x - 24.0, cam_max_x + 24.0)
-	if absf(dz) > 2.0:
-		pos_z = clampf(pos_z + signf(dz) * walk_vz, z_min, z_max)
+		moved = true
+	elif absf(dx) > 6.0:
+		pos_x = clampf(pos_x + signf(dx) * walk_vx + sep_x, cam_min_x - 24.0, cam_max_x + 24.0)
+		moved = true
+	elif absf(sep_x) > 0.05:
+		pos_x = clampf(pos_x + sep_x, cam_min_x - 24.0, cam_max_x + 24.0)
 
-	play_anim(0x02 if _anim_map.has(0x02) else 0x00, true, false)
+	if absf(move_dz) > 3.0:
+		pos_z = clampf(pos_z + signf(move_dz) * walk_vz + sep_z, z_min, z_max)
+		moved = true
+	elif absf(sep_z) > 0.05:
+		pos_z = clampf(pos_z + sep_z, z_min, z_max)
+
+	play_anim(0x02 if (moved and _anim_map.has(0x02)) else 0x00, true, false)
 	step_animation()
 
 
@@ -373,12 +421,13 @@ func take_hit(damage: int, knockdown: bool, attacker_x: float) -> bool:
 		knocked_down_bounced = false
 		vel_y = float(res["launch_vy"])
 		vel_x = (3.0 if hp <= 0 else 2.0) * float(res["push_dir"])
-		play_anim(0x16 if _anim_map.has(0x16) else 0x04, false, true)
+		play_anim(0x14 if _anim_map.has(0x14) else 0x16, false, true) # Airborne launch tumble!
 		sfx_requested.emit("ko_fall" if hp <= 0 else "hit_knockdown")
 	else:
 		state = State.HITSTUN
 		state_timer = int(res["hitstun_frames"])
-		play_anim(0x04 if _anim_map.has(0x04) else 0x00, false, true)
+		var hit_anim := 0x12 if (consecutive_hits % 2 == 1) else 0x10 # Alternate head-snap (0x12) & gut-hunch (0x10)!
+		play_anim(hit_anim if _anim_map.has(hit_anim) else 0x10, false, true)
 		sfx_requested.emit("hit_light")
 	return true
 

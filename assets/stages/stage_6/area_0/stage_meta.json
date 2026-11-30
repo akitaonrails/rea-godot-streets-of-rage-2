@@ -5,7 +5,7 @@
     0,
     1
   ],
-  "width_px": 2048,
+  "width_px": 1536,
   "height_px": 224,
   "plane_b_width_px": 1024,
   "parallax_ratio_x": 0.5,
@@ -28,8 +28,6 @@
     3,
     3,
     3,
-    4,
-    2,
     4
   ],
   "bg_chunk_ids": [
@@ -200,36 +198,6 @@
       "section": 1,
       "rom_eid": "0x08",
       "name": "GALSIA",
-      "trigger_x": 704,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 0,
-      "hp_segments_raw": 1,
-      "effective_trigger_x": 864
-    },
-    {
-      "stream": 0,
-      "section": 1,
-      "rom_eid": "0x08",
-      "name": "GARAM",
-      "trigger_x": 800,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 5,
-      "hp_segments_raw": 49,
-      "effective_trigger_x": 864
-    },
-    {
-      "stream": 0,
-      "section": 1,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
       "trigger_x": 120,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -238,7 +206,22 @@
       "pal_line": 0,
       "tier": 4,
       "hp_segments_raw": 3,
-      "effective_trigger_x": 864
+      "effective_trigger_x": 608
+    },
+    {
+      "stream": 0,
+      "section": 1,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 704,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 704
     },
     {
       "stream": 0,
@@ -253,7 +236,22 @@
       "pal_line": 0,
       "tier": 1,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 864
+      "effective_trigger_x": 760
+    },
+    {
+      "stream": 0,
+      "section": 1,
+      "rom_eid": "0x08",
+      "name": "GARAM",
+      "trigger_x": 800,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 49,
+      "effective_trigger_x": 800
     },
     {
       "stream": 0,
@@ -268,7 +266,7 @@
       "pal_line": 1,
       "tier": 5,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 864
+      "effective_trigger_x": 840
     },
     {
       "stream": 0,
@@ -343,7 +341,7 @@
       "pal_line": 0,
       "tier": 3,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1216
     },
     {
       "stream": 0,
@@ -358,7 +356,7 @@
       "pal_line": 0,
       "tier": 3,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1216
     },
     {
       "stream": 0,
@@ -373,7 +371,7 @@
       "pal_line": 1,
       "tier": 5,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1216
     },
     {
       "stream": 0,
@@ -388,7 +386,7 @@
       "pal_line": 1,
       "tier": 5,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1216
     }
   ],
   "props": [],

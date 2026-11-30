@@ -4,9 +4,9 @@
   "sections_merged": [
     2
   ],
-  "width_px": 6144,
+  "width_px": 512,
   "height_px": 224,
-  "plane_b_width_px": 6144,
+  "plane_b_width_px": 512,
   "parallax_ratio_x": 0.5,
   "swap_planes": false,
   "scroll_mode": 0,
@@ -23,55 +23,11 @@
   "camera_path": [],
   "fg_chunk_ids": [
     6,
-    7,
-    8,
-    9,
-    0,
-    1,
-    2,
-    0,
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    5,
-    6,
-    7,
-    0,
-    3,
-    4,
-    3,
-    0
+    7
   ],
   "bg_chunk_ids": [
     14,
-    15,
-    12,
-    13,
-    3,
-    4,
-    3,
-    0,
-    3,
-    4,
-    3,
-    0,
-    8,
-    9,
-    2,
-    3,
-    4,
-    3,
-    4,
-    5,
-    3,
-    4,
-    3,
-    4
+    15
   ],
   "files": {
     "plane_b": "assets/stages/stage_3/area_2/plane_b.png",
@@ -169,14 +125,13 @@
       "pal_line": 1,
       "tier": 3,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 400
+      "effective_trigger_x": 320
     }
   ],
   "props": [],
   "camera_locks_x": [
     160,
     240,
-    320,
-    400
+    320
   ]
 }

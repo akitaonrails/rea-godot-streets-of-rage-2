@@ -51,8 +51,14 @@ var state_timer: int = 0
 # Grab & Weapon state
 var grabbed_enemy: Node = null
 var grab_hits_done: int = 0
+var grab_cooldown: int = 0
+var grab_away_frames: int = 0
+var _vault_start_x: float = 0.0
+var _vault_end_x: float = 0.0
 var held_weapon_slug: String = ""
 var held_weapon_drops_left: int = 3
+var _weapon_sprite: Sprite2D = null
+var _weapon_tex_cache: Dictionary = {}
 
 # Exact visually verified ROM non-attack animation IDs (common across Max, Axel, Blaze, Skate)
 const ANIM_IDLE: int = 0x00
@@ -103,15 +109,64 @@ func init_character(p_index: int, slug: String) -> void:
 	jump_vy0 = absf(float(phys.get("jump_vy0_px", -4.75)))
 
 	load_sprite_set("characters", char_slug)
+	if _weapon_sprite == null:
+		_weapon_sprite = Sprite2D.new()
+		_weapon_sprite.name = "HeldWeaponSprite"
+		_weapon_sprite.centered = true
+		_weapon_sprite.z_index = 2
+		_weapon_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_weapon_sprite.visible = false
+		add_child(_weapon_sprite)
 	state = State.IDLE
 	invuln_frames = 120 # ROM 0x00C452 spawn i-frames
 	sync_transform_to_screen()
+	_update_weapon_sprite()
+	_update_weapon_sprite()
+
+
+func _update_weapon_sprite() -> void:
+	if _weapon_sprite == null:
+		return
+	if held_weapon_slug == "" or state in [State.KNOCKDOWN, State.LYING, State.KO, State.GRAB_FRONT, State.GRAB_BACK, State.VAULT, State.THROW]:
+		_weapon_sprite.visible = false
+		return
+	var tex: Texture2D = _weapon_tex_cache.get(held_weapon_slug, null)
+	if tex == null:
+		var res_path := "res://assets/ui/%s.png" % held_weapon_slug
+		if ResourceLoader.exists(res_path):
+			tex = load(res_path) as Texture2D
+			_weapon_tex_cache[held_weapon_slug] = tex
+	if tex == null:
+		_weapon_sprite.visible = false
+		return
+	_weapon_sprite.texture = tex
+	_weapon_sprite.visible = true
+	_weapon_sprite.flip_h = (facing < 0)
+	var f := float(facing)
+	if state == State.ATTACK and current_move_key.begins_with("weapon_"):
+		if anim_frame_idx == 0:
+			# Wind-up pose (raised behind/above shoulder)
+			_weapon_sprite.position = Vector2(f * 6.0, -pos_y - 54.0)
+			_weapon_sprite.rotation_degrees = -60.0 * f
+		else:
+			# Active horizontal swing forward!
+			_weapon_sprite.position = Vector2(f * 26.0, -pos_y - 38.0)
+			_weapon_sprite.rotation_degrees = 10.0 * f
+	else:
+		# Idle / Walk / Jump: visibly held in front hand
+		var bob := -2.0 if (state == State.WALK and (anim_frame_idx % 2 == 1)) else 0.0
+		_weapon_sprite.position = Vector2(f * 14.0, -pos_y - 34.0 + bob)
+		_weapon_sprite.rotation_degrees = -22.0 * f
 
 
 func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, enemies: Array) -> void:
 	input_buf.step_frame(input_mask)
 
+	if grab_cooldown > 0:
+		grab_cooldown -= 1
+
 	if step_common_timers():
+		_update_weapon_sprite()
 		return
 
 	if combo_window_timer > 0:
@@ -138,11 +193,13 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 			_step_grab_state(enemies)
 		State.VAULT:
 			state_timer -= 1
-			pos_x += float(facing) * 3.5
-			pos_y = sin((1.0 - float(state_timer) / 14.0) * PI) * 28.0
+			var vt := clampf(1.0 - float(state_timer) / 14.0, 0.0, 1.0)
+			pos_x = clampf(lerpf(_vault_start_x, _vault_end_x, vt), cam_min_x, cam_max_x)
+			pos_y = sin(vt * PI) * 28.0
 			if state_timer <= 0:
 				pos_y = 0.0
 				facing = -facing
+				grab_away_frames = 0
 				state = State.GRAB_BACK
 				state_timer = 120
 				play_anim(ANIM_GRAB_BACK, true, true)
@@ -161,6 +218,7 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 				_start_move("defensive_special", State.DEF_SPECIAL)
 				sfx_requested.emit("special_burst")
 				sync_transform_to_screen()
+				_update_weapon_sprite()
 				return
 			step_animation()
 			state_timer -= 1
@@ -198,6 +256,7 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 			pass
 
 	sync_transform_to_screen()
+	_update_weapon_sprite()
 
 
 func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, enemies: Array) -> void:
@@ -278,16 +337,17 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 		play_anim(ANIM_WALK, true, false)
 		step_animation()
 
-		# Auto-grab check when walking into a standing enemy (ROM front grab)
-		for en in enemies:
-			if en != null and is_instance_valid(en) and en.has_method("can_be_grabbed") and en.can_be_grabbed():
-				var dx_en: float = en.pos_x - pos_x
-				var dz_en: float = absf(en.pos_z - pos_z)
-				if dz_en <= 12.0 and absf(dx_en) <= 22.0 and (absf(dx_en) <= 12.0 or signf(dx_en) == float(facing)):
-					if absf(dx_en) > 1.0:
-						facing = 1 if dx_en >= 0.0 else -1
-					_enter_front_grab(en)
-					return
+		# Auto-grab check when walking empty-handed into a standing enemy (ROM front grab)
+		if grab_cooldown <= 0 and held_weapon_slug == "":
+			for en in enemies:
+				if en != null and is_instance_valid(en) and en.has_method("can_be_grabbed") and en.can_be_grabbed():
+					var dx_en: float = en.pos_x - pos_x
+					var dz_en: float = absf(en.pos_z - pos_z)
+					if dz_en <= 12.0 and absf(dx_en) <= 24.0 and (absf(dx_en) <= 10.0 or signf(dx_en) == float(facing)):
+						if absf(dx_en) > 1.0:
+							facing = 1 if dx_en >= 0.0 else -1
+						_enter_front_grab(en, cam_min_x, cam_max_x)
+						return
 	else:
 		state = State.IDLE
 		play_anim(ANIM_IDLE, true, false)
@@ -423,44 +483,77 @@ func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x:
 		play_anim(0x00, true, true)
 
 
-func _enter_front_grab(enemy: Node) -> void:
+func _enter_front_grab(enemy: Node, cam_min_x: float = 0.0, cam_max_x: float = 99999.0) -> void:
 	grabbed_enemy = enemy
 	grab_hits_done = 0
+	grab_away_frames = 0
 	state = State.GRAB_FRONT
-	state_timer = 150
-	enemy.pos_x = pos_x + float(facing) * 18.0
-	enemy.pos_z = pos_z
+	state_timer = 140
+	# Keep the enemy planted in place and smoothly anchor the player at 20px distance (no weird teleport!)
+	pos_x = clampf(enemy.pos_x - float(facing) * 20.0, cam_min_x, cam_max_x)
+	pos_z = enemy.pos_z
 	enemy.facing = -facing
 	enemy.set_grabbed(self, true)
 	play_anim(ANIM_GRAB_FRONT, true, true)
 
 
+func _release_grab_cleanly() -> void:
+	if grabbed_enemy != null and is_instance_valid(grabbed_enemy):
+		grabbed_enemy.release_grab()
+	grabbed_enemy = null
+	grab_away_frames = 0
+	grab_cooldown = 24 # Prevent instant re-grab on the next frame!
+	state = State.IDLE
+	play_anim(ANIM_IDLE, true, true)
+
+
 func _step_grab_state(_enemies: Array) -> void:
 	if grabbed_enemy == null or not is_instance_valid(grabbed_enemy) or grabbed_enemy.hp <= 0:
-		grabbed_enemy = null
-		state = State.IDLE
-		play_anim(0x00, true, true)
+		_release_grab_cleanly()
 		return
 
 	state_timer -= 1
 	if state_timer <= 0:
-		grabbed_enemy.release_grab()
-		grabbed_enemy = null
-		state = State.IDLE
-		play_anim(0x00, true, true)
+		_release_grab_cleanly()
 		return
 
-	# Keep grabbed enemy locked directly in front of player
-	grabbed_enemy.pos_x = pos_x + float(facing) * 18.0
+	# Allow walking away cleanly to let go (hold opposite direction 10f or up/down 14f)
+	var hx_away := input_buf.get_horizontal_axis()
+	var vz_away := input_buf.get_vertical_axis()
+	if hx_away == -facing:
+		grab_away_frames += 2
+	elif vz_away != 0:
+		grab_away_frames += 1
+	else:
+		grab_away_frames = maxi(0, grab_away_frames - 1)
+	if grab_away_frames >= 16:
+		_release_grab_cleanly()
+		return
+
+	# Keep grabbed enemy anchored relative to player without teleporting across screen
+	var grab_dist := 18.0 if state == State.GRAB_BACK else 20.0
+	grabbed_enemy.pos_x = pos_x + float(facing) * grab_dist
 	grabbed_enemy.pos_z = pos_z
 
-	# Vault (C while front-grabbing -> handspring over to back-grab using ANIM_VAULT 0x06!)
-	if state == State.GRAB_FRONT and input_buf.is_just_pressed(InputBuffer.BIT_C):
-		state = State.VAULT
-		state_timer = 14
-		play_anim(ANIM_VAULT, false, true)
-		sfx_requested.emit("jump_whoosh")
-		return
+	# Jump (C): from front-grab -> smooth vault over to back-grab; from back-grab -> clean jump release!
+	if input_buf.is_just_pressed(InputBuffer.BIT_C):
+		if state == State.GRAB_FRONT:
+			_vault_start_x = pos_x
+			_vault_end_x = grabbed_enemy.pos_x + float(facing) * 18.0
+			state = State.VAULT
+			state_timer = 14
+			play_anim(ANIM_VAULT, false, true)
+			sfx_requested.emit("jump_whoosh")
+			return
+		else:
+			_release_grab_cleanly()
+			state = State.JUMP_AIR
+			vel_y = jump_vy0
+			vel_x = -float(facing) * walk_vx
+			air_attack_used = false
+			play_anim(ANIM_JUMP, false, true)
+			sfx_requested.emit("jump_whoosh")
+			return
 
 	if input_buf.is_just_pressed(InputBuffer.BIT_B):
 		var hx := input_buf.get_horizontal_axis()
@@ -475,6 +568,7 @@ func _step_grab_state(_enemies: Array) -> void:
 			is_vulnerable = false
 			grabbed_enemy.receive_throw(throw_dmg, throw_dir, int(throws.get("thrown_body_collateral_damage", 16)))
 			grabbed_enemy = null
+			grab_cooldown = 24
 			state = State.THROW
 			state_timer = 20
 			play_anim(0x28 if is_back else 0x26, false, true)
@@ -488,6 +582,7 @@ func _step_grab_state(_enemies: Array) -> void:
 			sfx_requested.emit("hit_heavy" if not is_finisher else "hit_knockdown")
 			if is_finisher or grabbed_enemy.hp <= 0:
 				grabbed_enemy = null
+				grab_cooldown = 24
 				state = State.THROW
 				state_timer = 14
 			else:
@@ -496,6 +591,8 @@ func _step_grab_state(_enemies: Array) -> void:
 		step_animation()
 		if anim_finished and state == State.GRAB_FRONT:
 			play_anim(ANIM_GRAB_FRONT, true, true)
+		elif anim_finished and state == State.GRAB_BACK:
+			play_anim(ANIM_GRAB_BACK, true, true)
 
 
 ## Returns active hitbox dict for the current animation frame, or {} if none active.

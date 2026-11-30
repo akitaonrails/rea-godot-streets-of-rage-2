@@ -66,7 +66,37 @@ DEFAULT_Z_BOUNDS = {
 }
 
 
-def decode_chunk_sequence(rom: bytes, tbl_addr: int, stg: int, sec: int, max_chunks: int) -> list[int]:
+def build_chunk_ptr_end_map(rom: bytes, stage_sec_counts: list[int]) -> dict[int, int]:
+    """Compute exact byte-range end for every chunk sequence in 0x003DE4 & 0x003DF6.
+    All FG/BG chunk sequences across all 8 stages are packed contiguously from 0x003F40..0x004093.
+    """
+    ptrs: set[int] = set()
+    for tbl in (0x003DE4, 0x003DF6):
+        for stg in range(8):
+            fc42 = stg * 2
+            stg_ptr = tbl + fc42 + s16(rom, tbl + fc42)
+            for sec in range(stage_sec_counts[stg]):
+                rel = s16(rom, stg_ptr + sec * 2)
+                if rel != 0:
+                    ptrs.add(stg_ptr + rel)
+    sorted_ptrs = sorted(ptrs)
+    end_addr = sorted_ptrs[-1]
+    while end_addr < len(rom) and rom[end_addr] != 0xFF and end_addr < sorted_ptrs[-1] + 24:
+        end_addr += 1
+    end_map: dict[int, int] = {}
+    for i, p in enumerate(sorted_ptrs):
+        end_map[p] = sorted_ptrs[i + 1] if i + 1 < len(sorted_ptrs) else end_addr
+    return end_map
+
+
+def decode_chunk_sequence(
+    rom: bytes,
+    tbl_addr: int,
+    stg: int,
+    sec: int,
+    max_chunks: int,
+    ptr_end_map: dict[int, int],
+) -> list[int]:
     fc42 = stg * 2
     fc44 = sec * 2
     stg_ptr = tbl_addr + fc42 + s16(rom, tbl_addr + fc42)
@@ -74,11 +104,13 @@ def decode_chunk_sequence(rom: bytes, tbl_addr: int, stg: int, sec: int, max_chu
     if rel == 0:
         return []
     seq_ptr = stg_ptr + rel
+    seq_end = ptr_end_map.get(seq_ptr, seq_ptr + 24)
+    raw = list(rom[seq_ptr:seq_end])
+    # Strip trailing 0x00 68000 word-alignment pad byte on odd-length FG sequences
+    if len(raw) >= 4 and raw[-1] == 0x00 and raw[-2] != 0x00 and raw[0] != 0x00:
+        raw = raw[:-1]
     seq: list[int] = []
-    for i in range(24):
-        if seq_ptr + i >= len(rom):
-            break
-        cid = rom[seq_ptr + i]
+    for cid in raw:
         if cid >= max_chunks or cid == 0x14 or cid == 0xFF:
             break
         seq.append(cid)
@@ -181,6 +213,7 @@ def main() -> None:
         base = 0x0094B2 + fc42 + s16(rom, 0x0094B2 + fc42)
         nxt = 0x0094B2 + fc42 + 2 + s16(rom, 0x0094B2 + fc42 + 2)
         stage_sec_counts.append((nxt - base) // 4)
+    ptr_end_map = build_chunk_ptr_end_map(rom, stage_sec_counts)
 
     stages_manifest: dict[str, Any] = {
         "schema_version": 1,
@@ -266,8 +299,11 @@ def main() -> None:
             en_m0, en_m1, scroll_b, swap_b = rom[flg_stg + sec * 4 : flg_stg + sec * 4 + 4]
 
             max_chunks = max(1, len(chunk_buf) // 0x800)
-            fg_chunks = decode_chunk_sequence(rom, 0x003DE4, stg, sec, max_chunks) if en_m0 else []
-            bg_chunks = decode_chunk_sequence(rom, 0x003DF6, stg, sec, max_chunks) if en_m1 else []
+            fg_chunks = decode_chunk_sequence(rom, 0x003DE4, stg, sec, max_chunks, ptr_end_map) if en_m0 else []
+            bg_chunks = decode_chunk_sequence(rom, 0x003DF6, stg, sec, max_chunks, ptr_end_map) if en_m1 else []
+            # Stage 6 Jungle (0x00401A, 24B = 12x2 grid): Row 1 (indices 12..23) is the playable jungle floor
+            if stage_num == 6 and len(fg_chunks) == 24:
+                fg_chunks = fg_chunks[12:24]
 
             # Parse Enemy Wave Spawns for this section
             enemies: list[dict[str, Any]] = []
@@ -395,6 +431,13 @@ def main() -> None:
             else:
                 plane_a_low = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=0)
                 plane_a_high = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=1)
+                # Crop trailing empty pixels on single-screen elevators (Stage 4 Area 2, Stage 7 Area 1) & Stage 6 Jungle right edge
+                if (stage_num == 4 and area_counter == 2) or (stage_num == 7 and area_counter == 1):
+                    plane_a_low = plane_a_low.crop((0, 0, 320, 224))
+                    plane_a_high = plane_a_high.crop((0, 0, 320, 224))
+                elif stage_num == 6 and area_counter == 1 and plane_a_low.width > 2944:
+                    plane_a_low = plane_a_low.crop((0, 0, 2944, 224))
+                    plane_a_high = plane_a_high.crop((0, 0, 2944, 224))
                 b_src = bg_chunks if bg_chunks else fg_chunks[:2]
                 plane_b = render_chunk_strip(chunk_buf, b_src, vram, cram_lines, priority_filter=0)
                 plane_b_high = render_chunk_strip(chunk_buf, b_src, vram, cram_lines, priority_filter=1)

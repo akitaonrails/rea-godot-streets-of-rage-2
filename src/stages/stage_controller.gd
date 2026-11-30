@@ -406,11 +406,12 @@ func step_simulation_frame() -> void:
 			kept_props.append(prop)
 	active_props = kept_props
 
-	# Step Enemies
+	# Step Enemies (each enemy stays planted on the street Z-band at its own world X!)
 	var alive_enemies: Array[EnemyFighter] = []
 	for en in active_enemies:
 		if is_instance_valid(en):
-			en.step_enemy(players, cur_z_min, cur_z_max, cam_min_x, cam_max_x, active_enemies)
+			var en_road_y := _eval_camera_path_y(en.pos_x) if not camera_path.is_empty() else 0.0
+			en.step_enemy(players, z_min + en_road_y, z_max + en_road_y, cam_min_x, cam_max_x, active_enemies)
 			if is_instance_valid(en):
 				alive_enemies.append(en)
 	active_enemies = alive_enemies
@@ -610,31 +611,25 @@ func _update_camera_and_parallax() -> void:
 
 	if not camera_lock_active:
 		var target_cam := clampf(lead_x - 140.0, camera_x, maxf(0.0, stage_width_px - 320.0))
-		camera_x = lerpf(camera_x, target_cam, 0.25)
+		camera_x = move_toward(camera_x, target_cam, 2.5)
 
-	# Evaluate 2D diagonal camera_y path driven by BOTH camera_x AND player walking DOWN in the diagonal alley!
-	var prev_cam_y := camera_y
+	# Evaluate 2D diagonal camera_y path smoothly (zero clipping at start/end, enemies stay planted on ground!)
 	if not camera_path.is_empty():
 		var path_y := _eval_camera_path_y(camera_x)
 		var lead_z := p1.pos_z
 		if p2 != null and p2.hp > 0:
 			lead_z = maxf(lead_z, p2.pos_z)
-		var z_driven_y := clampf(lead_z - 172.0, 0.0, 256.0) if lead_x >= 660.0 else 0.0
-		var target_cam_y := maxf(path_y, z_driven_y)
-		camera_y = lerpf(camera_y, target_cam_y, 0.22)
-		# Keep camera_x synced cleanly along the diagonal corridor when walking straight DOWN
-		if camera_y > 8.0 and camera_y < 252.0 and not camera_lock_active:
-			var diag_x := lerpf(720.0, 1280.0, camera_y / 256.0)
+		var alley_blend := clampf((lead_x - 700.0) / 140.0, 0.0, 1.0)
+		var z_driven_y := alley_blend * clampf(lead_z - 176.0, 0.0, 256.0)
+		var target_cam_y := maxf(camera_y, maxf(path_y, z_driven_y))
+		camera_y = move_toward(camera_y, target_cam_y, 1.8)
+		# Keep camera_x smoothly synced along the diagonal corridor when walking DOWN
+		if camera_y > 2.0 and camera_y < 254.0 and not camera_lock_active:
+			var diag_x := lerpf(768.0, 1280.0, camera_y / 256.0)
 			if camera_x < diag_x:
-				camera_x = lerpf(camera_x, diag_x, 0.18)
+				camera_x = move_toward(camera_x, diag_x, 2.0)
 	else:
 		camera_y = 0.0
-
-	var dy := camera_y - prev_cam_y
-	if absf(dy) > 0.001:
-		for en in active_enemies:
-			if is_instance_valid(en):
-				en.pos_z = clampf(en.pos_z + dy, z_min + camera_y, z_max + camera_y)
 
 	_world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)

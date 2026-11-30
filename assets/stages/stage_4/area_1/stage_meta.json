@@ -6,7 +6,7 @@
     3,
     4
   ],
-  "width_px": 4352,
+  "width_px": 2304,
   "height_px": 224,
   "plane_b_width_px": 256,
   "parallax_ratio_x": 0.5,
@@ -32,15 +32,7 @@
     4,
     3,
     6,
-    7,
-    0,
-    0,
-    1,
-    2,
-    2,
-    0,
-    1,
-    0
+    7
   ],
   "bg_chunk_ids": [
     0
@@ -201,37 +193,7 @@
       "pal_line": 0,
       "tier": 2,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
-    },
-    {
-      "stream": 0,
-      "section": 3,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
-      "trigger_x": 1040,
-      "timer_sec": 0,
-      "spawn_from_left": true,
-      "spawn_x": -40,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 2,
-      "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
-    },
-    {
-      "stream": 0,
-      "section": 3,
-      "rom_eid": "0x08",
-      "name": "BRASH",
-      "trigger_x": 1200,
-      "timer_sec": 0,
-      "spawn_from_left": true,
-      "spawn_x": -40,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 2,
-      "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 768
     },
     {
       "stream": 0,
@@ -246,7 +208,7 @@
       "pal_line": 1,
       "tier": 2,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 880
     },
     {
       "stream": 0,
@@ -261,7 +223,22 @@
       "pal_line": 0,
       "tier": 2,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 960
+    },
+    {
+      "stream": 0,
+      "section": 3,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 1040,
+      "timer_sec": 0,
+      "spawn_from_left": true,
+      "spawn_x": -40,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 1040
     },
     {
       "stream": 0,
@@ -276,7 +253,52 @@
       "pal_line": 1,
       "tier": 2,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1120
+    },
+    {
+      "stream": 0,
+      "section": 3,
+      "rom_eid": "0x08",
+      "name": "BRASH",
+      "trigger_x": 1200,
+      "timer_sec": 0,
+      "spawn_from_left": true,
+      "spawn_x": -40,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 1200
+    },
+    {
+      "stream": 0,
+      "section": 4,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 1954,
+      "spawn_z": 186,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 1322
+    },
+    {
+      "stream": 0,
+      "section": 4,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 300,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 3,
+      "effective_trigger_x": 1322
     },
     {
       "stream": 0,
@@ -313,21 +335,6 @@
       "section": 4,
       "rom_eid": "0x08",
       "name": "GALSIA",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 1954,
-      "spawn_z": 186,
-      "pal_line": 0,
-      "tier": 4,
-      "hp_segments_raw": 0,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 4,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
       "trigger_x": 1408,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -336,52 +343,7 @@
       "pal_line": 0,
       "tier": 4,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 4,
-      "rom_eid": "0x08",
-      "name": "BRASH",
-      "trigger_x": 1600,
-      "timer_sec": 0,
-      "spawn_from_left": true,
-      "spawn_x": -40,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 4,
-      "hp_segments_raw": 1,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 4,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
-      "trigger_x": 1664,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 4,
-      "hp_segments_raw": 17,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 4,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
-      "trigger_x": 300,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 4,
-      "hp_segments_raw": 3,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1408
     },
     {
       "stream": 0,
@@ -396,7 +358,7 @@
       "pal_line": 1,
       "tier": 4,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1472
     },
     {
       "stream": 0,
@@ -411,7 +373,37 @@
       "pal_line": 0,
       "tier": 4,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1536
+    },
+    {
+      "stream": 0,
+      "section": 4,
+      "rom_eid": "0x08",
+      "name": "BRASH",
+      "trigger_x": 1600,
+      "timer_sec": 0,
+      "spawn_from_left": true,
+      "spawn_x": -40,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 1600
+    },
+    {
+      "stream": 0,
+      "section": 4,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 1664,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 17,
+      "effective_trigger_x": 1664
     },
     {
       "stream": 0,
@@ -426,7 +418,7 @@
       "pal_line": 1,
       "tier": 4,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1728
     },
     {
       "stream": 0,
@@ -441,7 +433,7 @@
       "pal_line": 0,
       "tier": 4,
       "hp_segments_raw": 17,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1792
     },
     {
       "stream": 0,
@@ -456,7 +448,7 @@
       "pal_line": 0,
       "tier": 5,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1952
     },
     {
       "stream": 0,
@@ -471,7 +463,7 @@
       "pal_line": 1,
       "tier": 0,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1952
     }
   ],
   "props": [
@@ -530,7 +522,8 @@
     320,
     400,
     560,
-    1344,
-    2688
+    768,
+    880,
+    960
   ]
 }

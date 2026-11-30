@@ -39,21 +39,21 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 6144,
+          "width_px": 3072,
           "enemy_count": 53,
           "prop_count": 13,
           "meta_file": "assets/stages/stage_2/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 1536,
+          "width_px": 512,
           "enemy_count": 6,
           "prop_count": 4,
           "meta_file": "assets/stages/stage_2/area_1/stage_meta.json"
         },
         {
           "area_index": 2,
-          "width_px": 5888,
+          "width_px": 1536,
           "enemy_count": 27,
           "prop_count": 12,
           "meta_file": "assets/stages/stage_2/area_2/stage_meta.json"
@@ -68,49 +68,49 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 3072,
+          "width_px": 1024,
           "enemy_count": 11,
           "prop_count": 2,
           "meta_file": "assets/stages/stage_3/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 6144,
+          "width_px": 1536,
           "enemy_count": 12,
           "prop_count": 6,
           "meta_file": "assets/stages/stage_3/area_1/stage_meta.json"
         },
         {
           "area_index": 2,
-          "width_px": 6144,
+          "width_px": 512,
           "enemy_count": 6,
           "prop_count": 0,
           "meta_file": "assets/stages/stage_3/area_2/stage_meta.json"
         },
         {
           "area_index": 3,
-          "width_px": 5632,
+          "width_px": 512,
           "enemy_count": 5,
           "prop_count": 0,
           "meta_file": "assets/stages/stage_3/area_3/stage_meta.json"
         },
         {
           "area_index": 4,
-          "width_px": 2304,
+          "width_px": 1024,
           "enemy_count": 13,
           "prop_count": 3,
           "meta_file": "assets/stages/stage_3/area_4/stage_meta.json"
         },
         {
           "area_index": 5,
-          "width_px": 2048,
+          "width_px": 768,
           "enemy_count": 7,
           "prop_count": 1,
           "meta_file": "assets/stages/stage_3/area_5/stage_meta.json"
         },
         {
           "area_index": 6,
-          "width_px": 4096,
+          "width_px": 2048,
           "enemy_count": 22,
           "prop_count": 7,
           "meta_file": "assets/stages/stage_3/area_6/stage_meta.json"
@@ -125,28 +125,28 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 3328,
+          "width_px": 1536,
           "enemy_count": 20,
           "prop_count": 3,
           "meta_file": "assets/stages/stage_4/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 4352,
+          "width_px": 2304,
           "enemy_count": 28,
           "prop_count": 8,
           "meta_file": "assets/stages/stage_4/area_1/stage_meta.json"
         },
         {
           "area_index": 2,
-          "width_px": 1792,
+          "width_px": 320,
           "enemy_count": 33,
           "prop_count": 0,
           "meta_file": "assets/stages/stage_4/area_2/stage_meta.json"
         },
         {
           "area_index": 3,
-          "width_px": 1280,
+          "width_px": 512,
           "enemy_count": 1,
           "prop_count": 2,
           "meta_file": "assets/stages/stage_4/area_3/stage_meta.json"
@@ -161,21 +161,21 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 6144,
+          "width_px": 1536,
           "enemy_count": 19,
           "prop_count": 5,
           "meta_file": "assets/stages/stage_5/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 6144,
+          "width_px": 768,
           "enemy_count": 11,
           "prop_count": 2,
           "meta_file": "assets/stages/stage_5/area_1/stage_meta.json"
         },
         {
           "area_index": 2,
-          "width_px": 6144,
+          "width_px": 2304,
           "enemy_count": 48,
           "prop_count": 5,
           "meta_file": "assets/stages/stage_5/area_2/stage_meta.json"
@@ -190,14 +190,14 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 2048,
+          "width_px": 1536,
           "enemy_count": 23,
           "prop_count": 0,
           "meta_file": "assets/stages/stage_6/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 6144,
+          "width_px": 2944,
           "enemy_count": 67,
           "prop_count": 9,
           "meta_file": "assets/stages/stage_6/area_1/stage_meta.json"
@@ -219,14 +219,14 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 4352,
+          "width_px": 2304,
           "enemy_count": 30,
           "prop_count": 9,
           "meta_file": "assets/stages/stage_7/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 1792,
+          "width_px": 320,
           "enemy_count": 61,
           "prop_count": 2,
           "meta_file": "assets/stages/stage_7/area_1/stage_meta.json"
@@ -241,14 +241,14 @@
       "areas": [
         {
           "area_index": 0,
-          "width_px": 2304,
+          "width_px": 768,
           "enemy_count": 8,
           "prop_count": 2,
           "meta_file": "assets/stages/stage_8/area_0/stage_meta.json"
         },
         {
           "area_index": 1,
-          "width_px": 3840,
+          "width_px": 512,
           "enemy_count": 37,
           "prop_count": 0,
           "meta_file": "assets/stages/stage_8/area_1/stage_meta.json"

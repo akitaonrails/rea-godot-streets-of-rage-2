@@ -4,9 +4,9 @@
   "sections_merged": [
     0
   ],
-  "width_px": 2304,
+  "width_px": 768,
   "height_px": 224,
-  "plane_b_width_px": 768,
+  "plane_b_width_px": 512,
   "parallax_ratio_x": 0.5,
   "swap_planes": false,
   "scroll_mode": 0,
@@ -24,25 +24,17 @@
   "fg_chunk_ids": [
     2,
     3,
-    4,
-    0,
-    0,
-    1,
-    0,
-    1,
     4
   ],
   "bg_chunk_ids": [
     0,
-    1,
-    4
+    1
   ],
   "files": {
     "plane_b": "assets/stages/stage_8/area_0/plane_b.png",
     "plane_a_low": "assets/stages/stage_8/area_0/plane_a_low.png",
     "plane_a_high": "assets/stages/stage_8/area_0/plane_a_high.png",
-    "preview": "assets/stages/stage_8/area_0/preview_composite.png",
-    "plane_b_high": "assets/stages/stage_8/area_0/plane_b_high.png"
+    "preview": "assets/stages/stage_8/area_0/preview_composite.png"
   },
   "enemies": [
     {
@@ -148,7 +140,7 @@
       "pal_line": 0,
       "tier": 6,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 576
+      "effective_trigger_x": 448
     },
     {
       "stream": 0,
@@ -163,7 +155,7 @@
       "pal_line": 0,
       "tier": 2,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 576
+      "effective_trigger_x": 448
     }
   ],
   "props": [
@@ -187,6 +179,6 @@
     320,
     384,
     400,
-    576
+    448
   ]
 }

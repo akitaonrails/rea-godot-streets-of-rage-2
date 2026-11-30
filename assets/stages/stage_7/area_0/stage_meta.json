@@ -6,9 +6,9 @@
     1,
     2
   ],
-  "width_px": 4352,
+  "width_px": 2304,
   "height_px": 224,
-  "plane_b_width_px": 1280,
+  "plane_b_width_px": 512,
   "parallax_ratio_x": 0.5,
   "swap_planes": false,
   "scroll_mode": 0,
@@ -32,29 +32,17 @@
     6,
     7,
     8,
-    9,
-    0,
-    0,
-    1,
-    0,
-    0,
-    7,
-    8,
     9
   ],
   "bg_chunk_ids": [
     0,
-    0,
-    7,
-    8,
-    9
+    0
   ],
   "files": {
     "plane_b": "assets/stages/stage_7/area_0/plane_b.png",
     "plane_a_low": "assets/stages/stage_7/area_0/plane_a_low.png",
     "plane_a_high": "assets/stages/stage_7/area_0/plane_a_high.png",
-    "preview": "assets/stages/stage_7/area_0/preview_composite.png",
-    "plane_b_high": "assets/stages/stage_7/area_0/plane_b_high.png"
+    "preview": "assets/stages/stage_7/area_0/preview_composite.png"
   },
   "enemies": [
     {
@@ -195,66 +183,6 @@
     {
       "stream": 0,
       "section": 1,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
-      "trigger_x": 800,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 3,
-      "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
-    },
-    {
-      "stream": 0,
-      "section": 1,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
-      "trigger_x": 960,
-      "timer_sec": 0,
-      "spawn_from_left": true,
-      "spawn_x": -40,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 3,
-      "hp_segments_raw": 49,
-      "effective_trigger_x": 1344
-    },
-    {
-      "stream": 0,
-      "section": 1,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
-      "trigger_x": 1120,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 3,
-      "hp_segments_raw": 33,
-      "effective_trigger_x": 1344
-    },
-    {
-      "stream": 0,
-      "section": 1,
-      "rom_eid": "0x08",
-      "name": "JONATHAN",
-      "trigger_x": 1280,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 360,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 3,
-      "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
-    },
-    {
-      "stream": 0,
-      "section": 1,
       "rom_eid": "0x14",
       "name": "TYPHOON",
       "trigger_x": 0,
@@ -265,7 +193,7 @@
       "pal_line": 0,
       "tier": 7,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 661
     },
     {
       "stream": 0,
@@ -280,7 +208,7 @@
       "pal_line": 1,
       "tier": 7,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 661
     },
     {
       "stream": 0,
@@ -295,7 +223,7 @@
       "pal_line": 0,
       "tier": 7,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 661
     },
     {
       "stream": 0,
@@ -310,7 +238,7 @@
       "pal_line": 1,
       "tier": 7,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 661
     },
     {
       "stream": 0,
@@ -325,7 +253,22 @@
       "pal_line": 0,
       "tier": 3,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 720
+    },
+    {
+      "stream": 0,
+      "section": 1,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 800,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 800
     },
     {
       "stream": 0,
@@ -340,7 +283,22 @@
       "pal_line": 0,
       "tier": 5,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 880
+    },
+    {
+      "stream": 0,
+      "section": 1,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 960,
+      "timer_sec": 0,
+      "spawn_from_left": true,
+      "spawn_x": -40,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 49,
+      "effective_trigger_x": 960
     },
     {
       "stream": 0,
@@ -355,7 +313,7 @@
       "pal_line": 1,
       "tier": 4,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1040
     },
     {
       "stream": 0,
@@ -370,7 +328,22 @@
       "pal_line": 1,
       "tier": 0,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1080
+    },
+    {
+      "stream": 0,
+      "section": 1,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 1120,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 33,
+      "effective_trigger_x": 1120
     },
     {
       "stream": 0,
@@ -385,7 +358,7 @@
       "pal_line": 0,
       "tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1160
     },
     {
       "stream": 0,
@@ -400,7 +373,97 @@
       "pal_line": 0,
       "tier": 4,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 1344
+      "effective_trigger_x": 1200
+    },
+    {
+      "stream": 0,
+      "section": 1,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 1280,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 1,
+      "effective_trigger_x": 1280
+    },
+    {
+      "stream": 0,
+      "section": 2,
+      "rom_eid": "0x10",
+      "name": "ENOLA",
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 1720,
+      "spawn_z": 181,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 16,
+      "effective_trigger_x": 1322
+    },
+    {
+      "stream": 0,
+      "section": 2,
+      "rom_eid": "0x16",
+      "name": "KANZOU",
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 1848,
+      "spawn_z": 210,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 1322
+    },
+    {
+      "stream": 0,
+      "section": 2,
+      "rom_eid": "0x16",
+      "name": "JAY",
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 1996,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 48,
+      "effective_trigger_x": 1322
+    },
+    {
+      "stream": 0,
+      "section": 2,
+      "rom_eid": "0x10",
+      "name": "DALLALA",
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 2123,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 32,
+      "effective_trigger_x": 1322
+    },
+    {
+      "stream": 0,
+      "section": 2,
+      "rom_eid": "0x34",
+      "name": "BUOH",
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 2204,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 1322
     },
     {
       "stream": 0,
@@ -421,81 +484,6 @@
       "stream": 0,
       "section": 2,
       "rom_eid": "0x10",
-      "name": "ENOLA",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 1720,
-      "spawn_z": 181,
-      "pal_line": 0,
-      "tier": 3,
-      "hp_segments_raw": 16,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 2,
-      "rom_eid": "0x16",
-      "name": "KANZOU",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 1848,
-      "spawn_z": 210,
-      "pal_line": 0,
-      "tier": 2,
-      "hp_segments_raw": 0,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 2,
-      "rom_eid": "0x16",
-      "name": "JAY",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 1996,
-      "spawn_z": 176,
-      "pal_line": 0,
-      "tier": 2,
-      "hp_segments_raw": 48,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 2,
-      "rom_eid": "0x10",
-      "name": "DALLALA",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 2123,
-      "spawn_z": 210,
-      "pal_line": 1,
-      "tier": 4,
-      "hp_segments_raw": 32,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 2,
-      "rom_eid": "0x34",
-      "name": "BUOH",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 2204,
-      "spawn_z": 176,
-      "pal_line": 1,
-      "tier": 3,
-      "hp_segments_raw": 0,
-      "effective_trigger_x": 2688
-    },
-    {
-      "stream": 0,
-      "section": 2,
-      "rom_eid": "0x10",
       "name": "ELDY",
       "trigger_x": 2112,
       "timer_sec": 0,
@@ -505,7 +493,7 @@
       "pal_line": 0,
       "tier": 3,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 2688
+      "effective_trigger_x": 1984
     }
   ],
   "props": [
@@ -572,6 +560,6 @@
     400,
     480,
     560,
-    1344
+    661
   ]
 }
