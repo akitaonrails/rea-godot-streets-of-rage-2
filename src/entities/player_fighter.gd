@@ -44,6 +44,7 @@ var combo_queued: bool = false
 var current_move_key: String = ""
 var current_move_data: Dictionary = {}
 var hit_targets_this_swing: Array = []
+var _last_hitbox_frame_idx: int = -1
 var def_special_connected: bool = false
 var air_attack_used: bool = false
 var state_timer: int = 0
@@ -432,6 +433,7 @@ func _select_move_data(move_key: String) -> void:
 	var moves: Dictionary = char_data.get("moves", {})
 	current_move_data = moves.get(move_key, {})
 	hit_targets_this_swing.clear()
+	_last_hitbox_frame_idx = -1
 	var anim_id := int(current_move_data.get("anim_id", 0x3A))
 	play_anim(anim_id, false, true)
 
@@ -601,7 +603,12 @@ func get_active_hitbox() -> Dictionary:
 		return {}
 	var hbs: Array = current_move_data.get("hitboxes", [])
 	for h in hbs:
-		if int(h.get("frame_index", -1)) == anim_frame_idx:
+		var fi := int(h.get("frame_index", -1))
+		if fi == anim_frame_idx:
+			# On multi-hit moves (Combo 4, Blitz, Specials), allow each distinct hitbox frame to land!
+			if hbs.size() > 1 and fi != _last_hitbox_frame_idx:
+				hit_targets_this_swing.clear()
+				_last_hitbox_frame_idx = fi
 			return h
 	# Hold active hitbox during jump kicks until landing
 	if state == State.JUMP_AIR and air_attack_used and not hbs.is_empty():

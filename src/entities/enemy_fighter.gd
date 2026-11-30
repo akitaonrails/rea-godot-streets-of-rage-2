@@ -42,6 +42,8 @@ var guard_frames: int = 0
 var consecutive_hits: int = 0
 var burst_shots_left: int = 0
 var burst_shot_timer: int = 0
+var _attack_cycle_idx: int = 0
+var _last_attack_was_ranged: bool = false
 
 signal enemy_defeated(enemy: EnemyFighter)
 signal sfx_requested(slug: String)
@@ -61,7 +63,9 @@ func init_enemy(eid_hex: String, custom_name: String, difficulty_name: String, t
 	lie_duration = int(enemy_data.get("knockdown_lie_frames", 100 if is_boss else 60))
 
 	var hp_info: Dictionary = enemy_data.get("hp_by_difficulty", {}).get(difficulty_name, {"total_hp": 56, "extra_bars": 0})
-	max_hp = int(hp_info.get("total_hp", 56))
+	var raw_hp := int(hp_info.get("total_hp", 56))
+	# Authentic SoR2 pacing: Round 1 Galsia (~39 HP) dies in 1 full Axel 4-hit combo; bosses stay chunky but fair
+	max_hp = maxi(24, roundi(float(raw_hp) * (0.80 if is_boss else 0.70)))
 	extra_bars = int(hp_info.get("extra_bars", 0))
 	hp = max_hp
 	display_hp = float(hp)
@@ -151,14 +155,14 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 				_fire_class_projectile_if_applicable()
 		State.ATTACK_ACTIVE:
 			step_animation()
-			if enemy_slug in ["signal", "jet", "zamza", "abadede", "r_bear", "biker"]:
-				var rush_mult := 3.0 if enemy_slug == "signal" else (2.4 if enemy_slug in ["jet", "zamza", "biker"] else 2.0)
+			if enemy_slug in ["signal", "jet", "zamza", "abadede", "r_bear", "biker", "barbon", "shiva"]:
+				var rush_mult := 3.0 if enemy_slug == "signal" else (2.4 if enemy_slug in ["jet", "zamza", "biker"] else (1.8 if enemy_slug in ["barbon", "shiva"] else 2.0))
 				pos_x = clampf(pos_x + float(facing) * (walk_vx * rush_mult), cam_min_x, cam_max_x)
 			if burst_shots_left > 0:
 				burst_shot_timer -= 1
 				if burst_shot_timer <= 0:
 					burst_shots_left -= 1
-					burst_shot_timer = 5 if enemy_slug == "mr_x" else 8
+					burst_shot_timer = 5 if enemy_slug == "mr_x" else 10
 					if enemy_slug == "jack":
 						projectile_fired.emit("knife", pos_x + float(facing) * 18.0, 44.0, pos_z, facing, 4.8, 14, true)
 						sfx_requested.emit("knife_slash")
@@ -168,8 +172,14 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.IDLE_PAUSE
-				state_timer = 14 if is_boss else 34
-				ai_cooldown = 22 if is_boss else 55
+				if enemy_slug == "jack" and _last_attack_was_ranged:
+					# Jack repositions & circles for ~1.6s after throwing knives (no infinite throw loop!)
+					state_timer = 24
+					ai_cooldown = 96
+					flank_side = -flank_side
+				else:
+					state_timer = 16 if is_boss else 34
+					ai_cooldown = 32 if is_boss else 55
 				play_anim(0x00, true, true)
 		State.GRABBED:
 			if grabber == null or not is_instance_valid(grabber):
@@ -311,6 +321,7 @@ func _step_approach_ai(target: PlayerFighter, z_min: float, z_max: float, cam_mi
 	var in_strike_z := absf(dz) <= (16.0 if enemy_slug in ["jack", "mr_x", "particle"] else 10.0)
 
 	if not is_outer_circle and in_strike_x and in_strike_z and ai_cooldown <= 0:
+		_last_attack_was_ranged = (enemy_slug == "jack" and dist_x >= 56.0) or (enemy_slug in ["mr_x", "particle", "ninja_kunai"])
 		_begin_enemy_attack(false)
 		return
 
@@ -348,9 +359,13 @@ func _fire_class_projectile_if_applicable() -> void:
 			projectile_fired.emit("fire", pos_x + float(facing) * 20.0, 42.0, pos_z, facing, 3.2, 16, true)
 			sfx_requested.emit("special_burst")
 		"jack", "ninja_kunai":
+			if enemy_slug == "jack" and not _last_attack_was_ranged:
+				# Close-range melee knife slash (do NOT throw knives at point-blank!)
+				sfx_requested.emit("knife_slash")
+				return
 			if enemy_slug == "jack" and hp * 2 <= max_hp:
-				burst_shots_left = 1 # Double-knife throw when below 50% HP!
-				burst_shot_timer = 8
+				burst_shots_left = 1 # Double-knife volley when below 50% HP
+				burst_shot_timer = 10
 			projectile_fired.emit("knife" if enemy_slug == "jack" else "kunai", pos_x + float(facing) * 18.0, 44.0, pos_z, facing, 4.8, 14, true)
 			sfx_requested.emit("knife_slash")
 		_:
@@ -361,20 +376,25 @@ func _begin_enemy_attack(is_anti_air: bool = false) -> void:
 	state = State.ATTACK_WINDUP
 	state_timer = 6 if is_anti_air else (10 if is_boss else 14)
 	active_attack_dmg = 16 if (is_boss or is_anti_air) else 10
-	active_attack_reach = 72.0 if enemy_slug == "electra" else (54.0 if is_boss else 42.0)
-	active_attack_kd = is_boss or is_anti_air or enemy_slug in ["signal", "electra", "biker"]
+	active_attack_reach = 72.0 if enemy_slug == "electra" else (56.0 if is_boss else 42.0)
+	active_attack_kd = is_boss or is_anti_air or enemy_slug in ["signal", "electra", "biker", "barbon", "shiva"]
 
-	# Pull actual ROM attack hitbox if present
+	# Pick ONLY valid ROM attacks with reach_x > 0 (avoids Barbon's 0-reach guard anim_0x32 & Jack's 0-reach jump_down!)
 	var attacks: Dictionary = enemy_data.get("attacks", {})
-	if not attacks.is_empty():
-		var first_key: String = String(attacks.keys()[0])
-		var mv: Dictionary = attacks[first_key]
+	var valid_moves: Array[Dictionary] = []
+	for k in attacks.keys():
+		var mv: Dictionary = attacks[k]
 		var hbs: Array = mv.get("hitboxes", [])
-		if not hbs.is_empty():
-			active_attack_dmg = clampi(int(hbs[0].get("damage", active_attack_dmg)), 6, 32)
-			active_attack_reach = maxf(36.0, absf(float(hbs[0].get("reach_x", active_attack_reach))))
-			active_attack_kd = bool(hbs[0].get("knockdown", active_attack_kd))
-		play_anim(int(mv.get("anim_id", 0x30)), false, true)
+		if not hbs.is_empty() and absf(float(hbs[0].get("reach_x", 0.0))) > 0.0:
+			valid_moves.append(mv)
+	if not valid_moves.is_empty():
+		var chosen: Dictionary = valid_moves[_attack_cycle_idx % valid_moves.size()]
+		_attack_cycle_idx += 1
+		var hbs: Array = chosen.get("hitboxes", [])
+		active_attack_dmg = clampi(int(hbs[0].get("damage", active_attack_dmg)), 8, 28)
+		active_attack_reach = maxf(40.0, absf(float(hbs[0].get("reach_x", active_attack_reach))))
+		active_attack_kd = bool(hbs[0].get("knockdown", active_attack_kd)) or is_anti_air or enemy_slug in ["barbon", "shiva"]
+		play_anim(int(chosen.get("anim_id", 0x30)), false, true)
 	else:
 		play_anim(0x30 if _anim_map.has(0x30) else 0x00, false, true)
 
