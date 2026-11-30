@@ -67,18 +67,20 @@ func reset_defaults() -> void:
 	}
 
 
-func rebind_key(player_idx: int, action: String, keycode: int) -> void:
+func rebind_key(player_idx: int, action: String, keycode: int, persist: bool = true) -> void:
 	if not bindings.has(player_idx) or not bindings[player_idx].has(action):
 		return
 	bindings[player_idx][action]["keys"] = [keycode]
-	save_to_disk()
+	if persist:
+		save_to_disk()
 
 
-func rebind_joy_button(player_idx: int, action: String, button_idx: int) -> void:
+func rebind_joy_button(player_idx: int, action: String, button_idx: int, persist: bool = true) -> void:
 	if not bindings.has(player_idx) or not bindings[player_idx].has(action):
 		return
 	bindings[player_idx][action]["joy_buttons"] = [button_idx]
-	save_to_disk()
+	if persist:
+		save_to_disk()
 
 
 func poll_player_mask(player_idx: int) -> int:

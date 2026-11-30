@@ -152,6 +152,14 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 				state = State.IDLE
 				play_anim(ANIM_IDLE, true, true)
 		State.HITSTUN:
+			# Authentic SoR2 emergency escape: Defensive Special (A) cancels out of hitstun!
+			if hp > 8 and input_buf.is_defensive_special_pressed():
+				def_special_connected = false
+				is_vulnerable = false
+				_start_move("defensive_special", State.DEF_SPECIAL)
+				sfx_requested.emit("special_burst")
+				sync_transform_to_screen()
+				return
 			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
@@ -225,16 +233,23 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 
 	# 4. Check Jump (C)
 	if input_buf.is_just_pressed(InputBuffer.BIT_C):
+		var was_dashing := (state == State.DASH)
 		state = State.JUMP_SQUAT
 		state_timer = 4 # ROM 0x00BDB0 4-frame pre-jump squat
-		var cur_spd := dash_vx if (state == State.DASH and dash_vx > 0.0) else walk_vx
+		var cur_spd := dash_vx if (was_dashing and dash_vx > 0.0) else walk_vx
 		vel_x = float(input_buf.get_horizontal_axis()) * cur_spd
 		vel_z = 0.0
 		play_anim(ANIM_SQUAT_DASH, false, true)
 		return
 
-	# 5. Check Attack / Weapon Swing or Throw (B)
+	# 5. Check Attack / Dash Attack / Weapon Swing or Throw (B)
 	if input_buf.is_just_pressed(InputBuffer.BIT_B):
+		if state == State.DASH and dash_vx > 0.0 and held_weapon_slug == "":
+			# Skate pressing Attack while rollerblade-dashing immediately triggers Blitz!
+			_start_move("blitz_attack", State.BLITZ)
+			voice_requested.emit("pcm_20")
+			sfx_requested.emit("blitz_whoosh")
+			return
 		if held_weapon_slug != "":
 			_start_weapon_attack(enemies)
 		else:
@@ -281,7 +296,7 @@ func _step_jump_air(z_min: float, z_max: float, cam_min_x: float, cam_max_x: flo
 
 	if not air_attack_used and input_buf.is_just_pressed(InputBuffer.BIT_B):
 		air_attack_used = true
-		var move_key := "jump_down_attack" if input_buf.is_held(InputBuffer.BIT_DOWN) else "jump_kick_forward"
+		var move_key := "jump_down_attack" if input_buf.is_held(InputBuffer.BIT_DOWN) else ("jump_kick_neutral" if absf(vel_x) < 0.1 else "jump_kick_forward")
 		_select_move_data(move_key)
 		sfx_requested.emit("punch_swing")
 
@@ -452,15 +467,22 @@ func _step_grab_state(_enemies: Array) -> void:
 			play_anim(0x28 if is_back else 0x26, false, true)
 			sfx_requested.emit("hit_knockdown")
 		else:
-			# Grab Knee / Headbutt pummel (up to 3 hits, 3rd knocks down)
+			# Grab Knee / Headbutt pummel (up to 3 hits, 3rd knocks down) with actual 0x4E knee anim!
 			grab_hits_done += 1
 			var is_finisher := grab_hits_done >= 3
+			play_anim(0x4E, false, true)
 			grabbed_enemy.take_hit(10 if not is_finisher else 16, is_finisher, pos_x)
 			sfx_requested.emit("hit_heavy" if not is_finisher else "hit_knockdown")
 			if is_finisher or grabbed_enemy.hp <= 0:
 				grabbed_enemy = null
-				state = State.IDLE
-				play_anim(0x00, true, true)
+				state = State.THROW
+				state_timer = 14
+			else:
+				state_timer = mini(state_timer, 120)
+	else:
+		step_animation()
+		if anim_finished and state == State.GRAB_FRONT:
+			play_anim(ANIM_GRAB_FRONT, true, true)
 
 
 ## Returns active hitbox dict for the current animation frame, or {} if none active.
@@ -471,8 +493,11 @@ func get_active_hitbox() -> Dictionary:
 	for h in hbs:
 		if int(h.get("frame_index", -1)) == anim_frame_idx:
 			return h
+	# Hold active hitbox during jump kicks until landing
+	if state == State.JUMP_AIR and air_attack_used and not hbs.is_empty():
+		return hbs[0]
 	# Fallback to first hitbox during active mid-frames if exact frame index passed
-	if not hbs.is_empty() and state in [State.ATTACK, State.BLITZ, State.DEF_SPECIAL, State.OFF_SPECIAL, State.BACK_ATTACK, State.JUMP_AIR]:
+	if not hbs.is_empty() and state in [State.ATTACK, State.BLITZ, State.DEF_SPECIAL, State.OFF_SPECIAL, State.BACK_ATTACK]:
 		if anim_frame_idx >= 1 and anim_frame_idx <= maxi(1, int(current_move_data.get("frame_count", 3)) - 1):
 			return hbs[0]
 	return {}

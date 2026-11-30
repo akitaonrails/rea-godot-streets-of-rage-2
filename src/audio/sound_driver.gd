@@ -52,6 +52,11 @@ func _load_stream(res_path: String) -> AudioStream:
 	return null
 
 
+func set_bgm_paused(paused: bool) -> void:
+	if _bgm_player != null:
+		_bgm_player.stream_paused = paused
+
+
 func play_bgm(slug: String, force_restart: bool = false) -> void:
 	if slug == _current_bgm_slug and not force_restart and _bgm_player.playing:
 		return

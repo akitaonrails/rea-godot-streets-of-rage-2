@@ -22,6 +22,9 @@ var char_cursor_p2: int = 2 # Default Blaze
 var sound_test_idx: int = 0
 var controls_player_tab: int = 1 # 1 or 2
 var awaiting_rebind_action: String = "" # Non-empty while listening for a key or joypad button
+var is_paused: bool = false
+var pause_cursor: int = 0
+var _prev_pause_btn: bool = false
 var _bgm_list: Array = []
 var _input_cooldown: int = 0
 
@@ -55,6 +58,11 @@ func enter_mode(new_mode: GameSession.Mode) -> void:
 	session.mode = new_mode
 	menu_cursor = 0
 	awaiting_rebind_action = ""
+	is_paused = false
+	pause_cursor = 0
+	_prev_pause_btn = false
+	if sound_driver != null:
+		sound_driver.set_bgm_paused(false)
 	_input_cooldown = 12
 
 	if new_mode != GameSession.Mode.IN_GAME and new_mode != GameSession.Mode.DUEL:
@@ -129,13 +137,78 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func set_paused(paused: bool) -> void:
+	if not (session.mode in [GameSession.Mode.IN_GAME, GameSession.Mode.DUEL]):
+		return
+	is_paused = paused
+	pause_cursor = 0
+	if stage_controller != null:
+		stage_controller.manual_step_only = is_paused
+	if sound_driver != null:
+		sound_driver.set_bgm_paused(is_paused)
+	sound_driver.play_sfx("menu_confirm")
+	_rebuild_pause_overlay()
+
+
+func _rebuild_pause_overlay() -> void:
+	for c in ui_root.get_children():
+		c.queue_free()
+	if not is_paused:
+		return
+	var dim := ColorRect.new()
+	dim.position = Vector2.ZERO
+	dim.size = Vector2(320, 224)
+	dim.color = Color(0.0, 0.0, 0.08, 0.62)
+	ui_root.add_child(dim)
+
+	var box := ColorRect.new()
+	box.position = Vector2(88, 66)
+	box.size = Vector2(144, 92)
+	box.color = Color(0.04, 0.06, 0.16, 0.94)
+	ui_root.add_child(box)
+
+	var border := ReferenceRect.new()
+	border.position = Vector2(88, 66)
+	border.size = Vector2(144, 92)
+	border.border_color = Color(1.0, 0.85, 0.25)
+	border.border_width = 2.0
+	border.editor_only = false
+	ui_root.add_child(border)
+
+	_add_lbl("PAUSED", Vector2(126, 74), 14, Color(1.0, 0.9, 0.2))
+	var opts := ["RESUME", "QUIT TO MENU"]
+	for i in range(opts.size()):
+		var sel := (i == pause_cursor)
+		_add_lbl(("> " if sel else "  ") + opts[i], Vector2(106, 102 + i * 18), 10, Color(1, 0.95, 0.3) if sel else Color(0.9, 0.92, 0.98))
+	_add_lbl("START: RESUME", Vector2(122, 142), 7, Color(0.65, 0.8, 1.0))
+
+
 func _physics_process(_delta: float) -> void:
 	if _input_cooldown > 0:
 		_input_cooldown -= 1
 		return
 	if session.mode in [GameSession.Mode.IN_GAME, GameSession.Mode.DUEL]:
-		if Input.is_key_pressed(KEY_ESCAPE):
-			enter_mode(GameSession.Mode.MAIN_MENU)
+		var m1 := input_config.poll_player_mask(1)
+		var m2 := input_config.poll_player_mask(2)
+		var start_held := ((m1 | m2) & InputBuffer.BIT_START) != 0 or Input.is_key_pressed(KEY_ESCAPE)
+		if start_held and not _prev_pause_btn:
+			set_paused(not is_paused)
+			_prev_pause_btn = true
+			_input_cooldown = 12
+			return
+		_prev_pause_btn = start_held
+		if is_paused:
+			if (m1 & InputBuffer.BIT_UP) != 0 or (m1 & InputBuffer.BIT_DOWN) != 0:
+				pause_cursor = 1 - pause_cursor
+				sound_driver.play_sfx("menu_cursor")
+				_input_cooldown = 10
+				_rebuild_pause_overlay()
+			elif (m1 & InputBuffer.BIT_B) != 0:
+				if pause_cursor == 0:
+					set_paused(false)
+					_input_cooldown = 12
+				else:
+					enter_mode(GameSession.Mode.MAIN_MENU)
 		return
 	if awaiting_rebind_action != "":
 		return
@@ -327,45 +400,39 @@ func _rebuild_menu_ui() -> void:
 
 	var bg := ColorRect.new()
 	bg.size = Vector2(320, 224)
-	bg.color = Color(0.04, 0.04, 0.14, 1.0)
+	bg.color = Color(0.0, 0.0, 0.0, 1.0)
 	ui_root.add_child(bg)
-
-	var city := Sprite2D.new()
-	city.centered = false
-	city.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	city.texture = AssetRegistry.load_texture("res://assets/stages/stage_1/area_0/plane_b.png")
-	city.modulate = Color(0.55, 0.55, 0.72, 0.85)
-	ui_root.add_child(city)
 
 	match session.mode:
 		GameSession.Mode.TITLE:
-			_add_lbl("STREETS OF RAGE 2", Vector2(46, 48), 18, Color(1.0, 0.85, 0.15))
-			_add_lbl("1:1 GODOT REIMPLEMENTATION", Vector2(68, 76), 9, Color(0.75, 0.9, 1.0))
-			_add_lbl("PRESS START / ENTER / PAD A", Vector2(64, 146), 10, Color(1.0, 0.95, 0.3))
-			_add_lbl(input_config.get_connected_pad_label(1), Vector2(64, 174), 8, Color(0.65, 0.95, 0.75))
-			_add_lbl("ROM: GM MK-1054 -00  |  60 HZ  |  320x224", Vector2(44, 198), 8, Color(0.7, 0.75, 0.85))
+			var title_sp := Sprite2D.new()
+			title_sp.centered = false
+			title_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			title_sp.texture = AssetRegistry.load_texture("res://assets/ui/menus/title_screen_authentic.png")
+			ui_root.add_child(title_sp)
+			_add_lbl("PRESS START BUTTON", Vector2(88, 158), 11, Color(0.85, 0.92, 1.0))
 		GameSession.Mode.MAIN_MENU:
-			_add_lbl("STREETS OF RAGE 2", Vector2(56, 26), 16, Color(1.0, 0.85, 0.15))
 			var items := ["1 PLAYER", "2 PLAYERS", "DUEL", "OPTIONS", "RANKING"]
 			for i in range(items.size()):
 				var sel := (i == menu_cursor)
-				var prefix := "> " if sel else "  "
-				_add_lbl(prefix + items[i], Vector2(106, 70 + i * 22), 11, Color(1.0, 0.95, 0.25) if sel else Color.WHITE)
-			_add_lbl("D-PAD/ARROWS: MOVE  |  A/ENTER: SELECT", Vector2(38, 198), 8, Color(0.75, 0.85, 1.0))
+				var prefix := "► " if sel else "  "
+				var col := Color(1.0, 0.92, 0.3) if sel else Color(0.75, 0.82, 1.0)
+				_add_lbl(prefix + items[i], Vector2(106, 78 + i * 20), 11, col)
 		GameSession.Mode.OPTIONS:
-			_add_lbl("OPTIONS", Vector2(124, 18), 14, Color(1.0, 0.85, 0.15))
+			_add_lbl("OPTIONS", Vector2(126, 28), 12, Color(0.85, 0.9, 1.0))
 			var bgm_label := String(_bgm_list[sound_test_idx]["title"]) if not _bgm_list.is_empty() else "NONE"
 			var rows := [
-				"PLAYERS (LIVES) : %d" % session.starting_lives,
-				"DIFFICULTY      : %s" % DIFF_NAMES[session.difficulty_id],
-				"CONTROLS        : KEYBOARD & GAMEPAD",
-				"SOUND TEST [%02d] : %s" % [sound_test_idx, bgm_label.substr(0, 17)],
-				"EXIT TO MENU",
+				"PLAYERS       %02d" % session.starting_lives,
+				"LEVEL         %s" % DIFF_NAMES[session.difficulty_id],
+				"CONTROLS      CONFIG",
+				"BGM  %02d  %s" % [sound_test_idx, bgm_label.substr(0, 16)],
+				"EXIT",
 			]
 			for i in range(rows.size()):
 				var sel := (i == menu_cursor)
-				_add_lbl(("> " if sel else "  ") + rows[i], Vector2(22, 56 + i * 24), 9, Color(1.0, 0.95, 0.25) if sel else Color.WHITE)
-			_add_lbl("LEFT/RIGHT: CHANGE  |  A/ENTER: OPEN / PLAY", Vector2(26, 198), 8, Color(0.75, 0.85, 1.0))
+				var col := Color(1.0, 0.92, 0.25) if sel else Color(0.5, 0.58, 0.78)
+				_add_lbl(("> " if sel else "  ") + rows[i], Vector2(46, 62 + i * 22), 10, col)
+			_add_lbl("LEFT/RIGHT: CHANGE  |  A/ENTER: OPEN / PLAY", Vector2(26, 196), 8, Color(0.65, 0.75, 0.95))
 		GameSession.Mode.CONTROLS:
 			_add_lbl("CONTROLS CONFIG", Vector2(90, 10), 13, Color(1.0, 0.85, 0.15))
 			_add_lbl(input_config.get_connected_pad_label(controls_player_tab), Vector2(22, 28), 7, Color(0.55, 0.95, 0.72))
@@ -398,43 +465,62 @@ func _rebuild_menu_ui() -> void:
 			_add_lbl(("%s BACK TO OPTIONS" % (">" if menu_cursor == bak_i else " ")), Vector2(166, 178), 8, Color(1.0, 0.95, 0.25) if menu_cursor == bak_i else Color.WHITE)
 			_add_lbl("A/ENTER: REBIND KEY OR PAD  |  B/ESC: BACK", Vector2(28, 202), 7, Color(0.75, 0.85, 1.0))
 		GameSession.Mode.CHAR_SELECT:
-			_add_lbl("SELECT PLAYER", Vector2(102, 14), 13, Color(1.0, 0.9, 0.2))
+			var hdr := Sprite2D.new()
+			hdr.centered = false
+			hdr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			hdr.texture = AssetRegistry.load_texture("res://assets/ui/menus/select_player_header.png")
+			ui_root.add_child(hdr)
+
 			for i in range(HERO_ORDER.size()):
 				var slug := HERO_ORDER[i]
 				var sel := (i == char_cursor_p1)
-				var x0 := 14 + i * 74
-				var box := ColorRect.new()
-				box.position = Vector2(x0, 40)
-				box.size = Vector2(68, 92)
-				box.color = Color(0.25, 0.18, 0.05, 0.85) if sel else Color(0.06, 0.08, 0.18, 0.75)
-				ui_root.add_child(box)
+				var x0 := 32 + i * 64
+				_add_lbl(slug.to_upper(), Vector2(x0 + 16, 28), 8, Color(0.9, 0.95, 1.0) if sel else Color(0.65, 0.72, 0.88))
 
-				var sp := Sprite2D.new()
-				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				sp.position = Vector2(x0 + 34, 92)
-				var m := AssetRegistry.get_sprite_manifest("characters", slug)
-				var anims: Array = m.get("animations", [])
-				if not anims.is_empty() and not anims[0]["frames"].is_empty():
-					var f0: Dictionary = anims[0]["frames"][0]
-					sp.texture = AssetRegistry.load_texture("res://assets/sprites/characters/%s/%s" % [slug, String(f0["file"])])
-				ui_root.add_child(sp)
-				_add_lbl(slug.to_upper(), Vector2(x0 + 14, 118), 9, Color(1.0, 0.95, 0.2) if sel else Color.WHITE)
+				var port := Sprite2D.new()
+				port.centered = false
+				port.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				port.position = Vector2(x0, 40)
+				port.texture = AssetRegistry.load_texture("res://assets/ui/menus/portrait_%s.png" % slug)
+				port.modulate = Color(1.0, 1.0, 1.0, 1.0) if sel else Color(0.45, 0.45, 0.5, 1.0)
+				ui_root.add_child(port)
 
-			var cdata := AssetRegistry.get_character(HERO_ORDER[char_cursor_p1])
+				if sel:
+					var frame := ReferenceRect.new()
+					frame.position = Vector2(x0, 40)
+					frame.size = Vector2(64, 64)
+					frame.border_color = Color(1.0, 1.0, 1.0)
+					frame.border_width = 1.5
+					frame.editor_only = false
+					ui_root.add_child(frame)
+
+			var sel_slug := HERO_ORDER[char_cursor_p1]
+			var cdata := AssetRegistry.get_character(sel_slug)
 			var ratings: Dictionary = cdata.get("stat_ratings", {})
-			_add_lbl(
-				"%s  |  PWR:%s  SPD:%s  JMP:%s  STM:%s" % [
-					String(cdata.get("full_name", "")),
-					"*" .repeat(int(ratings.get("power", 3))),
-					"*" .repeat(int(ratings.get("speed", 3))),
-					"*" .repeat(int(ratings.get("jump", 3))),
-					"*" .repeat(int(ratings.get("stamina", 3))),
-				],
-				Vector2(18, 152),
-				8,
-				Color(0.9, 0.95, 1.0)
-			)
-			_add_lbl("D-PAD/ARROWS: SELECT  |  A/ENTER: FIGHT!", Vector2(36, 188), 8, Color(1.0, 0.9, 0.3))
+			_add_lbl(sel_slug.to_upper(), Vector2(24, 114), 14, Color(1.0, 0.82, 0.15))
+
+			var hero_sp := Sprite2D.new()
+			hero_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			hero_sp.position = Vector2(58, 178)
+			var m := AssetRegistry.get_sprite_manifest("characters", sel_slug)
+			var anims: Array = m.get("animations", [])
+			if not anims.is_empty() and not anims[0]["frames"].is_empty():
+				var f0: Dictionary = anims[0]["frames"][0]
+				hero_sp.texture = AssetRegistry.load_texture("res://assets/sprites/characters/%s/%s" % [sel_slug, String(f0["file"])])
+			ui_root.add_child(hero_sp)
+
+			var stat_rows := [
+				["POWER", int(ratings.get("power", 3))],
+				["TECHNIQUE", int(ratings.get("technique", 3))],
+				["SPEED", int(ratings.get("speed", 3))],
+				["JUMP", int(ratings.get("jump", 3))],
+				["STAMINA", int(ratings.get("stamina", 3))],
+			]
+			for si in range(stat_rows.size()):
+				var sname: String = stat_rows[si][0]
+				var stars: int = clampi(int(stat_rows[si][1]), 1, 5)
+				_add_lbl("★".repeat(stars), Vector2(96, 134 + si * 16), 9, Color(1.0, 0.85, 0.15))
+				_add_lbl(sname, Vector2(146, 134 + si * 16), 9, Color(0.85, 0.9, 1.0))
 		GameSession.Mode.STAGE_CLEAR:
 			var b := session.compute_stage_clear_bonus()
 			_add_lbl("ROUND %d CLEAR!" % session.current_stage, Vector2(96, 36), 14, Color(1.0, 0.9, 0.2))
