@@ -142,20 +142,32 @@ def render_chunk_strip(
 
 
 def render_stage1_downtown_2d(
+    rom: bytes,
     chunk_buf: bytes,
     vram: bytearray,
     cram_lines: list[list[tuple[int, int, int, int]]],
     priority_filter: int | None = None,
 ) -> Image.Image:
     """Render Stage 1 Area 0 full 2D multi-row map (3072x480):
-      Row 0 (y=0..256,   x=0..1536):    chunks [4, 5, 6, 8, 9, 12]
-      Row 1 (y=256..480, x=512..3072):  chunks [7, 10, 11, 13, 14, 14, 15, 16, 17, 18]
+      Row 0 (y=0..256,   x=0..1536):    chunks [4, 5, 6, 8, 9, 12] (sec=0 VRAM)
+      Row 1a (y=256..480, x=512..2304): chunks [7, 10, 11, 13, 14, 14, 15] (sec=0 VRAM)
+      Row 1b (y=256..480, x=2304..3072): chunks [16, 17, 18] (with sec=3 parked-car VRAM 0x102FD0 -> 0x2300!)
     """
     r0 = render_chunk_strip(chunk_buf, [4, 5, 6, 8, 9, 12], vram, cram_lines, priority_filter, height_tiles=32)
-    r1 = render_chunk_strip(chunk_buf, [7, 10, 11, 13, 14, 14, 15, 16, 17, 18], vram, cram_lines, priority_filter, height_tiles=28)
+    r1a = render_chunk_strip(chunk_buf, [7, 10, 11, 13, 14, 14, 15], vram, cram_lines, priority_filter, height_tiles=28)
+    # Apply Stage 1 sec=3 VRAM update (0x102FD0 -> 0x2300) AND sec=3 CRAM Lines 2&3 for the parked car!
+    vram_sec3 = bytearray(vram)
+    dec_car, _ = decompress_sor2(rom, 0x102FD0)
+    vram_sec3[0x2300 : min(65536, 0x2300 + len(dec_car))] = dec_car[: min(65536, 0x2300 + len(dec_car)) - 0x2300]
+    pal_stg = 0x00983C + s16(rom, 0x00983C)
+    pal_sec3 = pal_stg + 3 * 2 + s16(rom, pal_stg + 3 * 2)
+    l23_s3 = struct.unpack(">32H", rom[pal_sec3 : pal_sec3 + 64])
+    cram_sec3 = [cram_lines[0], cram_lines[1], cram_line_to_rgba_list(l23_s3[:16]), cram_line_to_rgba_list(l23_s3[16:32])]
+    r1b = render_chunk_strip(chunk_buf, [16, 17, 18], vram_sec3, cram_sec3, priority_filter, height_tiles=28)
     full = Image.new("RGBA", (3072, 480), (0, 0, 0, 0))
     full.alpha_composite(r0, dest=(0, 0))
-    full.alpha_composite(r1, dest=(512, 256))
+    full.alpha_composite(r1a, dest=(512, 256))
+    full.alpha_composite(r1b, dest=(2304, 256))
     return full
 
 
@@ -337,10 +349,10 @@ def main() -> None:
             area_height_px = 224
 
             if stage_num == 1 and area_counter == 0:
-                # Stage 1 Area 0: Full 3072x480 2D multi-row Downtown Street + Diagonal Alley!
+                # Stage 1 Area 0: Full 3072x480 2D multi-row Downtown Street + Diagonal Alley + Parked Car!
                 area_height_px = 480
-                plane_a_low = render_stage1_downtown_2d(chunk_buf, vram, cram_lines, priority_filter=0)
-                plane_a_high = render_stage1_downtown_2d(chunk_buf, vram, cram_lines, priority_filter=1)
+                plane_a_low = render_stage1_downtown_2d(rom, chunk_buf, vram, cram_lines, priority_filter=0)
+                plane_a_high = render_stage1_downtown_2d(rom, chunk_buf, vram, cram_lines, priority_filter=1)
                 plane_b = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else [0, 1], vram, cram_lines, priority_filter=0)
                 plane_b_high = render_chunk_strip(chunk_buf, bg_chunks if bg_chunks else [0, 1], vram, cram_lines, priority_filter=1)
                 camera_path = [
@@ -359,6 +371,18 @@ def main() -> None:
                 plane_b = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
                 plane_b_high = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
                 plane_overlay = render_chunk_strip(chunk_buf, bar_lights, vram, cram_lines, priority_filter=None)
+                plane_overlay.save(area_dir / "plane_overlay.png")
+                overlay_rel = str((area_dir / "plane_overlay.png").relative_to(ROOT))
+            elif stage_num == 1 and area_counter == 2:
+                # Stage 1 Area 2 (Rainy Back Alley): full 1536px alley wall [2,3,2,3,2,3] + animated rain streaks overlay [0,1]!
+                alley_fg = [2, 3, 2, 3, 2, 3]
+                rain_ov = [0, 1, 0, 1, 0, 1]
+                fg_chunks = alley_fg
+                plane_a_low = render_chunk_strip(chunk_buf, alley_fg, vram, cram_lines, priority_filter=0)
+                plane_a_high = render_chunk_strip(chunk_buf, alley_fg, vram, cram_lines, priority_filter=1)
+                plane_b = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
+                plane_b_high = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
+                plane_overlay = render_chunk_strip(chunk_buf, rain_ov, vram, cram_lines, priority_filter=None)
                 plane_overlay.save(area_dir / "plane_overlay.png")
                 overlay_rel = str((area_dir / "plane_overlay.png").relative_to(ROOT))
             else:

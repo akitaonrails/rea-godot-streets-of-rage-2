@@ -8,16 +8,18 @@ var value: int = 32
 var drops_left: int = 3
 var pos_x: float = 0.0
 var pos_z: float = 176.0
+var pickup_delay: int = 18
 var _sprite: Sprite2D
 
 
-func init_item(slug: String, weapon: bool, val: int, x: float, z: float, p_drops_left: int = 3) -> void:
+func init_item(slug: String, weapon: bool, val: int, x: float, z: float, p_drops_left: int = 3, delay_frames: int = 18) -> void:
 	item_slug = slug
 	is_weapon = weapon
 	value = val
 	drops_left = p_drops_left
 	pos_x = x
 	pos_z = z
+	pickup_delay = delay_frames
 	position = Vector2(roundf(pos_x), roundf(pos_z))
 	z_index = FixedMath.depth_to_z_index(pos_z)
 
@@ -32,13 +34,28 @@ func init_item(slug: String, weapon: bool, val: int, x: float, z: float, p_drops
 	add_child(_sprite)
 
 
-func try_collect(player: PlayerFighter, session: GameSession) -> bool:
-	if absf(player.pos_x - pos_x) > 22.0 or absf(player.pos_z - pos_z) > 12.0 or player.pos_y > 12.0:
+func step_item() -> void:
+	if pickup_delay > 0:
+		pickup_delay -= 1
+		# Small pop-up bounce arc when dropped from a broken prop so player clearly sees it!
+		var arc := sin((float(pickup_delay) / 18.0) * PI) * 14.0
+		position = Vector2(roundf(pos_x), roundf(pos_z - arc))
+	else:
+		position = Vector2(roundf(pos_x), roundf(pos_z))
+
+
+func try_collect(player: PlayerFighter, session: GameSession, require_button: bool = true) -> bool:
+	if pickup_delay > 0:
+		return false
+	if absf(player.pos_x - pos_x) > 24.0 or absf(player.pos_z - pos_z) > 14.0 or player.pos_y > 12.0:
+		return false
+	if require_button and not player.input_buf.is_just_pressed(InputBuffer.BIT_B):
 		return false
 	if is_weapon:
 		if player.held_weapon_slug == "":
 			player.held_weapon_slug = item_slug
 			player.held_weapon_drops_left = drops_left
+			player.play_anim(PlayerFighter.ANIM_PICKUP, false, true)
 			queue_free()
 			return true
 		return false
@@ -57,5 +74,6 @@ func try_collect(player: PlayerFighter, session: GameSession) -> bool:
 				session.p1_lives += 1
 			else:
 				session.p2_lives += 1
+	player.play_anim(PlayerFighter.ANIM_PICKUP, false, true)
 	queue_free()
 	return true

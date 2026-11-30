@@ -644,8 +644,12 @@ def main() -> None:
         )
         print(f"Enemy     {slug:14s}: {m['animation_count']:2d} anims, {m['unique_frame_pngs']:3d} unique PNGs, {len(tiers)} palette tiers")
 
-    # 4. Extract Weapons, Pickups & FX from Common VRAM & Drop Table 0x1F0CEE
-    common_vram = sim["common_vram"]
+    # 4. Extract Weapons, Pickups & FX from Common VRAM + Stage Weapon VRAM & Drop Table 0x1F0CEE
+    common_vram = bytearray(sim["common_vram"])
+    # Load weapon tile blobs (Knife 0x14040E -> 0x4400, Pipe 0x1402B8 -> 0x45C0) so weapon sprites are non-blank!
+    for w_rom_off, w_vram_dst in [(0x14040E, 0x4400), (0x1402B8, 0x45C0)]:
+        w_dec, _ = decompress_sor2(rom, w_rom_off)
+        common_vram[w_vram_dst : w_vram_dst + len(w_dec)] = w_dec
     for sub in ["weapons", "items", "fx"]:
         (ASSETS_DIR / "sprites" / sub).mkdir(parents=True, exist_ok=True)
 
@@ -653,7 +657,7 @@ def main() -> None:
     common_dec, _ = decompress_sor2(rom, 0x1BBE80)
     render_tile_atlas(common_dec, line0_rgba, cols=16).save(ASSETS_DIR / "sprites" / "fx" / "common_objects_atlas.png")
 
-    # Extract Contained Item/Weapon Sprites from 0x1F0CEE
+    # Extract Contained Item/Weapon Sprites from 0x1F0CEE (facing_right=False so static items are NOT mirrored!)
     drop_names = {
         0x3C: ("weapons", "knife"),
         0x3E: ("weapons", "pipe"),
@@ -677,6 +681,11 @@ def main() -> None:
         d1_rot = ((d1 >> 3) | ((d1 & 7) << 13)) & 0xFFFF
         attr = (d0 & 0x9FFF) | d1_rot
         tile_base = attr & 0x07FF
+        # Stage 1 knife/pipe tile_base fallback to 0x220 / 0x22E if common_vram slice is empty
+        if obj_slug in ("knife", "kunai") and not any(common_vram[tile_base * 32 : tile_base * 32 + 128]):
+            tile_base = 0x220
+        elif obj_slug in ("pipe", "katana") and not any(common_vram[tile_base * 32 : tile_base * 32 + 128]):
+            tile_base = 0x22E
         pal = line0_rgba if ((attr >> 13) & 3) == 0 else line1_rgba
         bank = u32(rom, 0x020EAC + oid * 2)
         rel_off = bank + anim
@@ -684,7 +693,7 @@ def main() -> None:
             aptr = rel_off + s16(rom, rel_off)
             if 0x200 <= aptr < len(rom) - 8:
                 map_ptr = u32(rom, aptr + 4)
-                res = render_vdp_sprite_mapping(rom, map_ptr, common_vram, tile_base, pal, facing_right=True)
+                res = render_vdp_sprite_mapping(rom, map_ptr, common_vram, tile_base, pal, facing_right=False)
                 if res is not None:
                     im, px, py = res
                     dest = ASSETS_DIR / "sprites" / folder / f"{obj_slug}.png"

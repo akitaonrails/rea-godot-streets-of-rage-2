@@ -6,7 +6,7 @@
   ],
   "width_px": 1536,
   "height_px": 224,
-  "plane_b_width_px": 2304,
+  "plane_b_width_px": 320,
   "parallax_ratio_x": 0.5,
   "swap_planes": false,
   "scroll_mode": 0,
@@ -24,10 +24,10 @@
   "fg_chunk_ids": [
     2,
     3,
-    0,
-    1,
-    0,
-    1
+    2,
+    3,
+    2,
+    3
   ],
   "bg_chunk_ids": [
     0,
@@ -45,7 +45,7 @@
     "plane_a_low": "assets/stages/stage_1/area_2/plane_a_low.png",
     "plane_a_high": "assets/stages/stage_1/area_2/plane_a_high.png",
     "preview": "assets/stages/stage_1/area_2/preview_composite.png",
-    "plane_b_high": "assets/stages/stage_1/area_2/plane_b_high.png"
+    "plane_overlay": "assets/stages/stage_1/area_2/plane_overlay.png"
   },
   "enemies": [
     {

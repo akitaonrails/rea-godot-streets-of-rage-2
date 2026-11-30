@@ -39,6 +39,7 @@ var hit_players_this_swing: Array = []
 var thrown_collateral_dmg: int = 16
 var grabber: Node = null
 var guard_frames: int = 0
+var consecutive_hits: int = 0
 var burst_shots_left: int = 0
 var burst_shot_timer: int = 0
 
@@ -164,8 +165,8 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.IDLE_PAUSE
-				state_timer = 22 if is_boss else 34
-				ai_cooldown = 36 if is_boss else 55
+				state_timer = 14 if is_boss else 34
+				ai_cooldown = 22 if is_boss else 55
 				play_anim(0x00, true, true)
 		State.GRABBED:
 			if grabber == null or not is_instance_valid(grabber):
@@ -190,6 +191,7 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
+				consecutive_hits = 0
 				state = State.APPROACH
 				play_anim(0x00, true, true)
 		State.KNOCKDOWN:
@@ -343,13 +345,24 @@ func get_active_hitbox() -> Dictionary:
 func take_hit(damage: int, knockdown: bool, attacker_x: float) -> bool:
 	if state in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN] or invuln_frames > 0:
 		return false
-	# Barbon & Shiva iconic guard-block against frontal non-knockdown standing jabs!
-	if enemy_slug in ["barbon", "shiva"] and not knockdown and state == State.APPROACH and signf(attacker_x - pos_x) == float(facing) and guard_frames == 0:
+	# Barbon & Shiva iconic guard-block against frontal non-knockdown standing jabs,
+	# AND boss anti-stunlock counter-attack after 2 consecutive hits so bosses cannot be passively corner-trapped!
+	var is_frontal := (signf(attacker_x - pos_x) == float(facing)) or absf(attacker_x - pos_x) < 8.0
+	if enemy_slug in ["barbon", "shiva"] and not knockdown and (state == State.APPROACH or consecutive_hits >= 2) and is_frontal and guard_frames == 0:
 		guard_frames = 20
+		consecutive_hits = 0
 		hitstop_frames = 4
-		ai_cooldown = 4 # Immediate counter-kick window!
+		ai_cooldown = 0
 		sfx_requested.emit("pipe_hit")
+		_begin_enemy_attack(true) # Immediate heavy counter-kick!
 		return false
+	if is_boss and not knockdown and consecutive_hits >= 3:
+		consecutive_hits = 0
+		invuln_frames = 14
+		ai_cooldown = 0
+		_begin_enemy_attack(true) # Boss armored counter-breakout!
+		return false
+	consecutive_hits += 1
 	var res := CombatResolver.resolve_strike(damage, knockdown, pos_y > 0.0 and enemy_slug != "jet", false, attacker_x, pos_x)
 	hp = maxi(0, hp - int(res["damage"]))
 	hitstop_frames = int(res["hitstop_frames"])

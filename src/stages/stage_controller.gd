@@ -123,7 +123,8 @@ func _ensure_scene_nodes() -> void:
 	_plane_a_high.name = "PlaneAHigh"
 	_plane_a_high.centered = false
 	_plane_a_high.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_plane_a_high.z_index = 2000
+	# True Mega Drive VDP rule: P=1 Sprites (z=0..1500) draw IN FRONT of P=1 Plane A (z=-50), fixing Stage 2 Bridge!
+	_plane_a_high.z_index = -50
 	_world_root.add_child(_plane_a_high)
 
 	if sound_driver == null:
@@ -378,14 +379,15 @@ func step_simulation_frame() -> void:
 		var m2 := test_input_p2 if test_input_p2 >= 0 else _poll_p2_keyboard()
 		p2.step_player(m2, cur_z_min, cur_z_max, cam_min_x, cam_max_x, active_enemies)
 
-	# Collect ground pickups/weapons
+	# Step & collect ground pickups/weapons (requires Attack/B press after spawn bounce delay, just like SoR2!)
 	var kept_pickups: Array[PickupItem] = []
 	for item in active_pickups:
 		if not is_instance_valid(item):
 			continue
+		item.step_item()
 		var collected := false
 		for p in players:
-			if p is PlayerFighter and p.hp > 0 and item.try_collect(p, session):
+			if p is PlayerFighter and p.hp > 0 and item.try_collect(p, session, true):
 				sound_driver.play_sfx("pickup_food" if not item.is_weapon else "pickup_item")
 				collected = true
 				break
@@ -468,9 +470,9 @@ func step_simulation_frame() -> void:
 	if duel_banner != "":
 		banner = duel_banner
 	elif banner_timer > 0:
-		banner = "DUEL!  P1 %d - %d P2" % [duel_p1_wins, duel_p2_wins] if session.is_duel_mode else ("ROUND %d  AREA %d" % [stage_num, area_idx + 1])
-	elif area_cleared:
-		banner = "AREA CLEAR!"
+		banner = "DUEL!  P1 %d - %d P2" % [duel_p1_wins, duel_p2_wins] if session.is_duel_mode else ("ROUND %d" % stage_num)
+	elif area_cleared and area_idx == 2:
+		banner = "STAGE %d CLEAR!" % stage_num
 
 	var show_go := (not camera_lock_active) and active_enemies.is_empty() and (camera_x < stage_width_px - 324.0)
 	hud.update_hud(session, p1, p2, last_hit_enemy, show_go, banner)
@@ -491,7 +493,8 @@ func _process_wave_spawner() -> void:
 		# Enter cleanly from right or left screen edge per ROM spawn_from_left
 		var from_left := bool(nxt.get("spawn_from_left", int(nxt.get("stream", 0)) == 1)) and camera_x > 32.0
 		en.pos_x = (camera_x - 16.0) if from_left else (camera_x + 332.0)
-		en.pos_z = clampf(float(nxt.get("spawn_z", 176.0)) + camera_y, z_min + camera_y, z_max + camera_y)
+		var spawn_road_y := _eval_camera_path_y(en.pos_x)
+		en.pos_z = clampf(float(nxt.get("spawn_z", 176.0)) + spawn_road_y, z_min + spawn_road_y, z_max + spawn_road_y)
 		en.facing = 1 if from_left else -1
 		en.enemy_defeated.connect(_on_enemy_defeated)
 		en.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
@@ -636,12 +639,21 @@ func _update_camera_and_parallax() -> void:
 	_world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 	_plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
 	if stage_num == 1 and area_idx == 0:
-		# Anchor Stage 1 Area 0 foreground chain-link fence 1:1 to the upper street (0..768px) so it NEVER floats over Axel!
+		# Anchor Stage 1 Area 0 foreground chain-link fence strictly to the upper street (x < 520) so it NEVER covers the diagonal alley!
+		_plane_b_high_root.z_index = 1800
 		_plane_b_high_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
-		_plane_b_high_root.visible = (camera_x < 768.0 and camera_y < 140.0)
+		_plane_b_high_root.visible = (camera_x < 520.0 and camera_y < 40.0)
 	else:
+		_plane_b_high_root.z_index = -75
 		_plane_b_high_root.position.x = -roundf(camera_x * parallax_ratio_x)
 		_plane_b_high_root.visible = true
+	# Animate falling diagonal rain in Stage 1 Area 2 (Rainy Back Alley)!
+	if stage_num == 1 and area_idx == 2 and _plane_overlay != null and _plane_overlay.texture != null:
+		_plane_overlay.modulate = Color(0.85, 0.95, 1.0, 0.78)
+		_plane_overlay.position = Vector2(-fmod(float(frame_counter) * 1.5, 48.0), fmod(float(frame_counter) * 4.5, 48.0) - 48.0)
+	elif _plane_overlay != null:
+		_plane_overlay.modulate = Color(1.0, 1.0, 1.0, 0.72)
+		_plane_overlay.position = Vector2.ZERO
 	# Elevator vertical background scroll (Stage 4 Area 1, Stage 7 Area 1, Stage 8 Area 0)
 	if (stage_num == 4 and area_idx == 1) or (stage_num == 7 and area_idx == 1) or (stage_num == 8 and area_idx == 0):
 		_plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
@@ -714,9 +726,15 @@ func _check_area_completion() -> void:
 		return
 
 	if active_enemies.is_empty() and next_wave_queue.is_empty() and camera_x >= maxf(0.0, stage_width_px - 328.0):
+		var manifest := AssetRegistry.get_stages_manifest()
+		var stg_entry: Dictionary = manifest.get("stages", [])[stage_num - 1]
+		var area_count := int(stg_entry.get("area_count", 1))
 		area_cleared = true
-		area_clear_delay = 90
-		sound_driver.play_bgm("stage_clear", true)
+		if area_idx + 1 < area_count:
+			area_clear_delay = 24 # Quick seamless transition to next sub-area (no placeholder Area Clear screen)
+		else:
+			area_clear_delay = 90
+			sound_driver.play_bgm("stage_clear", true)
 
 
 func _on_enemy_defeated(enemy: EnemyFighter) -> void:
