@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "rom_sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+  "stages": [
+    {
+      "stage": 1,
+      "name": "Round 1: Downtown",
+      "raw_section_count": 7,
+      "area_count": 3,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 1536,
+          "enemy_count": 47,
+          "prop_count": 12,
+          "meta_file": "assets/stages/stage_1/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 3072,
+          "enemy_count": 26,
+          "prop_count": 10,
+          "meta_file": "assets/stages/stage_1/area_1/stage_meta.json"
+        },
+        {
+          "area_index": 2,
+          "width_px": 1536,
+          "enemy_count": 12,
+          "prop_count": 2,
+          "meta_file": "assets/stages/stage_1/area_2/stage_meta.json"
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "Round 2: Bridge & Amusement Approach",
+      "raw_section_count": 7,
+      "area_count": 3,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 6144,
+          "enemy_count": 53,
+          "prop_count": 13,
+          "meta_file": "assets/stages/stage_2/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 1536,
+          "enemy_count": 6,
+          "prop_count": 4,
+          "meta_file": "assets/stages/stage_2/area_1/stage_meta.json"
+        },
+        {
+          "area_index": 2,
+          "width_px": 5888,
+          "enemy_count": 27,
+          "prop_count": 13,
+          "meta_file": "assets/stages/stage_2/area_2/stage_meta.json"
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "Round 3: Amusement Park",
+      "raw_section_count": 9,
+      "area_count": 7,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 3072,
+          "enemy_count": 11,
+          "prop_count": 2,
+          "meta_file": "assets/stages/stage_3/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 6144,
+          "enemy_count": 12,
+          "prop_count": 6,
+          "meta_file": "assets/stages/stage_3/area_1/stage_meta.json"
+        },
+        {
+          "area_index": 2,
+          "width_px": 6144,
+          "enemy_count": 6,
+          "prop_count": 0,
+          "meta_file": "assets/stages/stage_3/area_2/stage_meta.json"
+        },
+        {
+          "area_index": 3,
+          "width_px": 5632,
+          "enemy_count": 5,
+          "prop_count": 0,
+          "meta_file": "assets/stages/stage_3/area_3/stage_meta.json"
+        },
+        {
+          "area_index": 4,
+          "width_px": 2304,
+          "enemy_count": 13,
+          "prop_count": 3,
+          "meta_file": "assets/stages/stage_3/area_4/stage_meta.json"
+        },
+        {
+          "area_index": 5,
+          "width_px": 2048,
+          "enemy_count": 7,
+          "prop_count": 1,
+          "meta_file": "assets/stages/stage_3/area_5/stage_meta.json"
+        },
+        {
+          "area_index": 6,
+          "width_px": 4096,
+          "enemy_count": 22,
+          "prop_count": 8,
+          "meta_file": "assets/stages/stage_3/area_6/stage_meta.json"
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "Round 4: Baseball Stadium",
+      "raw_section_count": 12,
+      "area_count": 4,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 3328,
+          "enemy_count": 20,
+          "prop_count": 3,
+          "meta_file": "assets/stages/stage_4/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 4352,
+          "enemy_count": 28,
+          "prop_count": 8,
+          "meta_file": "assets/stages/stage_4/area_1/stage_meta.json"
+        },
+        {
+          "area_index": 2,
+          "width_px": 1792,
+          "enemy_count": 33,
+          "prop_count": 0,
+          "meta_file": "assets/stages/stage_4/area_2/stage_meta.json"
+        },
+        {
+          "area_index": 3,
+          "width_px": 1280,
+          "enemy_count": 1,
+          "prop_count": 2,
+          "meta_file": "assets/stages/stage_4/area_3/stage_meta.json"
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "Round 5: Cargo Ship",
+      "raw_section_count": 6,
+      "area_count": 3,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 6144,
+          "enemy_count": 19,
+          "prop_count": 5,
+          "meta_file": "assets/stages/stage_5/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 6144,
+          "enemy_count": 11,
+          "prop_count": 2,
+          "meta_file": "assets/stages/stage_5/area_1/stage_meta.json"
+        },
+        {
+          "area_index": 2,
+          "width_px": 6144,
+          "enemy_count": 48,
+          "prop_count": 5,
+          "meta_file": "assets/stages/stage_5/area_2/stage_meta.json"
+        }
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "Round 6: Island Beach & Jungle",
+      "raw_section_count": 6,
+      "area_count": 3,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 2048,
+          "enemy_count": 23,
+          "prop_count": 0,
+          "meta_file": "assets/stages/stage_6/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 6144,
+          "enemy_count": 67,
+          "prop_count": 9,
+          "meta_file": "assets/stages/stage_6/area_1/stage_meta.json"
+        },
+        {
+          "area_index": 2,
+          "width_px": 320,
+          "enemy_count": 4,
+          "prop_count": 4,
+          "meta_file": "assets/stages/stage_6/area_2/stage_meta.json"
+        }
+      ]
+    },
+    {
+      "stage": 7,
+      "name": "Round 7: Munitions Factory",
+      "raw_section_count": 10,
+      "area_count": 2,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 4352,
+          "enemy_count": 30,
+          "prop_count": 9,
+          "meta_file": "assets/stages/stage_7/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 1792,
+          "enemy_count": 61,
+          "prop_count": 2,
+          "meta_file": "assets/stages/stage_7/area_1/stage_meta.json"
+        }
+      ]
+    },
+    {
+      "stage": 8,
+      "name": "Round 8: Syndicate Stronghold",
+      "raw_section_count": 6,
+      "area_count": 2,
+      "areas": [
+        {
+          "area_index": 0,
+          "width_px": 2304,
+          "enemy_count": 8,
+          "prop_count": 2,
+          "meta_file": "assets/stages/stage_8/area_0/stage_meta.json"
+        },
+        {
+          "area_index": 1,
+          "width_px": 3840,
+          "enemy_count": 37,
+          "prop_count": 0,
+          "meta_file": "assets/stages/stage_8/area_1/stage_meta.json"
+        }
+      ]
+    }
+  ]
+}

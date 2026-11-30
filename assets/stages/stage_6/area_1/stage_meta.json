@@ -1,0 +1,863 @@
+{
+  "stage": 6,
+  "area_index": 1,
+  "sections_merged": [
+    2,
+    3,
+    4
+  ],
+  "width_px": 6144,
+  "height_px": 224,
+  "plane_b_width_px": 512,
+  "parallax_ratio_x": 0.25,
+  "swap_planes": false,
+  "scroll_mode": 12,
+  "backdrop_rgba": [
+    87,
+    0,
+    0,
+    255
+  ],
+  "walkable_z": {
+    "min": 132,
+    "max": 212
+  },
+  "fg_chunk_ids": [
+    2,
+    4,
+    6,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    3,
+    5,
+    7,
+    9,
+    10,
+    10,
+    10,
+    11,
+    11,
+    11,
+    12,
+    13
+  ],
+  "bg_chunk_ids": [],
+  "files": {
+    "plane_b": "assets/stages/stage_6/area_1/plane_b.png",
+    "plane_a_low": "assets/stages/stage_6/area_1/plane_a_low.png",
+    "plane_a_high": "assets/stages/stage_6/area_1/plane_a_high.png",
+    "preview": "assets/stages/stage_6/area_1/preview_composite.png"
+  },
+  "enemies": [
+    {
+      "stream": 0,
+      "rom_eid": "0x18",
+      "name": "GOURMAND",
+      "trigger_x": 0,
+      "spawn_x": 1216,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x18",
+      "name": "GOLBA",
+      "trigger_x": 0,
+      "spawn_x": 1344,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 48
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x1A",
+      "name": "HAKUYO",
+      "trigger_x": 8,
+      "spawn_x": 296,
+      "spawn_z": 210,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "WANTER",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 65
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 65
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 65
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 65
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 8,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x1A",
+      "name": "KO-KAKU",
+      "trigger_x": 8,
+      "spawn_x": 496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x1A",
+      "name": "HAKUYO",
+      "trigger_x": 8,
+      "spawn_x": 704,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 32
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x1A",
+      "name": "KO-KAKU",
+      "trigger_x": 8,
+      "spawn_x": 971,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 48
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 65
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 65
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 65
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 8,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 120,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 3
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 120,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 3
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 120,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 3
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 120,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 3
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "Y.SIGNAL",
+      "trigger_x": 309,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "Y.SIGNAL",
+      "trigger_x": 309,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "B.SIGNAL",
+      "trigger_x": 325,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "B.SIGNAL",
+      "trigger_x": 325,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "Y.SIGNAL",
+      "trigger_x": 336,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "Y.SIGNAL",
+      "trigger_x": 336,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 704,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 784,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 1,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 880,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 1040,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 1,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 1200,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 1,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 1280,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 1,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GALE",
+      "trigger_x": 1360,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 1,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "GUST",
+      "trigger_x": 1360,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 1,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x10",
+      "name": "CASKA",
+      "trigger_x": 2176,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x10",
+      "name": "REINE",
+      "trigger_x": 2176,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 6,
+      "hp_segments_raw": 1
+    }
+  ],
+  "props": [
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 137
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 9
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 5
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 5
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 134
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 5
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 0
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 136
+    },
+    {
+      "rom_oid": "0x7E",
+      "x": 784,
+      "z": 168,
+      "drop_id": 8
+    }
+  ],
+  "camera_locks_x": [
+    8,
+    120,
+    309,
+    325,
+    336,
+    704,
+    784,
+    880
+  ]
+}

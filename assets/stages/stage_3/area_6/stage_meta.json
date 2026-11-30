@@ -1,0 +1,379 @@
+{
+  "stage": 3,
+  "area_index": 6,
+  "sections_merged": [
+    6,
+    7,
+    8
+  ],
+  "width_px": 4096,
+  "height_px": 224,
+  "plane_b_width_px": 6144,
+  "parallax_ratio_x": 0.5,
+  "swap_planes": false,
+  "scroll_mode": 0,
+  "backdrop_rgba": [
+    0,
+    0,
+    0,
+    255
+  ],
+  "walkable_z": {
+    "min": 136,
+    "max": 212
+  },
+  "fg_chunk_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    5,
+    6,
+    7,
+    0,
+    3,
+    4,
+    3,
+    0
+  ],
+  "bg_chunk_ids": [
+    8,
+    9,
+    2,
+    3,
+    4,
+    3,
+    4,
+    5,
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    3,
+    6,
+    7,
+    0,
+    0,
+    1,
+    2,
+    2,
+    0,
+    1
+  ],
+  "files": {
+    "plane_b": "assets/stages/stage_3/area_6/plane_b.png",
+    "plane_a_low": "assets/stages/stage_3/area_6/plane_a_low.png",
+    "plane_a_high": "assets/stages/stage_3/area_6/plane_a_high.png",
+    "preview": "assets/stages/stage_3/area_6/preview_composite.png"
+  },
+  "enemies": [
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 0,
+      "spawn_x": 213,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 0,
+      "spawn_x": 480,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 16
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x3A",
+      "name": "VEHELITS",
+      "trigger_x": 0,
+      "spawn_x": 1376,
+      "spawn_z": 208,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x36",
+      "name": "RYUOHIN",
+      "trigger_x": 0,
+      "spawn_x": 1676,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x34",
+      "name": "RANZOU",
+      "trigger_x": 0,
+      "spawn_x": 1824,
+      "spawn_z": 184,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 48
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x22",
+      "name": "ZAMZA",
+      "trigger_x": 0,
+      "spawn_x": 1968,
+      "spawn_z": 192,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 120,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 3
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 240,
+      "spawn_x": 240,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 3
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "BROWN",
+      "trigger_x": 320,
+      "spawn_x": 240,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "P.SIGNAL",
+      "trigger_x": 400,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 440,
+      "spawn_x": 200,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 17
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "BROWN",
+      "trigger_x": 480,
+      "spawn_x": 136,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 17
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "BROWN",
+      "trigger_x": 520,
+      "spawn_x": 120,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "P.SIGNAL",
+      "trigger_x": 560,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 1040,
+      "spawn_x": 240,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "BROWN",
+      "trigger_x": 1120,
+      "spawn_x": 240,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x12",
+      "name": "P.SIGNAL",
+      "trigger_x": 1200,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 1280,
+      "spawn_x": 240,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "BROWN",
+      "trigger_x": 1360,
+      "spawn_x": 240,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 1,
+      "rom_eid": "0x0A",
+      "name": "BROWN",
+      "trigger_x": 24578,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 50
+    },
+    {
+      "stream": 1,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 24578,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 34
+    },
+    {
+      "stream": 1,
+      "rom_eid": "0x12",
+      "name": "P.SIGNAL",
+      "trigger_x": 24578,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 2
+    }
+  ],
+  "props": [
+    {
+      "rom_oid": "0x8A",
+      "x": 784,
+      "z": 168,
+      "drop_id": 9
+    },
+    {
+      "rom_oid": "0x8A",
+      "x": 784,
+      "z": 168,
+      "drop_id": 3
+    },
+    {
+      "rom_oid": "0x8A",
+      "x": 784,
+      "z": 168,
+      "drop_id": 5
+    },
+    {
+      "rom_oid": "0x8A",
+      "x": 784,
+      "z": 168,
+      "drop_id": 5
+    },
+    {
+      "rom_oid": "0x8A",
+      "x": 784,
+      "z": 168,
+      "drop_id": 8
+    },
+    {
+      "rom_oid": "0x90",
+      "x": 1288,
+      "z": 168,
+      "drop_id": 255
+    },
+    {
+      "rom_oid": "0x8A",
+      "x": 784,
+      "z": 168,
+      "drop_id": 9
+    },
+    {
+      "rom_oid": "0x8A",
+      "x": 784,
+      "z": 168,
+      "drop_id": 137
+    }
+  ],
+  "camera_locks_x": [
+    120,
+    240,
+    320,
+    400,
+    440,
+    480,
+    520,
+    560
+  ]
+}

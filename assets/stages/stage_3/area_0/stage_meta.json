@@ -1,0 +1,192 @@
+{
+  "stage": 3,
+  "area_index": 0,
+  "sections_merged": [
+    0
+  ],
+  "width_px": 3072,
+  "height_px": 224,
+  "plane_b_width_px": 1024,
+  "parallax_ratio_x": 0.5,
+  "swap_planes": false,
+  "scroll_mode": 0,
+  "backdrop_rgba": [
+    0,
+    0,
+    0,
+    255
+  ],
+  "walkable_z": {
+    "min": 136,
+    "max": 212
+  },
+  "fg_chunk_ids": [
+    0,
+    1,
+    2,
+    0,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "bg_chunk_ids": [
+    3,
+    4,
+    3,
+    0
+  ],
+  "files": {
+    "plane_b": "assets/stages/stage_3/area_0/plane_b.png",
+    "plane_a_low": "assets/stages/stage_3/area_0/plane_a_low.png",
+    "plane_a_high": "assets/stages/stage_3/area_0/plane_a_high.png",
+    "preview": "assets/stages/stage_3/area_0/preview_composite.png"
+  },
+  "enemies": [
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 0,
+      "spawn_x": 320,
+      "spawn_z": 154,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "Z",
+      "trigger_x": 0,
+      "spawn_x": 544,
+      "spawn_z": 154,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 0,
+      "spawn_x": 720,
+      "spawn_z": 200,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "Z",
+      "trigger_x": 0,
+      "spawn_x": 728,
+      "spawn_z": 184,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 32
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 160,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "MIST",
+      "trigger_x": 256,
+      "spawn_x": 65416,
+      "spawn_z": 192,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 456,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 1,
+      "rom_eid": "0x0A",
+      "name": "Z",
+      "trigger_x": 21765,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 2,
+      "hp_segments_raw": 66
+    },
+    {
+      "stream": 1,
+      "rom_eid": "0x0A",
+      "name": "Z",
+      "trigger_x": 24581,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 50
+    },
+    {
+      "stream": 1,
+      "rom_eid": "0x08",
+      "name": "B.T",
+      "trigger_x": 25860,
+      "spawn_x": 65416,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 34
+    },
+    {
+      "stream": 1,
+      "rom_eid": "0x08",
+      "name": "B.T",
+      "trigger_x": 32771,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 18
+    }
+  ],
+  "props": [
+    {
+      "rom_oid": "0x4C",
+      "x": 784,
+      "z": 168,
+      "drop_id": 0
+    },
+    {
+      "rom_oid": "0x4C",
+      "x": 784,
+      "z": 168,
+      "drop_id": 8
+    }
+  ],
+  "camera_locks_x": [
+    160,
+    256,
+    456,
+    2752
+  ]
+}

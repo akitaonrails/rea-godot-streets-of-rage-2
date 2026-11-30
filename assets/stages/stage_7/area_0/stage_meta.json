@@ -1,0 +1,455 @@
+{
+  "stage": 7,
+  "area_index": 0,
+  "sections_merged": [
+    0,
+    1,
+    2
+  ],
+  "width_px": 4352,
+  "height_px": 224,
+  "plane_b_width_px": 1280,
+  "parallax_ratio_x": 0.5,
+  "swap_planes": false,
+  "scroll_mode": 0,
+  "backdrop_rgba": [
+    0,
+    0,
+    0,
+    255
+  ],
+  "walkable_z": {
+    "min": 136,
+    "max": 212
+  },
+  "fg_chunk_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    0,
+    0,
+    1,
+    0,
+    0,
+    7,
+    8,
+    9
+  ],
+  "bg_chunk_ids": [
+    0,
+    0,
+    7,
+    8,
+    9
+  ],
+  "files": {
+    "plane_b": "assets/stages/stage_7/area_0/plane_b.png",
+    "plane_a_low": "assets/stages/stage_7/area_0/plane_a_low.png",
+    "plane_a_high": "assets/stages/stage_7/area_0/plane_a_high.png",
+    "preview": "assets/stages/stage_7/area_0/preview_composite.png"
+  },
+  "enemies": [
+    {
+      "stream": 0,
+      "rom_eid": "0x18",
+      "name": "BUFFET",
+      "trigger_x": 0,
+      "spawn_x": 576,
+      "spawn_z": 200,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x18",
+      "name": "DANTE",
+      "trigger_x": 0,
+      "spawn_x": 576,
+      "spawn_z": 184,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 48
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "TYPHOON",
+      "trigger_x": 0,
+      "spawn_x": 894,
+      "spawn_z": 168,
+      "pal_line": 0,
+      "tier": 7,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 0,
+      "spawn_x": 1112,
+      "spawn_z": 152,
+      "pal_line": 1,
+      "tier": 7,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 0,
+      "spawn_x": 1247,
+      "spawn_z": 152,
+      "pal_line": 0,
+      "tier": 7,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "TORNADO",
+      "trigger_x": 0,
+      "spawn_x": 1448,
+      "spawn_z": 168,
+      "pal_line": 1,
+      "tier": 7,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x10",
+      "name": "ENOLA",
+      "trigger_x": 0,
+      "spawn_x": 1720,
+      "spawn_z": 181,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 16
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x16",
+      "name": "KANZOU",
+      "trigger_x": 0,
+      "spawn_x": 1848,
+      "spawn_z": 210,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x16",
+      "name": "JAY",
+      "trigger_x": 0,
+      "spawn_x": 1996,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 2,
+      "hp_segments_raw": 48
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x10",
+      "name": "DALLALA",
+      "trigger_x": 0,
+      "spawn_x": 2123,
+      "spawn_z": 210,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 32
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x34",
+      "name": "BUOH",
+      "trigger_x": 0,
+      "spawn_x": 2204,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 160,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "SURGER",
+      "trigger_x": 240,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "REID",
+      "trigger_x": 320,
+      "spawn_x": 360,
+      "spawn_z": 192,
+      "pal_line": 1,
+      "tier": 5,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "SURGER",
+      "trigger_x": 360,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "REID",
+      "trigger_x": 400,
+      "spawn_x": 360,
+      "spawn_z": 208,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 480,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 560,
+      "spawn_x": 360,
+      "spawn_z": 208,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 720,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 800,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 880,
+      "spawn_x": 360,
+      "spawn_z": 192,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 960,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 49
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "BROWN",
+      "trigger_x": 1040,
+      "spawn_x": 65496,
+      "spawn_z": 208,
+      "pal_line": 1,
+      "tier": 4,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "DEW",
+      "trigger_x": 1080,
+      "spawn_x": 360,
+      "spawn_z": 192,
+      "pal_line": 1,
+      "tier": 0,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 1120,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x14",
+      "name": "FOG",
+      "trigger_x": 1160,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 1200,
+      "spawn_x": 65496,
+      "spawn_z": 208,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "JONATHAN",
+      "trigger_x": 1280,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 1,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 1360,
+      "spawn_x": 360,
+      "spawn_z": 208,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x10",
+      "name": "ELDY",
+      "trigger_x": 2112,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 49
+    }
+  ],
+  "props": [
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 8
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 5
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 6
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 5
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 8
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 136
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 7
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 137
+    },
+    {
+      "rom_oid": "0x86",
+      "x": 784,
+      "z": 168,
+      "drop_id": 9
+    }
+  ],
+  "camera_locks_x": [
+    160,
+    240,
+    320,
+    360,
+    400,
+    480,
+    560,
+    720
+  ]
+}

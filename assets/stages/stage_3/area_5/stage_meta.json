@@ -1,0 +1,138 @@
+{
+  "stage": 3,
+  "area_index": 5,
+  "sections_merged": [
+    5
+  ],
+  "width_px": 2048,
+  "height_px": 224,
+  "plane_b_width_px": 1024,
+  "parallax_ratio_x": 0.5,
+  "swap_planes": false,
+  "scroll_mode": 0,
+  "backdrop_rgba": [
+    0,
+    0,
+    0,
+    255
+  ],
+  "walkable_z": {
+    "min": 136,
+    "max": 212
+  },
+  "fg_chunk_ids": [
+    5,
+    6,
+    7,
+    0,
+    3,
+    4,
+    3,
+    0
+  ],
+  "bg_chunk_ids": [
+    3,
+    4,
+    3,
+    0
+  ],
+  "files": {
+    "plane_b": "assets/stages/stage_3/area_5/plane_b.png",
+    "plane_a_low": "assets/stages/stage_3/area_5/plane_a_low.png",
+    "plane_a_high": "assets/stages/stage_3/area_5/plane_a_high.png",
+    "preview": "assets/stages/stage_3/area_5/preview_composite.png"
+  },
+  "enemies": [
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 0,
+      "spawn_x": 384,
+      "spawn_z": 162,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 0
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "trigger_x": 320,
+      "spawn_x": 360,
+      "spawn_z": 200,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 17
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 360,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0A",
+      "name": "DONOVAN",
+      "trigger_x": 400,
+      "spawn_x": 360,
+      "spawn_z": 208,
+      "pal_line": 0,
+      "tier": 3,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x0C",
+      "name": "BEANO",
+      "trigger_x": 512,
+      "spawn_x": 360,
+      "spawn_z": 184,
+      "pal_line": 0,
+      "tier": 4,
+      "hp_segments_raw": 1
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x10",
+      "name": "L.LISA",
+      "trigger_x": 512,
+      "spawn_x": 360,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 6,
+      "hp_segments_raw": 33
+    },
+    {
+      "stream": 0,
+      "rom_eid": "0x10",
+      "name": "NORA",
+      "trigger_x": 512,
+      "spawn_x": 65496,
+      "spawn_z": 176,
+      "pal_line": 0,
+      "tier": 5,
+      "hp_segments_raw": 65
+    }
+  ],
+  "props": [
+    {
+      "rom_oid": "0x4C",
+      "x": 784,
+      "z": 168,
+      "drop_id": 8
+    }
+  ],
+  "camera_locks_x": [
+    320,
+    360,
+    400,
+    512
+  ]
+}

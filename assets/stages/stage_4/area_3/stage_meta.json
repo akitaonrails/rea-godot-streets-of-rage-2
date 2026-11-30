@@ -1,0 +1,69 @@
+{
+  "stage": 4,
+  "area_index": 3,
+  "sections_merged": [
+    11
+  ],
+  "width_px": 1280,
+  "height_px": 224,
+  "plane_b_width_px": 768,
+  "parallax_ratio_x": 0.5,
+  "swap_planes": true,
+  "scroll_mode": 0,
+  "backdrop_rgba": [
+    52,
+    52,
+    52,
+    255
+  ],
+  "walkable_z": {
+    "min": 132,
+    "max": 212
+  },
+  "fg_chunk_ids": [
+    2,
+    2,
+    0,
+    1,
+    0
+  ],
+  "bg_chunk_ids": [
+    0,
+    1,
+    2
+  ],
+  "files": {
+    "plane_b": "assets/stages/stage_4/area_3/plane_b.png",
+    "plane_a_low": "assets/stages/stage_4/area_3/plane_a_low.png",
+    "plane_a_high": "assets/stages/stage_4/area_3/plane_a_high.png",
+    "preview": "assets/stages/stage_4/area_3/preview_composite.png"
+  },
+  "enemies": [
+    {
+      "stream": 0,
+      "rom_eid": "0x26",
+      "name": "ABADEDE",
+      "trigger_x": 0,
+      "spawn_x": 352,
+      "spawn_z": 196,
+      "pal_line": 0,
+      "tier": 0,
+      "hp_segments_raw": 0
+    }
+  ],
+  "props": [
+    {
+      "rom_oid": "0x80",
+      "x": 784,
+      "z": 168,
+      "drop_id": 9
+    },
+    {
+      "rom_oid": "0x80",
+      "x": 784,
+      "z": 168,
+      "drop_id": 137
+    }
+  ],
+  "camera_locks_x": []
+}
