@@ -8,6 +8,7 @@ enum Mode {
 	TITLE = 0x08,
 	MAIN_MENU = 0x0C,
 	OPTIONS = 0x10,
+	CONTROLS = 0x12,
 	IN_GAME = 0x14,
 	CHAR_SELECT = 0x18,
 	ENDING = 0x1C,

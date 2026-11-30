@@ -9,6 +9,7 @@ extends Node2D
 const MAX_ACTIVE_ENEMIES: int = 6
 
 var session: GameSession
+var input_config: InputConfig
 var sound_driver: SoundDriver
 var hud: ArcadeHUD
 
@@ -56,6 +57,8 @@ signal all_players_ko()
 
 func _ready() -> void:
 	_ensure_scene_nodes()
+	if input_config == null:
+		input_config = InputConfig.new()
 	if session == null:
 		session = GameSession.new()
 		load_stage_area(session.current_stage, session.current_area)
@@ -465,28 +468,15 @@ func _on_player_ko(player: PlayerFighter) -> void:
 
 
 func _poll_p1_keyboard() -> int:
-	var mask := 0
-	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W): mask |= InputBuffer.BIT_UP
-	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S): mask |= InputBuffer.BIT_DOWN
-	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A): mask |= InputBuffer.BIT_LEFT
-	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D): mask |= InputBuffer.BIT_RIGHT
-	if Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_Z): mask |= InputBuffer.BIT_B
-	if Input.is_key_pressed(KEY_K) or Input.is_key_pressed(KEY_X): mask |= InputBuffer.BIT_C
-	if Input.is_key_pressed(KEY_L) or Input.is_key_pressed(KEY_C): mask |= InputBuffer.BIT_A
-	if Input.is_key_pressed(KEY_ENTER): mask |= InputBuffer.BIT_START
-	return mask
+	if input_config == null:
+		input_config = InputConfig.new()
+	return input_config.poll_player_mask(1)
 
 
 func _poll_p2_keyboard() -> int:
-	var mask := 0
-	if Input.is_key_pressed(KEY_I): mask |= InputBuffer.BIT_UP
-	if Input.is_key_pressed(KEY_K): mask |= InputBuffer.BIT_DOWN
-	if Input.is_key_pressed(KEY_J): mask |= InputBuffer.BIT_LEFT
-	if Input.is_key_pressed(KEY_L): mask |= InputBuffer.BIT_RIGHT
-	if Input.is_key_pressed(KEY_U): mask |= InputBuffer.BIT_B
-	if Input.is_key_pressed(KEY_O): mask |= InputBuffer.BIT_C
-	if Input.is_key_pressed(KEY_P): mask |= InputBuffer.BIT_A
-	return mask
+	if input_config == null:
+		input_config = InputConfig.new()
+	return input_config.poll_player_mask(2)
 
 
 func get_runtime_digest() -> Dictionary:
