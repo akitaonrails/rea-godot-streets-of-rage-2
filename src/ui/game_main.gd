@@ -23,6 +23,13 @@ var _input_cooldown: int = 0
 
 
 func _ready() -> void:
+	_ensure_ui()
+	enter_mode(GameSession.Mode.TITLE)
+
+
+func _ensure_ui() -> void:
+	if ui_root != null:
+		return
 	sound_driver = SoundDriver.new()
 	sound_driver.name = "SoundDriver"
 	add_child(sound_driver)
@@ -38,10 +45,9 @@ func _ready() -> void:
 	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui_layer.add_child(ui_root)
 
-	enter_mode(GameSession.Mode.TITLE)
-
 
 func enter_mode(new_mode: GameSession.Mode) -> void:
+	_ensure_ui()
 	session.mode = new_mode
 	menu_cursor = 0
 	_input_cooldown = 10
