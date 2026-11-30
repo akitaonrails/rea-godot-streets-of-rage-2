@@ -4,9 +4,9 @@
   "sections_merged": [
     5
   ],
-  "width_px": 320,
+  "width_px": 640,
   "height_px": 224,
-  "plane_b_width_px": 4864,
+  "plane_b_width_px": 512,
   "parallax_ratio_x": 0.5,
   "swap_planes": false,
   "scroll_mode": 12,
@@ -17,7 +17,7 @@
     255
   ],
   "walkable_z": {
-    "min": 132,
+    "min": 154,
     "max": 212
   },
   "camera_path": [],
@@ -47,8 +47,7 @@
     "plane_b": "assets/stages/stage_6/area_2/plane_b.png",
     "plane_a_low": "assets/stages/stage_6/area_2/plane_a_low.png",
     "plane_a_high": "assets/stages/stage_6/area_2/plane_a_high.png",
-    "preview": "assets/stages/stage_6/area_2/preview_composite.png",
-    "plane_b_high": "assets/stages/stage_6/area_2/plane_b_high.png"
+    "preview": "assets/stages/stage_6/area_2/preview_composite.png"
   },
   "enemies": [
     {

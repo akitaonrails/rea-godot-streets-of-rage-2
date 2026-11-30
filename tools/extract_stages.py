@@ -56,13 +56,13 @@ STAGE_NAMES = [
 # Walkable Z-depth bounds (screen Y pixels in 320x224) per stage
 DEFAULT_Z_BOUNDS = {
     1: (136, 212),
-    2: (136, 212),
-    3: (136, 212),
-    4: (132, 212),
-    5: (136, 212),
-    6: (132, 212),
-    7: (136, 212),
-    8: (132, 212),
+    2: (154, 214),
+    3: (144, 212),
+    4: (156, 212),
+    5: (154, 212),
+    6: (154, 212),
+    7: (156, 212),
+    8: (156, 212),
 }
 
 
@@ -385,6 +385,13 @@ def main() -> None:
                 plane_overlay = render_chunk_strip(chunk_buf, rain_ov, vram, cram_lines, priority_filter=None)
                 plane_overlay.save(area_dir / "plane_overlay.png")
                 overlay_rel = str((area_dir / "plane_overlay.png").relative_to(ROOT))
+            elif stage_num == 6 and area_counter == 2 and areas_out:
+                # Stage 6 Area 2 (Boss Jungle Arena): reuse Area 1's jungle floor instead of a blank 320px red box!
+                prev_dir = stage_out_dir / "area_1"
+                plane_a_low = Image.open(prev_dir / "plane_a_low.png").crop((0, 0, 640, 224))
+                plane_a_high = Image.open(prev_dir / "plane_a_high.png").crop((0, 0, 640, 224))
+                plane_b = Image.open(prev_dir / "plane_b.png")
+                plane_b_high = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
             else:
                 plane_a_low = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=0)
                 plane_a_high = render_chunk_strip(chunk_buf, fg_chunks, vram, cram_lines, priority_filter=1)

@@ -18,8 +18,8 @@
     255
   ],
   "walkable_z": {
-    "min": 136,
-    "max": 212
+    "min": 154,
+    "max": 214
   },
   "camera_path": [],
   "fg_chunk_ids": [

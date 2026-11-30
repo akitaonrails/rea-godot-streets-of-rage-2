@@ -609,7 +609,7 @@ def main() -> None:
         ctx = sim["enemy_contexts"].get(eid)
         if ctx is None:
             continue
-        # Bosses Jack (0x0C) & Barbon (0x0E) use their Stage 1 CRAM Line 3 boss palettes from 0x00983C
+        # Bosses Jack (0x0C), Barbon (0x0E), Zamza (0x22) use their stage boss CRAM Line 3 palettes from 0x00983C
         if eid == 0x0C:
             pal_stg = 0x00983C + s16(rom, 0x00983C)
             pal_sec = pal_stg + 3 * 2 + s16(rom, pal_stg + 3 * 2)
@@ -618,6 +618,13 @@ def main() -> None:
             pal_stg = 0x00983C + s16(rom, 0x00983C)
             pal_sec = pal_stg + 4 * 2 + s16(rom, pal_stg + 4 * 2)
             ctx["pal_words"] = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
+        elif eid == 0x22:
+            fc42_s3 = 2 * 2
+            pal_stg = 0x00983C + fc42_s3 + s16(rom, 0x00983C + fc42_s3)
+            pal_sec = pal_stg + 7 * 2 + s16(rom, pal_stg + 7 * 2)
+            ctx["pal_words"] = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
+        elif eid == 0x30:
+            ctx["pal_words"] = line0_words
         # Save all unique palette tiers for this enemy class
         tiers = sim["enemy_palettes"].get(eid, [])
         pal_manifest["enemies"][slug] = []
@@ -630,7 +637,7 @@ def main() -> None:
             )
 
         out_dir = ASSETS_DIR / "sprites" / "enemies" / slug
-        use_dma = ctx["dma"] and eid != 0x20  # Jet (0x20) uses 6-byte resident frames
+        use_dma = (ctx["dma"] and eid != 0x20) or eid == 0x30  # Jet (0x20) is resident; Mr. X (0x30) is 12-byte DMA!
         m = extract_entity_sprites(
             rom,
             eid,

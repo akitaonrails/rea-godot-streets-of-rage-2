@@ -523,12 +523,27 @@ func _rebuild_menu_ui() -> void:
 				_add_lbl(sname, Vector2(146, 134 + si * 16), 9, Color(0.85, 0.9, 1.0))
 		GameSession.Mode.STAGE_CLEAR:
 			var b := session.compute_stage_clear_bonus()
-			_add_lbl("ROUND %d CLEAR!" % session.current_stage, Vector2(96, 36), 14, Color(1.0, 0.9, 0.2))
-			_add_lbl("CLEAR BONUS      : %06d PTS" % int(b["clear_bonus"]), Vector2(56, 78), 10)
-			_add_lbl("TIME BONUS       : %06d PTS" % int(b["time_bonus"]), Vector2(56, 98), 10)
-			_add_lbl("DIFFICULTY BONUS : %06d PTS" % int(b["difficulty_bonus"]), Vector2(56, 118), 10)
-			_add_lbl("TOTAL SCORE      : %06d PTS" % session.p1_score, Vector2(56, 146), 11, Color(1.0, 0.95, 0.3))
-			_add_lbl("PRESS START / A FOR NEXT ROUND", Vector2(64, 184), 9, Color(0.8, 0.95, 1.0))
+			_add_lbl("STAGE %d CLEAR" % session.current_stage, Vector2(96, 26), 14, Color(1.0, 0.88, 0.18))
+			# Show hero in authentic ROM Victory pose (0x04) on the left!
+			var v_sp := Sprite2D.new()
+			v_sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			v_sp.position = Vector2(56, 134)
+			var vm := AssetRegistry.get_sprite_manifest("characters", session.p1_char)
+			for an in vm.get("animations", []):
+				if int(an.get("anim_id", -1)) == 0x04 and not an.get("frames", []).is_empty():
+					var vf: Dictionary = an["frames"][an["frames"].size() - 1]
+					v_sp.texture = AssetRegistry.load_texture("res://assets/sprites/characters/%s/%s" % [session.p1_char, String(vf["file"])])
+					break
+			ui_root.add_child(v_sp)
+			_add_lbl("CLEAR BONUS", Vector2(104, 72), 10, Color(0.75, 0.85, 1.0))
+			_add_lbl("%06d" % int(b["clear_bonus"]), Vector2(216, 72), 10, Color(1.0, 0.92, 0.3))
+			_add_lbl("TIME BONUS", Vector2(104, 94), 10, Color(0.75, 0.85, 1.0))
+			_add_lbl("%06d" % int(b["time_bonus"]), Vector2(216, 94), 10, Color(1.0, 0.92, 0.3))
+			_add_lbl("LEVEL BONUS", Vector2(104, 116), 10, Color(0.75, 0.85, 1.0))
+			_add_lbl("%06d" % int(b["difficulty_bonus"]), Vector2(216, 116), 10, Color(1.0, 0.92, 0.3))
+			_add_lbl("TOTAL SCORE", Vector2(104, 146), 11, Color.WHITE)
+			_add_lbl("%06d" % session.p1_score, Vector2(210, 146), 11, Color(1.0, 0.95, 0.35))
+			_add_lbl("PRESS START FOR NEXT STAGE", Vector2(68, 192), 9, Color(0.75, 0.88, 1.0))
 		GameSession.Mode.RANKING:
 			_add_lbl("THE BEST 10 PLAYERS", Vector2(82, 14), 12, Color(1.0, 0.9, 0.2))
 			for i in range(mini(10, session.high_scores.size())):

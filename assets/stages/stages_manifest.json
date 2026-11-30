@@ -204,7 +204,7 @@
         },
         {
           "area_index": 2,
-          "width_px": 320,
+          "width_px": 640,
           "enemy_count": 4,
           "prop_count": 4,
           "meta_file": "assets/stages/stage_6/area_2/stage_meta.json"

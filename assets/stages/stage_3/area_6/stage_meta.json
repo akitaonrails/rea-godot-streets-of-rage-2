@@ -19,7 +19,7 @@
     255
   ],
   "walkable_z": {
-    "min": 136,
+    "min": 144,
     "max": 212
   },
   "camera_path": [],

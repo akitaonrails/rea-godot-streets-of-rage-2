@@ -50,10 +50,11 @@ class TestSpritesAndPalettes(unittest.TestCase):
             "ui/menus/char_select_portraits_atlas.png",
             "ui/menus/title_screen_tiles_atlas.png",
         ]:
-            im = Image.open(ASSETS / rel)
-            self.assertEqual(im.mode, "RGBA")
-            self.assertGreater(im.width, 0)
-            self.assertGreater(im.height, 0)
+            with Image.open(ASSETS / rel) as im:
+                self.assertEqual(im.mode, "RGBA")
+                self.assertGreater(im.width, 0)
+                self.assertGreater(im.height, 0)
+                self.assertIsNotNone(im.getbbox(), f"Blank transparent sprite: {rel}")
 
     def test_palette_luts_are_16x1_with_transparent_index0(self) -> None:
         pals = json.loads((ASSETS / "palettes" / "palettes.json").read_text())

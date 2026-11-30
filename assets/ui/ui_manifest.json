@@ -45,7 +45,7 @@
       "file": "assets/sprites/weapons/pipe.png",
       "width": 56,
       "height": 8,
-      "pivot_x": 30,
+      "pivot_x": 26,
       "pivot_y": 4
     },
     "katana": {
