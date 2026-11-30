@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "rom_sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+  "assets": {
+    "hud_font_8x8": {
+      "file": "assets/ui/fonts/hud_font_8x8.png",
+      "rom_offset": "0x032000",
+      "tiles": 95
+    },
+    "hud_portraits_and_bars": {
+      "file": "assets/ui/hud/hud_portraits_and_bars.png",
+      "rom_offset": "0x0360A8",
+      "tiles": 72
+    },
+    "char_select_portraits": {
+      "file": "assets/ui/menus/char_select_portraits_atlas.png",
+      "rom_offset": "0x034A98",
+      "tiles": 232
+    },
+    "title_screen_tiles": {
+      "file": "assets/ui/menus/title_screen_tiles_atlas.png",
+      "rom_offset": "0x039018",
+      "tiles": 364
+    },
+    "stage_clear_letters": {
+      "file": "assets/ui/menus/stage_clear_letters_atlas.png",
+      "rom_offset": "0x0341E0",
+      "tiles": 240
+    },
+    "common_objects_atlas": {
+      "file": "assets/sprites/fx/common_objects_atlas.png",
+      "rom_offset": "0x1BBE80",
+      "tiles": 25
+    }
+  },
+  "objects": {
+    "knife": {
+      "file": "assets/sprites/weapons/knife.png",
+      "width": 24,
+      "height": 8,
+      "pivot_x": 12,
+      "pivot_y": 4
+    },
+    "pipe": {
+      "file": "assets/sprites/weapons/pipe.png",
+      "width": 56,
+      "height": 8,
+      "pivot_x": 30,
+      "pivot_y": 4
+    },
+    "katana": {
+      "file": "assets/sprites/weapons/katana.png",
+      "width": 48,
+      "height": 8,
+      "pivot_x": 24,
+      "pivot_y": 5
+    },
+    "kunai": {
+      "file": "assets/sprites/weapons/kunai.png",
+      "width": 16,
+      "height": 8,
+      "pivot_x": 8,
+      "pivot_y": 4
+    },
+    "money_bag": {
+      "file": "assets/sprites/items/money_bag.png",
+      "width": 16,
+      "height": 16,
+      "pivot_x": 8,
+      "pivot_y": 16
+    },
+    "gold_bar": {
+      "file": "assets/sprites/items/gold_bar.png",
+      "width": 16,
+      "height": 16,
+      "pivot_x": 8,
+      "pivot_y": 16
+    },
+    "extra_life_1up": {
+      "file": "assets/sprites/items/extra_life_1up.png",
+      "width": 16,
+      "height": 16,
+      "pivot_x": 8,
+      "pivot_y": 16
+    },
+    "apple": {
+      "file": "assets/sprites/items/apple.png",
+      "width": 16,
+      "height": 16,
+      "pivot_x": 8,
+      "pivot_y": 16
+    },
+    "chicken": {
+      "file": "assets/sprites/items/chicken.png",
+      "width": 24,
+      "height": 24,
+      "pivot_x": 8,
+      "pivot_y": 24
+    }
+  }
+}

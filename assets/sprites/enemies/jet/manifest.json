@@ -1,0 +1,1088 @@
+{
+  "slug": "jet",
+  "rom_eid": "0x20",
+  "anim_bank": "0x1ED782",
+  "dma_mode": false,
+  "unique_frame_pngs": 37,
+  "animation_count": 28,
+  "animations": [
+    {
+      "anim_id": 0,
+      "rom_offset": "0x1ED532",
+      "frames": [
+        {
+          "file": "frames/anim_00_f00.png",
+          "duration": 2,
+          "width": 40,
+          "height": 91,
+          "pivot_x": 20,
+          "pivot_y": 91,
+          "map_ptr": "0x19A228",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_00_f01.png",
+          "duration": 2,
+          "width": 40,
+          "height": 91,
+          "pivot_x": 20,
+          "pivot_y": 91,
+          "map_ptr": "0x19A1F8",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_00_f02.png",
+          "duration": 2,
+          "width": 40,
+          "height": 91,
+          "pivot_x": 20,
+          "pivot_y": 91,
+          "map_ptr": "0x19A264",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_00_f01.png",
+          "duration": 2,
+          "width": 40,
+          "height": 91,
+          "pivot_x": 20,
+          "pivot_y": 91,
+          "map_ptr": "0x19A1F8",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 2,
+      "rom_offset": "0x1ED54C",
+      "frames": [
+        {
+          "file": "frames/anim_02_f00.png",
+          "duration": 2,
+          "width": 58,
+          "height": 86,
+          "pivot_x": 29,
+          "pivot_y": 86,
+          "map_ptr": "0x1997FC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_02_f01.png",
+          "duration": 2,
+          "width": 66,
+          "height": 86,
+          "pivot_x": 37,
+          "pivot_y": 86,
+          "map_ptr": "0x199838",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 4,
+      "rom_offset": "0x1ED55A",
+      "frames": [
+        {
+          "file": "frames/anim_02_f00.png",
+          "duration": 2,
+          "width": 58,
+          "height": 86,
+          "pivot_x": 29,
+          "pivot_y": 86,
+          "map_ptr": "0x1997FC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_02_f01.png",
+          "duration": 2,
+          "width": 66,
+          "height": 86,
+          "pivot_x": 37,
+          "pivot_y": 86,
+          "map_ptr": "0x199838",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_04_f02.png",
+          "duration": 2,
+          "width": 59,
+          "height": 86,
+          "pivot_x": 30,
+          "pivot_y": 86,
+          "map_ptr": "0x19A02A",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_02_f01.png",
+          "duration": 2,
+          "width": 66,
+          "height": 86,
+          "pivot_x": 37,
+          "pivot_y": 86,
+          "map_ptr": "0x199838",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 6,
+      "rom_offset": "0x1ED574",
+      "frames": [
+        {
+          "file": "frames/anim_06_f00.png",
+          "duration": 2,
+          "width": 40,
+          "height": 90,
+          "pivot_x": 18,
+          "pivot_y": 90,
+          "map_ptr": "0x19978A",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_06_f01.png",
+          "duration": 2,
+          "width": 40,
+          "height": 90,
+          "pivot_x": 18,
+          "pivot_y": 90,
+          "map_ptr": "0x199E14",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_06_f02.png",
+          "duration": 2,
+          "width": 46,
+          "height": 90,
+          "pivot_x": 18,
+          "pivot_y": 90,
+          "map_ptr": "0x1997C0",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_06_f01.png",
+          "duration": 2,
+          "width": 40,
+          "height": 90,
+          "pivot_x": 18,
+          "pivot_y": 90,
+          "map_ptr": "0x199E14",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 8,
+      "rom_offset": "0x1ED58E",
+      "frames": [
+        {
+          "file": "frames/anim_08_f00.png",
+          "duration": 4,
+          "width": 74,
+          "height": 88,
+          "pivot_x": 35,
+          "pivot_y": 88,
+          "map_ptr": "0x1998D4",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_08_f01.png",
+          "duration": 4,
+          "width": 66,
+          "height": 88,
+          "pivot_x": 27,
+          "pivot_y": 88,
+          "map_ptr": "0x199922",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 10,
+      "rom_offset": "0x1ED58E",
+      "frames": [
+        {
+          "file": "frames/anim_08_f00.png",
+          "duration": 4,
+          "width": 74,
+          "height": 88,
+          "pivot_x": 35,
+          "pivot_y": 88,
+          "map_ptr": "0x1998D4",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_08_f01.png",
+          "duration": 4,
+          "width": 66,
+          "height": 88,
+          "pivot_x": 27,
+          "pivot_y": 88,
+          "map_ptr": "0x199922",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 12,
+      "rom_offset": "0x1ED59C",
+      "frames": [
+        {
+          "file": "frames/anim_0c_f00.png",
+          "duration": 8,
+          "width": 40,
+          "height": 78,
+          "pivot_x": 16,
+          "pivot_y": 79,
+          "map_ptr": "0x19996A",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 14,
+      "rom_offset": "0x1ED59C",
+      "frames": [
+        {
+          "file": "frames/anim_0c_f00.png",
+          "duration": 8,
+          "width": 40,
+          "height": 78,
+          "pivot_x": 16,
+          "pivot_y": 79,
+          "map_ptr": "0x19996A",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 16,
+      "rom_offset": "0x1ED5A4",
+      "frames": [
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 13,
+          "pivot_y": 79,
+          "map_ptr": "0x199F76",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 13,
+          "pivot_y": 79,
+          "map_ptr": "0x199F76",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 13,
+          "pivot_y": 79,
+          "map_ptr": "0x199F76",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 13,
+          "pivot_y": 79,
+          "map_ptr": "0x199F76",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 13,
+          "pivot_y": 79,
+          "map_ptr": "0x199F76",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 18,
+      "rom_offset": "0x1ED5E2",
+      "frames": [
+        {
+          "file": "frames/anim_12_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 26,
+          "pivot_y": 69,
+          "map_ptr": "0x199A0C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 28,
+          "pivot_y": 69,
+          "map_ptr": "0x199FD6",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 26,
+          "pivot_y": 69,
+          "map_ptr": "0x199A0C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 28,
+          "pivot_y": 69,
+          "map_ptr": "0x199FD6",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 26,
+          "pivot_y": 69,
+          "map_ptr": "0x199A0C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 28,
+          "pivot_y": 69,
+          "map_ptr": "0x199FD6",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 26,
+          "pivot_y": 69,
+          "map_ptr": "0x199A0C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 28,
+          "pivot_y": 69,
+          "map_ptr": "0x199FD6",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f00.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 26,
+          "pivot_y": 69,
+          "map_ptr": "0x199A0C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_12_f01.png",
+          "duration": 3,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 28,
+          "pivot_y": 69,
+          "map_ptr": "0x199FD6",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 20,
+      "rom_offset": "0x1ED62C",
+      "frames": [
+        {
+          "file": "frames/anim_14_f00.png",
+          "duration": 12,
+          "width": 60,
+          "height": 75,
+          "pivot_x": 31,
+          "pivot_y": 73,
+          "map_ptr": "0x199A60",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 22,
+      "rom_offset": "0x1ED634",
+      "frames": [
+        {
+          "file": "frames/anim_16_f00.png",
+          "duration": 10,
+          "width": 96,
+          "height": 32,
+          "pivot_x": 52,
+          "pivot_y": 22,
+          "map_ptr": "0x199AC6",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 24,
+      "rom_offset": "0x1ED63C",
+      "frames": [
+        {
+          "file": "frames/anim_18_f00.png",
+          "duration": 12,
+          "width": 71,
+          "height": 61,
+          "pivot_x": 27,
+          "pivot_y": 58,
+          "map_ptr": "0x199AF6",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 26,
+      "rom_offset": "0x1ED644",
+      "frames": [
+        {
+          "file": "frames/anim_14_f00.png",
+          "duration": 60,
+          "width": 60,
+          "height": 75,
+          "pivot_x": 31,
+          "pivot_y": 73,
+          "map_ptr": "0x199A60",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1a_f01.png",
+          "duration": 4,
+          "width": 62,
+          "height": 79,
+          "pivot_x": 31,
+          "pivot_y": 86,
+          "map_ptr": "0x19A12C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1a_f02.png",
+          "duration": 4,
+          "width": 60,
+          "height": 79,
+          "pivot_x": 29,
+          "pivot_y": 86,
+          "map_ptr": "0x19A192",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1a_f01.png",
+          "duration": 4,
+          "width": 62,
+          "height": 79,
+          "pivot_x": 31,
+          "pivot_y": 86,
+          "map_ptr": "0x19A12C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1a_f02.png",
+          "duration": 4,
+          "width": 60,
+          "height": 79,
+          "pivot_x": 29,
+          "pivot_y": 86,
+          "map_ptr": "0x19A192",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1a_f01.png",
+          "duration": 4,
+          "width": 62,
+          "height": 79,
+          "pivot_x": 31,
+          "pivot_y": 86,
+          "map_ptr": "0x19A12C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1a_f02.png",
+          "duration": 4,
+          "width": 60,
+          "height": 79,
+          "pivot_x": 29,
+          "pivot_y": 86,
+          "map_ptr": "0x19A192",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 28,
+      "rom_offset": "0x1ED670",
+      "frames": [
+        {
+          "file": "frames/anim_1c_f00.png",
+          "duration": 4,
+          "width": 32,
+          "height": 88,
+          "pivot_x": 16,
+          "pivot_y": 89,
+          "map_ptr": "0x19987A",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1c_f01.png",
+          "duration": 4,
+          "width": 32,
+          "height": 88,
+          "pivot_x": 16,
+          "pivot_y": 89,
+          "map_ptr": "0x1998AA",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 30,
+      "rom_offset": "0x1ED67E",
+      "frames": [
+        {
+          "file": "frames/anim_1e_f00.png",
+          "duration": 4,
+          "width": 33,
+          "height": 94,
+          "pivot_x": 12,
+          "pivot_y": 94,
+          "map_ptr": "0x199B74",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_1e_f01.png",
+          "duration": 4,
+          "width": 33,
+          "height": 94,
+          "pivot_x": 12,
+          "pivot_y": 94,
+          "map_ptr": "0x199BA4",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 32,
+      "rom_offset": "0x1ED68C",
+      "frames": [
+        {
+          "file": "frames/anim_20_f00.png",
+          "duration": 16,
+          "width": 42,
+          "height": 80,
+          "pivot_x": 8,
+          "pivot_y": 80,
+          "map_ptr": "0x199E92",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 34,
+      "rom_offset": "0x1ED718",
+      "frames": [
+        {
+          "file": "frames/anim_22_f00.png",
+          "duration": 60,
+          "width": 57,
+          "height": 88,
+          "pivot_x": 12,
+          "pivot_y": 88,
+          "map_ptr": "0x199BD4",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 36,
+      "rom_offset": "0x1ED694",
+      "frames": [
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 16,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 4,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_24_f02.png",
+          "duration": 6,
+          "width": 60,
+          "height": 75,
+          "pivot_x": 29,
+          "pivot_y": 75,
+          "map_ptr": "0x19A0C6",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_24_f03.png",
+          "duration": 20,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 41,
+          "pivot_y": 78,
+          "map_ptr": "0x19A066",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_24_f03.png",
+          "duration": 99,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 41,
+          "pivot_y": 78,
+          "map_ptr": "0x19A066",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 38,
+      "rom_offset": "0x1ED6B4",
+      "frames": [
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 16,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 4,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 6,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_14_f00.png",
+          "duration": 3,
+          "width": 60,
+          "height": 75,
+          "pivot_x": 31,
+          "pivot_y": 73,
+          "map_ptr": "0x199A60",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_16_f00.png",
+          "duration": 99,
+          "width": 96,
+          "height": 32,
+          "pivot_x": 52,
+          "pivot_y": 22,
+          "map_ptr": "0x199AC6",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 40,
+      "rom_offset": "0x1ED6D4",
+      "frames": [
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 16,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 4,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_24_f03.png",
+          "duration": 20,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 41,
+          "pivot_y": 78,
+          "map_ptr": "0x19A066",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_24_f03.png",
+          "duration": 99,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 41,
+          "pivot_y": 78,
+          "map_ptr": "0x19A066",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 42,
+      "rom_offset": "0x1ED6EE",
+      "frames": [
+        {
+          "file": "frames/anim_12_f00.png",
+          "duration": 16,
+          "width": 55,
+          "height": 68,
+          "pivot_x": 26,
+          "pivot_y": 69,
+          "map_ptr": "0x199A0C",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_14_f00.png",
+          "duration": 8,
+          "width": 60,
+          "height": 75,
+          "pivot_x": 31,
+          "pivot_y": 73,
+          "map_ptr": "0x199A60",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_16_f00.png",
+          "duration": 99,
+          "width": 96,
+          "height": 32,
+          "pivot_x": 52,
+          "pivot_y": 22,
+          "map_ptr": "0x199AC6",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 44,
+      "rom_offset": "0x1ED702",
+      "frames": [
+        {
+          "file": "frames/anim_24_f02.png",
+          "duration": 10,
+          "width": 60,
+          "height": 75,
+          "pivot_x": 29,
+          "pivot_y": 75,
+          "map_ptr": "0x19A0C6",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 99,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 46,
+      "rom_offset": "0x1ED710",
+      "frames": [
+        {
+          "file": "frames/anim_10_f00.png",
+          "duration": 99,
+          "width": 55,
+          "height": 81,
+          "pivot_x": 11,
+          "pivot_y": 79,
+          "map_ptr": "0x1999AC",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 48,
+      "rom_offset": "0x1ED720",
+      "frames": [
+        {
+          "file": "frames/anim_30_f00.png",
+          "duration": 20,
+          "width": 54,
+          "height": 79,
+          "pivot_x": 10,
+          "pivot_y": 78,
+          "map_ptr": "0x199C22",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_04_f02.png",
+          "duration": 2,
+          "width": 59,
+          "height": 86,
+          "pivot_x": 30,
+          "pivot_y": 86,
+          "map_ptr": "0x19A02A",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_02_f01.png",
+          "duration": 2,
+          "width": 66,
+          "height": 86,
+          "pivot_x": 37,
+          "pivot_y": 86,
+          "map_ptr": "0x199838",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_04_f02.png",
+          "duration": 2,
+          "width": 59,
+          "height": 86,
+          "pivot_x": 30,
+          "pivot_y": 86,
+          "map_ptr": "0x19A02A",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_02_f01.png",
+          "duration": 2,
+          "width": 66,
+          "height": 86,
+          "pivot_x": 37,
+          "pivot_y": 86,
+          "map_ptr": "0x199838",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 50,
+      "rom_offset": "0x1ED740",
+      "frames": [
+        {
+          "file": "frames/anim_32_f00.png",
+          "duration": 2,
+          "width": 62,
+          "height": 80,
+          "pivot_x": 28,
+          "pivot_y": 80,
+          "map_ptr": "0x199E44",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_20_f00.png",
+          "duration": 2,
+          "width": 42,
+          "height": 80,
+          "pivot_x": 8,
+          "pivot_y": 80,
+          "map_ptr": "0x199E92",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_32_f02.png",
+          "duration": 2,
+          "width": 67,
+          "height": 80,
+          "pivot_x": 33,
+          "pivot_y": 80,
+          "map_ptr": "0x199EDA",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_20_f00.png",
+          "duration": 3,
+          "width": 42,
+          "height": 80,
+          "pivot_x": 8,
+          "pivot_y": 80,
+          "map_ptr": "0x199E92",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 52,
+      "rom_offset": "0x1ED75A",
+      "frames": [
+        {
+          "file": "frames/anim_34_f00.png",
+          "duration": 2,
+          "width": 112,
+          "height": 41,
+          "pivot_x": 62,
+          "pivot_y": 51,
+          "map_ptr": "0x199C88",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_34_f01.png",
+          "duration": 2,
+          "width": 112,
+          "height": 47,
+          "pivot_x": 62,
+          "pivot_y": 57,
+          "map_ptr": "0x199CC4",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_34_f00.png",
+          "duration": 2,
+          "width": 112,
+          "height": 41,
+          "pivot_x": 62,
+          "pivot_y": 51,
+          "map_ptr": "0x199C88",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_34_f03.png",
+          "duration": 2,
+          "width": 112,
+          "height": 47,
+          "pivot_x": 62,
+          "pivot_y": 57,
+          "map_ptr": "0x199F2E",
+          "vram_base": "0x3C6"
+        }
+      ]
+    },
+    {
+      "anim_id": 54,
+      "rom_offset": "0x1ED774",
+      "frames": [
+        {
+          "file": "frames/anim_36_f00.png",
+          "duration": 2,
+          "width": 58,
+          "height": 77,
+          "pivot_x": 37,
+          "pivot_y": 75,
+          "map_ptr": "0x199D12",
+          "vram_base": "0x3C6"
+        },
+        {
+          "file": "frames/anim_36_f01.png",
+          "duration": 2,
+          "width": 58,
+          "height": 71,
+          "pivot_x": 37,
+          "pivot_y": 69,
+          "map_ptr": "0x199D7E",
+          "vram_base": "0x3C6"
+        }
+      ]
+    }
+  ]
+}
