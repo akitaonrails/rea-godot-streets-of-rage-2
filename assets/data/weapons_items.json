@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "rom_sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+  "rea_evidence": {
+    "analyze_evidence_id": "ev_76342d68a40f7455005ceea8cd03ca7aed1b8acea9dcca1bb4c70fb6bfcb0bf6",
+    "decompile_all_evidence_id": "ev_625491e94272cd20c92524bf753de470a3593a071ac030a3bbdf8d19cebc18e6",
+    "entropy_evidence_id": "ev_36d6afc4cc80b111d5d5207342459c77d9fb7f843f7419e3e20e7d1ca4788242"
+  },
+  "weapons": [
+    {
+      "slug": "knife",
+      "rom_eid": "0x3C",
+      "name": "Knife",
+      "melee_damage": 16,
+      "throw_damage": 20,
+      "throw_vx_px": 5.0,
+      "max_drops": 3,
+      "usable_by": [
+        "max",
+        "axel",
+        "blaze",
+        "skate"
+      ]
+    },
+    {
+      "slug": "pipe",
+      "rom_eid": "0x3E",
+      "name": "Lead Pipe",
+      "melee_damage": 24,
+      "throw_damage": 24,
+      "throw_vx_px": 4.0,
+      "max_drops": 3,
+      "usable_by": [
+        "max",
+        "axel",
+        "blaze",
+        "skate"
+      ]
+    },
+    {
+      "slug": "katana",
+      "rom_eid": "0x42",
+      "name": "Katana",
+      "melee_damage": 38,
+      "throw_damage": 32,
+      "throw_vx_px": 4.5,
+      "max_drops": 3,
+      "usable_by": [
+        "max",
+        "axel",
+        "blaze",
+        "skate"
+      ]
+    },
+    {
+      "slug": "kunai",
+      "rom_eid": "0x44",
+      "name": "Kunai",
+      "melee_damage": 16,
+      "throw_damage": 22,
+      "throw_vx_px": 5.5,
+      "max_drops": 3,
+      "usable_by": [
+        "max",
+        "axel",
+        "blaze",
+        "skate"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "slug": "money_bag",
+      "rom_eid": "0x8C",
+      "name": "Money Bag",
+      "kind": "score",
+      "value": 1000,
+      "rom_offset": "0x0049DC"
+    },
+    {
+      "slug": "gold_bar",
+      "rom_eid": "0x8E",
+      "name": "Gold Bar",
+      "kind": "score",
+      "value": 5000,
+      "rom_offset": "0x0049DC"
+    },
+    {
+      "slug": "extra_life",
+      "rom_eid": "0x90",
+      "name": "1UP",
+      "kind": "life",
+      "value": 1,
+      "rom_offset": "0x0049DC"
+    },
+    {
+      "slug": "apple",
+      "rom_eid": "0x92",
+      "name": "Apple",
+      "kind": "heal",
+      "value": 32,
+      "rom_offset": "0x0049DC"
+    },
+    {
+      "slug": "chicken",
+      "rom_eid": "0x94",
+      "name": "Roast Chicken",
+      "kind": "heal",
+      "value": 104,
+      "rom_offset": "0x0049DC"
+    }
+  ],
+  "scoring": {
+    "extra_life_thresholds": [
+      20000,
+      50000,
+      150000,
+      250000,
+      350000,
+      450000,
+      550000,
+      650000,
+      750000,
+      850000,
+      950000
+    ],
+    "extra_life_rom_offset": "0x00A572",
+    "stage_clear_base_per_round": 5000,
+    "stage_clear_base_rom_offset": "0x008AEA",
+    "time_bonus_per_second": 100,
+    "time_bonus_rom_offset": "0x008B10",
+    "difficulty_clear_bonuses": {
+      "VERY EASY": 0,
+      "EASY": 5000,
+      "NORMAL": 10000,
+      "HARD": 20000,
+      "HARDEST": 30000,
+      "MANIA": 40000
+    },
+    "difficulty_bonus_rom_offset": "0x008B5A"
+  }
+}

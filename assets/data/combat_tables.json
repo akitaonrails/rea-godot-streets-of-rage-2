@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "rom_sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+  "rea_evidence": {
+    "analyze_evidence_id": "ev_76342d68a40f7455005ceea8cd03ca7aed1b8acea9dcca1bb4c70fb6bfcb0bf6",
+    "decompile_all_evidence_id": "ev_625491e94272cd20c92524bf753de470a3593a071ac030a3bbdf8d19cebc18e6",
+    "entropy_evidence_id": "ev_36d6afc4cc80b111d5d5207342459c77d9fb7f843f7419e3e20e7d1ca4788242"
+  },
+  "tick_rate_hz": 60,
+  "collision": {
+    "z_check_rom_offset": "0x0053EA",
+    "player_vs_enemy_z_tolerance_px": 10,
+    "player_vs_player_z_tolerance_px": 8,
+    "friendly_fire_coop_shift_right": 2,
+    "friendly_fire_coop_multiplier": 0.25,
+    "friendly_fire_rom_offset": "0x004DCE"
+  },
+  "hitstop": {
+    "rom_offset": "0x004DE8",
+    "formula": "min(8, (damage // 4) + 4)",
+    "min_frames": 4,
+    "max_frames": 8
+  },
+  "combo": {
+    "combo_window_frames": 16,
+    "max_combo_stages": 4,
+    "blitz_double_tap_window_frames": 14,
+    "back_attack_chord_frames": 3
+  },
+  "knockdown_and_juggle": {
+    "rom_offsets": [
+      "0x004E82",
+      "0x0054C8",
+      "0x00BBA0",
+      "0x00E81C",
+      "0x00C32A"
+    ],
+    "airborne_hit_forces_knockdown": true,
+    "launch_vy0_fixed": -343040,
+    "launch_vy0_px": -5.234375,
+    "launch_vx_px": 2.0,
+    "ko_launch_vx_px": 3.0,
+    "gravity_px": 0.25,
+    "ground_bounce_vy_fixed": -114688,
+    "ground_bounce_vy_px": -1.75,
+    "ground_bounce_vx_divisor": 2,
+    "standard_lie_frames": 60,
+    "boss_lie_frames": 100,
+    "ukemi_input": "UP + JUMP (C) on throw landing",
+    "ukemi_damage": 0
+  },
+  "invulnerability_frames": {
+    "rom_offset": "0x00C452",
+    "spawn_frames": 120,
+    "wakeup_frames": 60,
+    "duel_wakeup_frames": 30
+  },
+  "hud_hp_interpolation": {
+    "rom_offset": "0x00DD8A",
+    "drain_per_frame": 1,
+    "fill_per_frame": 2,
+    "max_player_hp": 104,
+    "segments_per_bar": 13,
+    "hp_per_segment": 8
+  },
+  "difficulties": [
+    {
+      "id": 0,
+      "rom_value": 0,
+      "name": "VERY EASY",
+      "hp_multiplier": 0.5,
+      "ai_bonus": 0,
+      "clear_bonus": 0
+    },
+    {
+      "id": 1,
+      "rom_value": 2,
+      "name": "EASY",
+      "hp_multiplier": 0.75,
+      "ai_bonus": 1,
+      "clear_bonus": 5000
+    },
+    {
+      "id": 2,
+      "rom_value": 4,
+      "name": "NORMAL",
+      "hp_multiplier": 1.0,
+      "ai_bonus": 2,
+      "clear_bonus": 10000
+    },
+    {
+      "id": 3,
+      "rom_value": 6,
+      "name": "HARD",
+      "hp_multiplier": 1.25,
+      "ai_bonus": 3,
+      "clear_bonus": 20000
+    },
+    {
+      "id": 4,
+      "rom_value": 8,
+      "name": "HARDEST",
+      "hp_multiplier": 1.5,
+      "ai_bonus": 4,
+      "clear_bonus": 30000
+    },
+    {
+      "id": 5,
+      "rom_value": 10,
+      "name": "MANIA",
+      "hp_multiplier": 2.0,
+      "ai_bonus": 20,
+      "clear_bonus": 40000
+    }
+  ]
+}
