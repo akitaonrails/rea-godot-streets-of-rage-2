@@ -25,6 +25,7 @@ var awaiting_rebind_action: String = "" # Non-empty while listening for a key or
 var is_paused: bool = false
 var pause_cursor: int = 0
 var _prev_pause_btn: bool = false
+var _prev_select_btn: bool = false
 var _bgm_list: Array = []
 var _input_cooldown: int = 0
 
@@ -61,6 +62,7 @@ func enter_mode(new_mode: GameSession.Mode) -> void:
 	is_paused = false
 	pause_cursor = 0
 	_prev_pause_btn = false
+	_prev_select_btn = false
 	if sound_driver != null:
 		sound_driver.set_bgm_paused(false)
 	_input_cooldown = 12
@@ -197,6 +199,14 @@ func _physics_process(_delta: float) -> void:
 			_input_cooldown = 12
 			return
 		_prev_pause_btn = start_held
+		# Gamepad SELECT/BACK (JOY_BUTTON_BACK) or F8: skip ahead one sub-level (area -> next stage) for rapid testing!
+		var select_held := _is_select_skip_held()
+		if select_held and not _prev_select_btn and not is_paused and session.mode == GameSession.Mode.IN_GAME:
+			skip_sub_level()
+			_prev_select_btn = true
+			_input_cooldown = 15
+			return
+		_prev_select_btn = select_held
 		if is_paused:
 			if (m1 & InputBuffer.BIT_UP) != 0 or (m1 & InputBuffer.BIT_DOWN) != 0:
 				pause_cursor = 1 - pause_cursor
@@ -213,6 +223,37 @@ func _physics_process(_delta: float) -> void:
 	if awaiting_rebind_action != "":
 		return
 	_handle_menu_input()
+
+
+func _is_select_skip_held() -> bool:
+	if Input.is_key_pressed(KEY_F8):
+		return true
+	for joy_id in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(joy_id, JOY_BUTTON_BACK):
+			return true
+	return false
+
+
+func skip_sub_level() -> void:
+	if stage_controller == null:
+		return
+	var manifest := AssetRegistry.get_stages_manifest()
+	var stages: Array = manifest.get("stages", [])
+	var cur_stg: int = stage_controller.stage_num
+	var cur_area: int = stage_controller.area_idx
+	var area_count: int = 1
+	if cur_stg >= 1 and cur_stg <= stages.size():
+		area_count = int(stages[cur_stg - 1].get("area_count", 1))
+	if cur_area + 1 < area_count:
+		stage_controller.load_stage_area(cur_stg, cur_area + 1)
+	elif cur_stg < stages.size():
+		session.current_stage = cur_stg + 1
+		stage_controller.load_stage_area(session.current_stage, 0)
+	else:
+		session.current_stage = 1
+		stage_controller.load_stage_area(1, 0)
+	if sound_driver != null:
+		sound_driver.play_sfx("menu_confirm")
 
 
 func _poll_menu_mask() -> int:
