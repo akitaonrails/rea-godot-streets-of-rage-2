@@ -49,23 +49,9 @@
     {
       "stream": 0,
       "section": 0,
-      "rom_eid": "0x18",
-      "name": "HEART",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 592,
-      "spawn_z": 192,
-      "pal_line": 1,
-      "tier": 5,
-      "hp_segments_raw": 0,
-      "effective_trigger_x": 0
-    },
-    {
-      "stream": 0,
-      "section": 0,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -73,6 +59,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 8
     },
@@ -81,6 +68,7 @@
       "section": 0,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 80,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -88,6 +76,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 80
     },
@@ -96,6 +85,7 @@
       "section": 0,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 160,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -103,6 +93,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 160
     },
@@ -111,6 +102,7 @@
       "section": 0,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 240,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -118,14 +110,33 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 240
     },
     {
       "stream": 0,
       "section": 0,
+      "rom_eid": "0x18",
+      "name": "HEART",
+      "is_placed": true,
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 592,
+      "spawn_z": 192,
+      "pal_line": 1,
+      "tier": 5,
+      "spawn_tier": 0,
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 272
+    },
+    {
+      "stream": 0,
+      "section": 0,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 320,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -133,6 +144,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 320
     },
@@ -141,6 +153,7 @@
       "section": 0,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 400,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -148,6 +161,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 400
     },
@@ -156,6 +170,7 @@
       "section": 0,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 480,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -163,6 +178,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 480
     },
@@ -171,6 +187,7 @@
       "section": 0,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 512,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -178,29 +195,16 @@
       "spawn_z": 208,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 512
     },
     {
       "stream": 0,
       "section": 1,
-      "rom_eid": "0x1A",
-      "name": "BYATCKO",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 1493,
-      "spawn_z": 192,
-      "pal_line": 1,
-      "tier": 7,
-      "hp_segments_raw": 0,
-      "effective_trigger_x": 608
-    },
-    {
-      "stream": 0,
-      "section": 1,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 640,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -208,6 +212,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 640
     },
@@ -216,6 +221,7 @@
       "section": 1,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 720,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -223,6 +229,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 720
     },
@@ -231,6 +238,7 @@
       "section": 1,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 800,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -238,6 +246,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 800
     },
@@ -246,6 +255,7 @@
       "section": 1,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 880,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -253,6 +263,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 880
     },
@@ -261,6 +272,7 @@
       "section": 1,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 960,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -268,6 +280,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 960
     },
@@ -276,6 +289,7 @@
       "section": 1,
       "rom_eid": "0x1A",
       "name": "HAKUYO",
+      "is_placed": false,
       "trigger_x": 1024,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -283,6 +297,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 3,
       "hp_segments_raw": 49,
       "effective_trigger_x": 1024
     },
@@ -291,6 +306,7 @@
       "section": 1,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 1040,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -298,6 +314,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 1040
     },
@@ -306,6 +323,7 @@
       "section": 1,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 1120,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -313,14 +331,33 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 1120
     },
     {
       "stream": 0,
       "section": 1,
+      "rom_eid": "0x1A",
+      "name": "BYATCKO",
+      "is_placed": true,
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 1493,
+      "spawn_z": 192,
+      "pal_line": 1,
+      "tier": 7,
+      "spawn_tier": 0,
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 1173
+    },
+    {
+      "stream": 0,
+      "section": 1,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 1200,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -328,6 +365,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 1200
     }
@@ -337,31 +375,41 @@
       "rom_oid": "0x80",
       "x": 307,
       "z": 216,
-      "drop_id": 5
+      "drop_id": 5,
+      "drop_slug": "money_bag",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x80",
       "x": 339,
       "z": 216,
-      "drop_id": 5
+      "drop_id": 5,
+      "drop_slug": "money_bag",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x80",
       "x": 664,
       "z": 168,
-      "drop_id": 8
+      "drop_id": 8,
+      "drop_slug": "apple",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x80",
       "x": 960,
       "z": 216,
-      "drop_id": 5
+      "drop_id": 5,
+      "drop_slug": "money_bag",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x80",
       "x": 968,
       "z": 200,
-      "drop_id": 6
+      "drop_id": 6,
+      "drop_slug": "gold_bar",
+      "two_player_only": false
     }
   ],
   "camera_locks_x": [
@@ -369,9 +417,9 @@
     80,
     160,
     240,
+    272,
     320,
     400,
-    480,
-    512
+    480
   ]
 }

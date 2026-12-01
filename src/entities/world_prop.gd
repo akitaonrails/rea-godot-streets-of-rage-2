@@ -3,14 +3,16 @@ extends Node2D
 ## Destructible Streets of Rage 2 stage prop (ROM Arcade Machine / Phone Booth 0x4C, etc.)
 ## rendered with real extracted ROM sprites (intact & damaged) and dropping ROM 0x1F0CEE items.
 
+# @rom 0x1F00CE FCCA 18-byte object drop_id (low 7 bits; bit 7 = 2P-only container)
 const DROP_TABLE: Dictionary = {
-	0: {"slug": "money_bag", "is_weapon": false, "value": 1000},
-	1: {"slug": "gold_bar", "is_weapon": false, "value": 5000},
-	2: {"slug": "apple", "is_weapon": false, "value": 32},
-	3: {"slug": "chicken", "is_weapon": false, "value": 104},
-	4: {"slug": "knife", "is_weapon": true, "value": 16},
-	5: {"slug": "pipe", "is_weapon": true, "value": 24},
-	6: {"slug": "extra_life", "is_weapon": false, "value": 1},
+	0: {"slug": "knife", "is_weapon": true, "value": 16},
+	1: {"slug": "pipe", "is_weapon": true, "value": 24},
+	2: {"slug": "pipe", "is_weapon": true, "value": 24},
+	3: {"slug": "katana", "is_weapon": true, "value": 28},
+	4: {"slug": "kunai", "is_weapon": true, "value": 18},
+	5: {"slug": "money_bag", "is_weapon": false, "value": 1000},
+	6: {"slug": "gold_bar", "is_weapon": false, "value": 5000},
+	7: {"slug": "extra_life", "is_weapon": false, "value": 1},
 	8: {"slug": "apple", "is_weapon": false, "value": 32},
 	9: {"slug": "chicken", "is_weapon": false, "value": 104},
 }

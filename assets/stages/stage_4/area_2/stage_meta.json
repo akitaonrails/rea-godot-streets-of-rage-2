@@ -46,6 +46,7 @@
       "section": 5,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -53,6 +54,7 @@
       "spawn_z": 200,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 8
     },
@@ -61,6 +63,7 @@
       "section": 5,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -68,6 +71,7 @@
       "spawn_z": 200,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 8
     },
@@ -76,6 +80,7 @@
       "section": 5,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -83,6 +88,7 @@
       "spawn_z": 192,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 8
     },
@@ -91,6 +97,7 @@
       "section": 5,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -98,6 +105,7 @@
       "spawn_z": 192,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 8
     },
@@ -106,6 +114,7 @@
       "section": 6,
       "rom_eid": "0x1A",
       "name": "BYATCKO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -113,14 +122,16 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 53
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 6,
       "rom_eid": "0x1A",
       "name": "HAKUYO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -128,14 +139,16 @@
       "spawn_z": 192,
       "pal_line": 0,
       "tier": 1,
+      "spawn_tier": 3,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 53
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -143,14 +156,16 @@
       "spawn_z": 192,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -158,14 +173,16 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -173,14 +190,16 @@
       "spawn_z": 208,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x08",
       "name": "GARAM",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -188,44 +207,50 @@
       "spawn_z": 200,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
       "spawn_x": 120,
-      "spawn_z": 210,
+      "spawn_z": 216,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
       "spawn_x": 200,
-      "spawn_z": 210,
+      "spawn_z": 216,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x0A",
       "name": "GUDDEN",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -233,14 +258,16 @@
       "spawn_z": 192,
       "pal_line": 1,
       "tier": 0,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 7,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -248,14 +275,16 @@
       "spawn_z": 184,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 106
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 8,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -263,14 +292,16 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 160
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 8,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -278,14 +309,16 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 160
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 8,
       "rom_eid": "0x0A",
       "name": "Z",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -293,14 +326,16 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 160
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 8,
       "rom_eid": "0x1A",
       "name": "HAKUYO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -308,14 +343,16 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 160
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 8,
       "rom_eid": "0x0A",
       "name": "Z",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -323,14 +360,16 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 160
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 8,
       "rom_eid": "0x1A",
       "name": "HAKURO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -338,14 +377,16 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 160
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 9,
       "rom_eid": "0x08",
       "name": "B.T",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -353,14 +394,16 @@
       "spawn_z": 208,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 213
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 9,
       "rom_eid": "0x08",
       "name": "B.T",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -368,14 +411,16 @@
       "spawn_z": 200,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 213
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 9,
       "rom_eid": "0x08",
       "name": "B.T",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -383,14 +428,16 @@
       "spawn_z": 208,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 213
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 9,
       "rom_eid": "0x0A",
       "name": "Z",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -398,14 +445,16 @@
       "spawn_z": 200,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 213
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 9,
       "rom_eid": "0x0A",
       "name": "Z",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -413,14 +462,16 @@
       "spawn_z": 192,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
-      "effective_trigger_x": 213
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 9,
       "rom_eid": "0x0A",
       "name": "Z",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -428,14 +479,16 @@
       "spawn_z": 208,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 213
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 10,
       "rom_eid": "0x08",
       "name": "B.T",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -443,14 +496,16 @@
       "spawn_z": 192,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 266
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 10,
       "rom_eid": "0x1A",
       "name": "HAKURO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -458,14 +513,16 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 5,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 266
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 10,
       "rom_eid": "0x1A",
       "name": "HAKURO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -473,14 +530,16 @@
       "spawn_z": 200,
       "pal_line": 1,
       "tier": 5,
+      "spawn_tier": 3,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 266
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 10,
       "rom_eid": "0x0A",
       "name": "Z",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -488,14 +547,16 @@
       "spawn_z": 192,
       "pal_line": 1,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 266
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 10,
       "rom_eid": "0x1A",
       "name": "HAKUYO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -503,14 +564,16 @@
       "spawn_z": 200,
       "pal_line": 0,
       "tier": 1,
+      "spawn_tier": 3,
       "hp_segments_raw": 49,
-      "effective_trigger_x": 266
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 10,
       "rom_eid": "0x1A",
       "name": "HAKUYO",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -518,14 +581,16 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 1,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
-      "effective_trigger_x": 266
+      "effective_trigger_x": 8
     },
     {
       "stream": 0,
       "section": 5,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 300,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -533,6 +598,7 @@
       "spawn_z": 200,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 3,
       "effective_trigger_x": 300
     }
@@ -540,11 +606,6 @@
   "props": [],
   "camera_locks_x": [
     8,
-    53,
-    106,
-    160,
-    213,
-    266,
     300
   ]
 }

@@ -53,6 +53,20 @@ STAGE_NAMES = [
     "Round 8: Syndicate Stronghold",
 ]
 
+# Exact ROM 18-byte FCCA drop_id (low 7 bits; bit 7 = 2P-only container) -> PickupItem slug
+ROM_DROP_ID_MAP = {
+    0x00: "knife",
+    0x01: "pipe",
+    0x02: "pipe",
+    0x03: "katana",
+    0x04: "kunai",
+    0x05: "money_bag",
+    0x06: "gold_bar",
+    0x07: "1up",
+    0x08: "apple",
+    0x09: "chicken",
+}
+
 # Walkable Z-depth bounds (screen Y pixels in 320x224) per stage
 DEFAULT_Z_BOUNDS = {
     1: (136, 212),
@@ -305,7 +319,7 @@ def main() -> None:
             if stage_num == 6 and len(fg_chunks) == 24:
                 fg_chunks = fg_chunks[12:24]
 
-            # Parse Enemy Wave Spawns for this section
+            # Parse Enemy Wave Spawns for this section (@rom 0x1EF49C FCD2/FCD6 24-byte records)
             enemies: list[dict[str, Any]] = []
             for stream_idx, stream_ptr in enumerate((fcd2, fcd6)):
                 if not stream_ptr:
@@ -317,9 +331,11 @@ def main() -> None:
                         eid = rec[0]
                         trigger_word = u16(rom, p + 6)
                         spawn_x_signed = s16(rom, p + 8)
-                        spawn_z = u16(rom, p + 10)
+                        spawn_z_raw = u16(rom, p + 10)
                         pal_line = (rec[3] & 0x30) >> 4
                         tier = rec[3] & 0x0F
+                        spawn_tier = (rec[2] >> 4) & 0x0F  # High nibble: 0=always, 1-2=Normal/2P, 3+=Hard/Hardest/Mania
+                        is_placed = (stream_idx == 0 and trigger_word == 0 and spawn_x_signed > 0)
                         name_ptr = u32(rom, p + 0x12)
                         name_str = rom[name_ptr : name_ptr + 8].split(b"\x00")[0].decode("ascii", "replace").strip()
                         enemies.append(
@@ -328,19 +344,22 @@ def main() -> None:
                                 "section": sec,
                                 "rom_eid": f"0x{eid:02X}",
                                 "name": name_str,
+                                "is_placed": is_placed,
                                 "trigger_x": trigger_word if stream_idx == 0 else 0,
                                 "timer_sec": (trigger_word >> 8) if stream_idx == 1 else 0,
-                                "spawn_from_left": spawn_x_signed < 0,
+                                "spawn_from_left": (not is_placed) and (spawn_x_signed < 0),
                                 "spawn_x": spawn_x_signed,
-                                "spawn_z": max(136, min(210, spawn_z if 100 <= spawn_z <= 220 else 176)),
+                                "spawn_z": spawn_z_raw if 100 <= spawn_z_raw <= 504 else 176,
                                 "pal_line": pal_line,
                                 "tier": tier,
+                                "spawn_tier": spawn_tier,
                                 "hp_segments_raw": rec[2],
                             }
                         )
                     p += 0x18
 
-            # Parse Breakable Props / Objects for this section (18-byte records: X at +10, Z at +12, drop at +16)
+            # Parse Breakable Props / Containers for this section (@rom FCCA 18-byte records: X@+10, Z@+12, drop@+16)
+            # drop_id == 0xFF denotes non-container event triggers (doors, parked car trigger) -> skip!
             props: list[dict[str, Any]] = []
             if fcca:
                 p = fcca
@@ -351,13 +370,15 @@ def main() -> None:
                         px_val = u16(rom, p + 10)
                         pz_val = u16(rom, p + 12)
                         drop_id = rec[0x10]
-                        if oid != 0x90 and px_val >= 64:
+                        if oid != 0x90 and drop_id != 0xFF and px_val >= 64:
                             props.append(
                                 {
                                     "rom_oid": f"0x{oid:02X}",
                                     "x": px_val,
-                                    "z": pz_val if 120 <= pz_val <= 460 else 168,
+                                    "z": pz_val if 120 <= pz_val <= 480 else 168,
                                     "drop_id": drop_id,
+                                    "drop_slug": ROM_DROP_ID_MAP.get(drop_id & 0x7F, "apple"),
+                                    "two_player_only": bool(drop_id & 0x80),
                                 }
                             )
                     p += 0x12
@@ -507,14 +528,17 @@ def main() -> None:
             for e in am["enemies"]:
                 sr = sec_rank.get(e.get("section", 0), 0)
                 base_x = int((sr / max(1, len(sec_list))) * max_w)
-                if e.get("stream") == 1:
-                    # Timer reinforcement: 0x99/0x95 at opening section -> immediate opening wave
+                if e.get("is_placed"):
+                    # Exact ROM world-placed enemy: activates as camera approaches its exact world X!
+                    e["effective_trigger_x"] = max(0, min(max_w, int(e.get("spawn_x", 0)) - 320))
+                elif e.get("stream") == 1:
+                    # Timer reinforcement stream (FCD6): anchored to its ROM section's X-span
                     t_sec = int(e.get("timer_sec", 0))
-                    delay_x = max(0, (0x99 - t_sec) * 6) if t_sec > 0 else 64
+                    delay_x = max(0, (0x99 - t_sec) * 6) if t_sec > 0 else 96
                     e["effective_trigger_x"] = min(max_w, base_x + delay_x)
                 else:
                     tx = int(e.get("trigger_x", 0))
-                    e["effective_trigger_x"] = min(max_w, max(base_x, tx))
+                    e["effective_trigger_x"] = min(max_w, tx if tx > 0 else base_x)
                 # Stage 1 Area 2 (Rainy Alley): place Barbon Boss encounter at the end of the alley, not x=0
                 if stage_num == 1 and am["area_index"] == 2 and e.get("rom_eid") == "0x0E":
                     e["effective_trigger_x"] = max_w - 64

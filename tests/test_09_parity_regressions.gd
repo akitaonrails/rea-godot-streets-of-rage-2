@@ -122,3 +122,25 @@ func test_weapon_grip_anchor_and_combo_turn_cancel() -> bool:
 	var turned_ok := (p.state == PlayerFighter.State.IDLE and p.facing == -1 and not p.combo_queued)
 	p.free()
 	return grip_ok and turned_ok
+
+
+func test_exact_rom_props_and_placed_enemies_stage1() -> bool:
+	var sc := StageController.new()
+	sc.manual_step_only = true
+	sc.session = GameSession.new()
+	sc.session.start_new_campaign(1, "axel", "blaze", false)
+	add_child(sc)
+	sc.load_stage_area(1, 0)
+	# First Stage 1 prop must be Phone Booth #1 at exact ROM x=356, drop_id=5 (money_bag), and NO fake hardcoded knife at x=240
+	var prop_ok := (not sc.active_props.is_empty() and absf(sc.active_props[0].pos_x - 356.0) < 1.0 and sc.active_props[0].drop_id == 5)
+	var no_fake_knife := sc.active_pickups.is_empty()
+	# Must contain pre-placed world enemies (is_placed=true) and filter out Hardest/Mania spawn_tier > 2 on 1P Normal
+	var has_placed := false
+	var tier_ok := true
+	for e in sc.next_wave_queue:
+		if bool(e.get("is_placed", false)):
+			has_placed = true
+		if int(e.get("spawn_tier", 0)) > 2:
+			tier_ok = false
+	sc.free()
+	return prop_ok and no_fake_knife and has_placed and tier_ok

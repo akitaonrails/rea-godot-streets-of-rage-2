@@ -42,6 +42,7 @@
       "section": 3,
       "rom_eid": "0x1A",
       "name": "SUZAKU",
+      "is_placed": false,
       "trigger_x": 8,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -49,6 +50,7 @@
       "spawn_z": 192,
       "pal_line": 1,
       "tier": 7,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
       "effective_trigger_x": 8
     },
@@ -57,6 +59,7 @@
       "section": 3,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 80,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -64,6 +67,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 80
     },
@@ -72,6 +76,7 @@
       "section": 3,
       "rom_eid": "0x08",
       "name": "BRASH",
+      "is_placed": false,
       "trigger_x": 160,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -79,6 +84,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 160
     },
@@ -87,6 +93,7 @@
       "section": 3,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 240,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -94,6 +101,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 240
     },
@@ -102,6 +110,7 @@
       "section": 3,
       "rom_eid": "0x0A",
       "name": "MARTIN",
+      "is_placed": false,
       "trigger_x": 320,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -109,6 +118,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 320
     }

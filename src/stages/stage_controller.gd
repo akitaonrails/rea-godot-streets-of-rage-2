@@ -134,14 +134,16 @@ func load_stage_area(stg: int, area: int) -> void:
 	vdp_renderer.load_area_textures(stage_num, area_idx, stage_width_px, area_meta)
 	camera_path = area_meta.get("camera_path", [])
 
-	# Prepare wave spawn queue & camera scroll locks (using ROM effective_trigger_x order)
+	# Prepare wave spawn queue & camera scroll locks (@rom 0x1EF49C FCD2/FCD6 exact order & difficulty/2P gate)
 	next_wave_queue.clear()
+	var max_spawn_tier := session.difficulty_id + (2 if session.num_players >= 2 else 0)
 	var raw_enemies: Array = area_meta.get("enemies", [])
 	for idx in range(raw_enemies.size()):
 		var e_rec: Dictionary = raw_enemies[idx].duplicate()
-		var eff_tx := float(e_rec.get("effective_trigger_x", e_rec.get("trigger_x", 0)))
-		if eff_tx > stage_width_px - 320.0:
-			eff_tx = float(idx) / maxf(1.0, float(raw_enemies.size())) * maxf(0.0, stage_width_px - 340.0)
+		var stier := int(e_rec.get("spawn_tier", 0))
+		if stier > max_spawn_tier:
+			continue
+		var eff_tx := clampf(float(e_rec.get("effective_trigger_x", e_rec.get("trigger_x", 0))), 0.0, maxf(0.0, stage_width_px - 320.0))
 		e_rec["_norm_trigger_x"] = eff_tx
 		next_wave_queue.append(e_rec)
 	next_wave_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["_norm_trigger_x"]) < float(b["_norm_trigger_x"]))
@@ -192,27 +194,20 @@ func load_stage_area(stg: int, area: int) -> void:
 		p2.invuln_frames = 30
 		sound_driver.play_bgm("duel_theme")
 	else:
-		# Spawn destructible ROM stage props at their real ROM (x, z) street positions!
+		# Spawn ALL destructible ROM stage props at their exact ROM (x, z) coordinates (@rom FCCA 18-byte records)
 		var raw_props: Array = area_meta.get("props", [])
-		var placed_x: Array[float] = []
-		var max_props := mini(8, raw_props.size())
-		for pidx in range(max_props):
-			var prec: Dictionary = raw_props[pidx]
-			var px := clampf(float(prec.get("x", 220 + pidx * 200)), 160.0, maxf(180.0, stage_width_px - 80.0))
-			for prev_x in placed_x:
-				if absf(px - prev_x) < 48.0:
-					px = clampf(prev_x + 72.0, 160.0, maxf(180.0, stage_width_px - 80.0))
-			placed_x.append(px)
+		for prec in raw_props:
+			if bool(prec.get("two_player_only", false)) and session.num_players < 2:
+				continue
+			var px := clampf(float(prec.get("x", 220.0)), 64.0, maxf(80.0, stage_width_px - 40.0))
 			var road_y := _eval_camera_path_y(px)
 			var raw_z := float(prec.get("z", z_min + 12.0 + road_y))
 			var pz := clampf(raw_z, z_min + road_y, z_max + road_y)
 			var prop := WorldProp.new()
-			prop.init_prop(String(prec.get("rom_oid", "0x4C")), px, pz, int(prec.get("drop_id", 2)))
+			prop.init_prop(String(prec.get("rom_oid", "0x4C")), px, pz, int(prec.get("drop_id", 8)) & 0x7F)
 			prop.prop_broken.connect(_on_prop_broken)
 			_entities_root.add_child(prop)
 			active_props.append(prop)
-		# Spawn initial ground pickup/weapon
-		_spawn_pickup("knife", true, 16, minf(stage_width_px - 80.0, 240.0), 188.0)
 		if stage_num == 1 and area_idx == 1:
 			sound_driver.play_bgm("in_the_bar")
 		else:
@@ -411,11 +406,17 @@ func _process_wave_spawner() -> void:
 		var ename := String(nxt.get("name", ""))
 		var tier := int(nxt.get("tier", 0))
 		en.init_enemy(eid_hex, ename, diff_name, tier)
-		# Enter cleanly from right or left screen edge per ROM spawn_from_left
-		var from_left := bool(nxt.get("spawn_from_left", int(nxt.get("stream", 0)) == 1)) and camera_x > 32.0
-		en.pos_x = (camera_x - 16.0) if from_left else (camera_x + 332.0)
+		# Spawn at exact ROM world coordinates for pre-placed enemies (trig == 0), or from ROM screen edge for scroll waves!
+		var is_placed := bool(nxt.get("is_placed", false))
+		var from_left := (not is_placed) and bool(nxt.get("spawn_from_left", int(nxt.get("stream", 0)) == 1)) and camera_x > 32.0
+		if is_placed:
+			en.pos_x = clampf(float(nxt.get("spawn_x", camera_x + 280.0)), camera_x + 24.0, stage_width_px - 24.0)
+		else:
+			en.pos_x = (camera_x - 16.0) if from_left else (camera_x + 332.0)
 		var spawn_road_y := _eval_camera_path_y(en.pos_x)
-		en.pos_z = clampf(float(nxt.get("spawn_z", 176.0)) + spawn_road_y, z_min + spawn_road_y, z_max + spawn_road_y)
+		var raw_spawn_z := float(nxt.get("spawn_z", 176.0))
+		var target_z := raw_spawn_z if (is_placed or raw_spawn_z > 224.0) else (raw_spawn_z + spawn_road_y)
+		en.pos_z = clampf(target_z, z_min + spawn_road_y, z_max + spawn_road_y)
 		en.facing = 1 if from_left else -1
 		en.enemy_defeated.connect(_on_enemy_defeated)
 		en.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))

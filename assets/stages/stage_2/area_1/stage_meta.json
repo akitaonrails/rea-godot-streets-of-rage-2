@@ -41,6 +41,7 @@
       "section": 4,
       "rom_eid": "0x14",
       "name": "FOG",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -48,6 +49,7 @@
       "spawn_z": 168,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
       "effective_trigger_x": 0
     },
@@ -56,6 +58,7 @@
       "section": 4,
       "rom_eid": "0x14",
       "name": "GALE",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -63,6 +66,7 @@
       "spawn_z": 168,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
       "effective_trigger_x": 0
     },
@@ -71,6 +75,7 @@
       "section": 4,
       "rom_eid": "0x14",
       "name": "FOG",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -78,44 +83,16 @@
       "spawn_z": 168,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 0
-    },
-    {
-      "stream": 0,
-      "section": 4,
-      "rom_eid": "0x14",
-      "name": "FROST",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 390,
-      "spawn_z": 168,
-      "pal_line": 1,
-      "tier": 4,
-      "hp_segments_raw": 0,
-      "effective_trigger_x": 0
-    },
-    {
-      "stream": 0,
-      "section": 4,
-      "rom_eid": "0x1A",
-      "name": "HAKUYO",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 404,
-      "spawn_z": 194,
-      "pal_line": 0,
-      "tier": 1,
-      "hp_segments_raw": 8,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 16
     },
     {
       "stream": 0,
       "section": 4,
       "rom_eid": "0x1A",
       "name": "RYOKUROU",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -123,8 +100,43 @@
       "spawn_z": 194,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 2,
       "hp_segments_raw": 32,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 68
+    },
+    {
+      "stream": 0,
+      "section": 4,
+      "rom_eid": "0x14",
+      "name": "FROST",
+      "is_placed": true,
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 390,
+      "spawn_z": 168,
+      "pal_line": 1,
+      "tier": 4,
+      "spawn_tier": 0,
+      "hp_segments_raw": 0,
+      "effective_trigger_x": 70
+    },
+    {
+      "stream": 0,
+      "section": 4,
+      "rom_eid": "0x1A",
+      "name": "HAKUYO",
+      "is_placed": true,
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 404,
+      "spawn_z": 194,
+      "pal_line": 0,
+      "tier": 1,
+      "spawn_tier": 0,
+      "hp_segments_raw": 8,
+      "effective_trigger_x": 84
     }
   ],
   "props": [
@@ -132,26 +144,39 @@
       "rom_oid": "0x68",
       "x": 136,
       "z": 216,
-      "drop_id": 133
+      "drop_id": 133,
+      "drop_slug": "money_bag",
+      "two_player_only": true
     },
     {
       "rom_oid": "0x66",
       "x": 168,
       "z": 216,
-      "drop_id": 5
+      "drop_id": 5,
+      "drop_slug": "money_bag",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x68",
       "x": 288,
       "z": 176,
-      "drop_id": 8
+      "drop_id": 8,
+      "drop_slug": "apple",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x66",
       "x": 344,
       "z": 216,
-      "drop_id": 133
+      "drop_id": 133,
+      "drop_slug": "money_bag",
+      "two_player_only": true
     }
   ],
-  "camera_locks_x": []
+  "camera_locks_x": [
+    16,
+    68,
+    70,
+    84
+  ]
 }

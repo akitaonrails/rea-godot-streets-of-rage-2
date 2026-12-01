@@ -44,6 +44,7 @@
       "section": 5,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -51,14 +52,16 @@
       "spawn_z": 162,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 64
     },
     {
       "stream": 0,
       "section": 5,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 320,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -66,6 +69,7 @@
       "spawn_z": 200,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 1,
       "hp_segments_raw": 17,
       "effective_trigger_x": 320
     },
@@ -74,6 +78,7 @@
       "section": 5,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 360,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -81,6 +86,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 360
     },
@@ -89,6 +95,7 @@
       "section": 5,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 400,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -96,6 +103,7 @@
       "spawn_z": 208,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 400
     },
@@ -104,6 +112,7 @@
       "section": 5,
       "rom_eid": "0x0C",
       "name": "BEANO",
+      "is_placed": false,
       "trigger_x": 512,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -111,6 +120,7 @@
       "spawn_z": 184,
       "pal_line": 0,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 448
     },
@@ -119,6 +129,7 @@
       "section": 5,
       "rom_eid": "0x10",
       "name": "L.LISA",
+      "is_placed": false,
       "trigger_x": 512,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -126,6 +137,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 6,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 448
     },
@@ -134,6 +146,7 @@
       "section": 5,
       "rom_eid": "0x10",
       "name": "NORA",
+      "is_placed": false,
       "trigger_x": 512,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -141,6 +154,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 5,
+      "spawn_tier": 4,
       "hp_segments_raw": 65,
       "effective_trigger_x": 448
     }
@@ -150,10 +164,13 @@
       "rom_oid": "0x4C",
       "x": 560,
       "z": 216,
-      "drop_id": 8
+      "drop_id": 8,
+      "drop_slug": "apple",
+      "two_player_only": false
     }
   ],
   "camera_locks_x": [
+    64,
     320,
     360,
     400,

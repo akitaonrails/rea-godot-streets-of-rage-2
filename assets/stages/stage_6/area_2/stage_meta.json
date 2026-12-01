@@ -38,21 +38,24 @@
       "section": 5,
       "rom_eid": "0x22",
       "name": "SOUTHER",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
       "spawn_x": 2848,
-      "spawn_z": 176,
+      "spawn_z": 447,
       "pal_line": 0,
       "tier": 1,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 320
     },
     {
       "stream": 0,
       "section": 5,
       "rom_eid": "0x20",
       "name": "STEALTH",
+      "is_placed": false,
       "trigger_x": 2688,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -60,6 +63,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 320
     },
@@ -68,6 +72,7 @@
       "section": 5,
       "rom_eid": "0x20",
       "name": "BLITZ",
+      "is_placed": false,
       "trigger_x": 2688,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -75,6 +80,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 5,
       "hp_segments_raw": 81,
       "effective_trigger_x": 320
     },
@@ -83,6 +89,7 @@
       "section": 5,
       "rom_eid": "0x20",
       "name": "KITE",
+      "is_placed": false,
       "trigger_x": 2688,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -90,6 +97,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 5,
       "hp_segments_raw": 81,
       "effective_trigger_x": 320
     }
@@ -99,25 +107,33 @@
       "rom_oid": "0x7E",
       "x": 2432,
       "z": 422,
-      "drop_id": 5
+      "drop_id": 5,
+      "drop_slug": "money_bag",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x7E",
       "x": 2517,
-      "z": 168,
-      "drop_id": 6
+      "z": 472,
+      "drop_id": 6,
+      "drop_slug": "gold_bar",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x7E",
       "x": 2608,
       "z": 439,
-      "drop_id": 9
+      "drop_id": 9,
+      "drop_slug": "chicken",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x7E",
       "x": 2640,
       "z": 457,
-      "drop_id": 137
+      "drop_id": 137,
+      "drop_slug": "chicken",
+      "two_player_only": true
     }
   ],
   "camera_locks_x": [

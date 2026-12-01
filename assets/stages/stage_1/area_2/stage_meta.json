@@ -44,23 +44,9 @@
     {
       "stream": 0,
       "section": 6,
-      "rom_eid": "0x08",
-      "name": "GALSIA",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 331,
-      "spawn_z": 208,
-      "pal_line": 0,
-      "tier": 4,
-      "hp_segments_raw": 16,
-      "effective_trigger_x": 0
-    },
-    {
-      "stream": 0,
-      "section": 6,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -68,14 +54,33 @@
       "spawn_z": 172,
       "pal_line": 0,
       "tier": 4,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
       "effective_trigger_x": 0
     },
     {
       "stream": 0,
       "section": 6,
+      "rom_eid": "0x08",
+      "name": "GALSIA",
+      "is_placed": true,
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 331,
+      "spawn_z": 208,
+      "pal_line": 0,
+      "tier": 4,
+      "spawn_tier": 1,
+      "hp_segments_raw": 16,
+      "effective_trigger_x": 11
+    },
+    {
+      "stream": 0,
+      "section": 6,
       "rom_eid": "0x12",
       "name": "Y.SIGNAL",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -83,29 +88,16 @@
       "spawn_z": 172,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 2,
       "hp_segments_raw": 32,
-      "effective_trigger_x": 0
-    },
-    {
-      "stream": 0,
-      "section": 6,
-      "rom_eid": "0x12",
-      "name": "Y.SIGNAL",
-      "trigger_x": 0,
-      "timer_sec": 0,
-      "spawn_from_left": false,
-      "spawn_x": 418,
-      "spawn_z": 209,
-      "pal_line": 0,
-      "tier": 1,
-      "hp_segments_raw": 48,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 83
     },
     {
       "stream": 1,
       "section": 6,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -113,14 +105,16 @@
       "spawn_z": 178,
       "pal_line": 0,
       "tier": 4,
+      "spawn_tier": 4,
       "hp_segments_raw": 66,
-      "effective_trigger_x": 64
+      "effective_trigger_x": 96
     },
     {
       "stream": 1,
       "section": 6,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -128,14 +122,16 @@
       "spawn_z": 208,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 3,
       "hp_segments_raw": 50,
-      "effective_trigger_x": 64
+      "effective_trigger_x": 96
     },
     {
       "stream": 1,
       "section": 6,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -143,14 +139,16 @@
       "spawn_z": 178,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 2,
       "hp_segments_raw": 34,
-      "effective_trigger_x": 64
+      "effective_trigger_x": 96
     },
     {
       "stream": 1,
       "section": 6,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -158,14 +156,16 @@
       "spawn_z": 208,
       "pal_line": 0,
       "tier": 1,
+      "spawn_tier": 1,
       "hp_segments_raw": 18,
-      "effective_trigger_x": 64
+      "effective_trigger_x": 96
     },
     {
       "stream": 1,
       "section": 6,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -173,14 +173,16 @@
       "spawn_z": 178,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 1,
       "hp_segments_raw": 18,
-      "effective_trigger_x": 64
+      "effective_trigger_x": 96
     },
     {
       "stream": 1,
       "section": 6,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -188,14 +190,16 @@
       "spawn_z": 208,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 4,
       "hp_segments_raw": 66,
-      "effective_trigger_x": 64
+      "effective_trigger_x": 96
     },
     {
       "stream": 1,
       "section": 6,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -203,14 +207,33 @@
       "spawn_z": 178,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 3,
       "hp_segments_raw": 50,
-      "effective_trigger_x": 64
+      "effective_trigger_x": 96
+    },
+    {
+      "stream": 0,
+      "section": 6,
+      "rom_eid": "0x12",
+      "name": "Y.SIGNAL",
+      "is_placed": true,
+      "trigger_x": 0,
+      "timer_sec": 0,
+      "spawn_from_left": false,
+      "spawn_x": 418,
+      "spawn_z": 209,
+      "pal_line": 0,
+      "tier": 1,
+      "spawn_tier": 3,
+      "hp_segments_raw": 48,
+      "effective_trigger_x": 98
     },
     {
       "stream": 0,
       "section": 6,
       "rom_eid": "0x0E",
       "name": "BARBON",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -218,6 +241,7 @@
       "spawn_z": 184,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
       "effective_trigger_x": 1152
     }
@@ -227,17 +251,24 @@
       "rom_oid": "0x5E",
       "x": 240,
       "z": 168,
-      "drop_id": 137
+      "drop_id": 137,
+      "drop_slug": "chicken",
+      "two_player_only": true
     },
     {
       "rom_oid": "0x5E",
       "x": 272,
       "z": 168,
-      "drop_id": 9
+      "drop_id": 9,
+      "drop_slug": "chicken",
+      "two_player_only": false
     }
   ],
   "camera_locks_x": [
-    64,
+    11,
+    83,
+    96,
+    98,
     1152
   ]
 }

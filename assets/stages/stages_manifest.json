@@ -12,7 +12,7 @@
           "area_index": 0,
           "width_px": 3072,
           "enemy_count": 47,
-          "prop_count": 11,
+          "prop_count": 8,
           "meta_file": "assets/stages/stage_1/area_0/stage_meta.json"
         },
         {
@@ -55,7 +55,7 @@
           "area_index": 2,
           "width_px": 1536,
           "enemy_count": 27,
-          "prop_count": 12,
+          "prop_count": 6,
           "meta_file": "assets/stages/stage_2/area_2/stage_meta.json"
         }
       ]

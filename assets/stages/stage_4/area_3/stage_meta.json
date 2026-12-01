@@ -41,6 +41,7 @@
       "section": 11,
       "rom_eid": "0x26",
       "name": "ABADEDE",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -48,8 +49,9 @@
       "spawn_z": 196,
       "pal_line": 0,
       "tier": 0,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 32
     }
   ],
   "props": [
@@ -57,14 +59,20 @@
       "rom_oid": "0x80",
       "x": 240,
       "z": 184,
-      "drop_id": 9
+      "drop_id": 9,
+      "drop_slug": "chicken",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x80",
       "x": 272,
       "z": 184,
-      "drop_id": 137
+      "drop_id": 137,
+      "drop_slug": "chicken",
+      "two_player_only": true
     }
   ],
-  "camera_locks_x": []
+  "camera_locks_x": [
+    32
+  ]
 }

@@ -42,6 +42,7 @@
       "section": 2,
       "rom_eid": "0x12",
       "name": "Y.SIGNAL",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -49,14 +50,16 @@
       "spawn_z": 184,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 120
     },
     {
       "stream": 0,
       "section": 2,
       "rom_eid": "0x12",
       "name": "R.SIGNAL",
+      "is_placed": true,
       "trigger_x": 0,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -64,14 +67,16 @@
       "spawn_z": 200,
       "pal_line": 1,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 0,
-      "effective_trigger_x": 0
+      "effective_trigger_x": 144
     },
     {
       "stream": 0,
       "section": 2,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 160,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -79,6 +84,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 160
     },
@@ -87,6 +93,7 @@
       "section": 2,
       "rom_eid": "0x08",
       "name": "JOSEPH",
+      "is_placed": false,
       "trigger_x": 240,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -94,6 +101,7 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 3,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 240
     },
@@ -102,6 +110,7 @@
       "section": 2,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 320,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -109,6 +118,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 320
     },
@@ -117,6 +127,7 @@
       "section": 2,
       "rom_eid": "0x0A",
       "name": "GONZALEZ",
+      "is_placed": false,
       "trigger_x": 400,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -124,12 +135,15 @@
       "spawn_z": 176,
       "pal_line": 1,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 320
     }
   ],
   "props": [],
   "camera_locks_x": [
+    120,
+    144,
     160,
     240,
     320

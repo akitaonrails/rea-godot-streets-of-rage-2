@@ -42,6 +42,7 @@
       "section": 0,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 160,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -49,6 +50,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 160
     },
@@ -57,6 +59,7 @@
       "section": 0,
       "rom_eid": "0x08",
       "name": "GALSIA",
+      "is_placed": false,
       "trigger_x": 240,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -64,6 +67,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 2,
       "hp_segments_raw": 33,
       "effective_trigger_x": 240
     },
@@ -72,6 +76,7 @@
       "section": 0,
       "rom_eid": "0x2C",
       "name": "OXYGEN",
+      "is_placed": false,
       "trigger_x": 256,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -79,6 +84,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 256
     },
@@ -87,6 +93,7 @@
       "section": 0,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 320,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -94,6 +101,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 320
     },
@@ -102,6 +110,7 @@
       "section": 0,
       "rom_eid": "0x2C",
       "name": "HYDROGEN",
+      "is_placed": false,
       "trigger_x": 384,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -109,6 +118,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 6,
+      "spawn_tier": 4,
       "hp_segments_raw": 65,
       "effective_trigger_x": 384
     },
@@ -117,6 +127,7 @@
       "section": 0,
       "rom_eid": "0x0A",
       "name": "DONOVAN",
+      "is_placed": false,
       "trigger_x": 400,
       "timer_sec": 0,
       "spawn_from_left": true,
@@ -124,6 +135,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 3,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 400
     },
@@ -132,6 +144,7 @@
       "section": 0,
       "rom_eid": "0x2C",
       "name": "MERCURY",
+      "is_placed": false,
       "trigger_x": 576,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -139,6 +152,7 @@
       "spawn_z": 176,
       "pal_line": 0,
       "tier": 6,
+      "spawn_tier": 3,
       "hp_segments_raw": 49,
       "effective_trigger_x": 448
     },
@@ -147,6 +161,7 @@
       "section": 0,
       "rom_eid": "0x24",
       "name": "BEAR JR.",
+      "is_placed": false,
       "trigger_x": 576,
       "timer_sec": 0,
       "spawn_from_left": false,
@@ -154,6 +169,7 @@
       "spawn_z": 192,
       "pal_line": 0,
       "tier": 2,
+      "spawn_tier": 0,
       "hp_segments_raw": 1,
       "effective_trigger_x": 448
     }
@@ -163,13 +179,17 @@
       "rom_oid": "0x88",
       "x": 557,
       "z": 168,
-      "drop_id": 8
+      "drop_id": 8,
+      "drop_slug": "apple",
+      "two_player_only": false
     },
     {
       "rom_oid": "0x88",
       "x": 702,
       "z": 168,
-      "drop_id": 136
+      "drop_id": 136,
+      "drop_slug": "apple",
+      "two_player_only": true
     }
   ],
   "camera_locks_x": [
