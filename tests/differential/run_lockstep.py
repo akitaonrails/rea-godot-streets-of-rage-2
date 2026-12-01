@@ -54,6 +54,13 @@ TRACE_MANIFEST: list[dict[str, Any]] = [
         "char": "skate",
         "strict": True,
     },
+    {
+        "name": "round1_wave1_combat",
+        "stage": 1,
+        "area": 0,
+        "char": "axel",
+        "strict": True,
+    },
 ]
 
 

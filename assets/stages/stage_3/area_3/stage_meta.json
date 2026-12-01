@@ -66,6 +66,13 @@
       "hp_byte": 12,
       "pal_line": 1,
       "tier": 7,
+      "spawn_mode": 1,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 300,
       "spawn_tier": 0
     },
     {
@@ -83,6 +90,13 @@
       "hp_byte": 2,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 6,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -100,6 +114,13 @@
       "hp_byte": 2,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 6,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -117,6 +138,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 2
     },
     {
@@ -134,6 +162,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 6,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     }
   ],
@@ -153,6 +188,13 @@
       "hp_byte": 12,
       "pal_line": 1,
       "tier": 7,
+      "spawn_mode": 1,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 300,
       "spawn_tier": 0
     },
     {
@@ -170,6 +212,13 @@
       "hp_byte": 2,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 6,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -187,6 +236,13 @@
       "hp_byte": 2,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 6,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -204,6 +260,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 2
     },
     {
@@ -221,6 +284,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 6,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     }
   ],

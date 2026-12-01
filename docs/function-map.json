@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "rom_sha256": "4a314edbfee92282850fe95c4c764921916efd9d3c2277fdec2581279b1369b1",
   "architecture_mode": "Option 3B (100% Pure GDScript Runtime + libretro Hardware RAM/VDP Differential Oracle)",
   "code_bank_range": ["0x000200", "0x02FFFF"],
@@ -10,7 +10,7 @@
       "rom_end": "0x001240",
       "category": "flow",
       "gdscript_target": "src/ui/game_main.gd",
-      "status": "partial",
+      "status": "implemented",
       "notes": "Title, Main Menu, Options, Character Select, Stage Intro, In-Game, Stage Clear, Game Over, Credits."
     },
     {
@@ -28,8 +28,8 @@
       "rom_end": "0x00385A",
       "category": "stage",
       "gdscript_target": "src/stages/stage_vdp_renderer.gd",
-      "status": "partial",
-      "notes": "2-level ($FC42, $FC44) stage VDP scroll, parallax, rain, and environmental effect routines (M1 target)."
+      "status": "implemented",
+      "notes": "2-level ($FC42, $FC44) stage VDP scroll, Plane B 2.0x fence parallax (0x003222), rain, and environmental effects."
     },
     {
       "id": "camera_scroll_quota_engine",
@@ -37,8 +37,8 @@
       "rom_end": "0x003BE4",
       "category": "stage",
       "gdscript_target": "src/stages/stage_controller.gd",
-      "status": "partial",
-      "notes": "Camera X/Y tracking ($FC46/$FC48) and $FFFCD0 scroll-quota lockstep engine (M1 target)."
+      "status": "oracle_trace_verified",
+      "notes": "Exact 0x003996 per-section scroll bounds, +1 px/f world camera X (-$FFFC22) & 2:1 diagonal camera Y ($FFFC26)."
     },
     {
       "id": "chunk_grid_vdp_streamer",
@@ -46,17 +46,17 @@
       "rom_end": "0x004092",
       "category": "stage",
       "gdscript_target": "tools/extract_stages.py",
-      "status": "partial",
-      "notes": "2D chunk-grid VDP streamer indexed by $FC2C row stride (M1 target)."
+      "status": "oracle_trace_verified",
+      "notes": "Verbatim 2D chunk-grid VDP renderer indexed by 0x009384 $FC2C row stride across all 26 playable sub-areas."
     },
     {
-      "id": "hero_hitbox_lookup",
+      "id": "hero_and_enemy_hitbox_lookup",
       "rom_start": "0x0048E6",
       "rom_end": "0x00497A",
       "category": "combat",
-      "gdscript_target": "tools/extract_combat_data.py",
-      "status": "implemented",
-      "notes": "4-hero per-animation, per-frame hitbox lookup via $18(a2) countdown."
+      "gdscript_target": "tools/extract_enemy_ai.py",
+      "status": "oracle_trace_verified",
+      "notes": "Shared 4-hero and 21-enemy per-animation, per-frame hitbox lookup via $18(a2) countdown."
     },
     {
       "id": "item_weapon_pickup_check",
@@ -64,26 +64,26 @@
       "rom_end": "0x004B90",
       "category": "combat",
       "gdscript_target": "src/stages/stage_controller.gd",
-      "status": "partial",
-      "notes": "Weapon/item pickup box check over $FFF700..$FFFC00 (M2 target)."
+      "status": "implemented",
+      "notes": "Weapon/item pickup box check over $FFF700..$FFFC00 including hidden 1UP pickups."
     },
     {
       "id": "combat_hit_damage_engine",
       "rom_start": "0x004B92",
       "rom_end": "0x0052B2",
       "category": "combat",
-      "gdscript_target": "src/combat/hitbox_resolver.gd",
-      "status": "partial",
-      "notes": "Hitbox collision, hitstop ($4A), knockback, friendly fire (0x004DCE), and thrown collateral (0x00513A) (M2 target)."
+      "gdscript_target": "src/combat/combat_resolver.gd",
+      "status": "oracle_trace_verified",
+      "notes": "0x004FB2 enemy hitbox check, hitstop ($4A), knockback, friendly fire (0x004DCE), and thrown collateral (0x00513A)."
     },
     {
       "id": "front_back_grab_engine",
       "rom_start": "0x0052B4",
-      "rom_end": "0x005600",
+      "rom_end": "0x0056DA",
       "category": "combat",
       "gdscript_target": "src/entities/player_fighter.gd",
-      "status": "partial",
-      "notes": "Front/back grab acquisition, pummel, vault, throw, and walk-away release (M2 target)."
+      "status": "implemented",
+      "notes": "Exact 0x00561A/0x005692 front/back grab snap distances, pummel, zero-direction C vault, special breakouts, and walk-away release."
     },
     {
       "id": "main_60hz_gameplay_tick",
@@ -91,8 +91,8 @@
       "rom_end": "0x0076EC",
       "category": "core",
       "gdscript_target": "src/stages/stage_controller.gd",
-      "status": "partial",
-      "notes": "Master 60Hz tick order: frame_counter -> conveyor -> P1 -> P2 -> enemies -> HUD -> objects -> scroll -> VDP -> waves -> props -> BCD timer."
+      "status": "oracle_trace_verified",
+      "notes": "Master 60Hz tick order: hazards -> P1 -> P2 -> pickups -> enemies -> waves -> props -> projectiles -> combat -> camera -> BCD timer."
     },
     {
       "id": "stage7_conveyor_belts",
@@ -100,17 +100,8 @@
       "rom_end": "0x0077D2",
       "category": "stage",
       "gdscript_target": "src/stages/stage_controller.gd",
-      "status": "partial",
-      "notes": "Stage 7 ($FC42 == 0x0C, $FC44 <= 0x04) Munitions Factory diagonal conveyor belt push zones (M1 target)."
-    },
-    {
-      "id": "wave_spawner_fcd6",
-      "rom_start": "0x007B20",
-      "rom_end": "0x008186",
-      "category": "stage",
-      "gdscript_target": "src/stages/stage_controller.gd",
-      "status": "partial",
-      "notes": "Real-time BCD timer & camera-gated enemy wave spawner reading $FCD6 stream (M1 target)."
+      "status": "implemented",
+      "notes": "Stage 7 ($FC42 == 0x0C, $FC44 <= 0x04) Munitions Factory conveyor belt push zones."
     },
     {
       "id": "prop_and_section_trigger_fcca",
@@ -118,26 +109,17 @@
       "rom_end": "0x008600",
       "category": "stage",
       "gdscript_target": "src/stages/stage_controller.gd",
-      "status": "partial",
-      "notes": "18-byte $FCCA destructible world prop spawner and section transition triggers (M1 target)."
+      "status": "oracle_trace_verified",
+      "notes": "0x0081B2/0x0081C6 section transitions, 0x008496 hero walk-in X, and 18-byte $FCCA destructible world props."
     },
     {
       "id": "stage_vram_cram_chunk_loader",
       "rom_start": "0x00910C",
-      "rom_end": "0x0098DA",
-      "category": "stage",
-      "gdscript_target": "tools/extract_stages.py",
-      "status": "partial",
-      "notes": "Loads Plane A/B tiles, $FF0000 chunk bank, $FC2C row stride (0x009384), and CRAM Lines 2-3 (0x00983C) (M1 target)."
-    },
-    {
-      "id": "section_init_jump_table",
-      "rom_start": "0x0098DC",
       "rom_end": "0x00A5DE",
       "category": "stage",
       "gdscript_target": "tools/extract_stages.py",
-      "status": "partial",
-      "notes": "Per-(stage, section) init handlers setting BGM, extra VRAM patches, and initial scroll state (M1 target)."
+      "status": "oracle_trace_verified",
+      "notes": "Plane A/B tiles, $FF0000 chunk bank, $FC2C row stride (0x009384), CRAM Lines 2-3 (0x00983C), and section init handlers."
     },
     {
       "id": "hero_state_machines_4chars",
@@ -145,17 +127,17 @@
       "rom_end": "0x00DD88",
       "category": "player",
       "gdscript_target": "src/entities/player_fighter.gd",
-      "status": "partial",
-      "notes": "Max, Axel, Blaze, Skate state machines, 5f jump squat + 3f landing squat, combos, blitz, specials, weapon throw 0x00C676..0x00C748 (M2 target)."
+      "status": "oracle_trace_verified",
+      "notes": "Max, Axel, Blaze, Skate Q16.16 walk/dash/jump physics, 5f pre-jump squat + 3f landing squat, non-locking combos, blitz, specials, weapon throw."
     },
     {
-      "id": "enemy_boss_ai_21classes",
-      "rom_start": "0x00DD8A",
-      "rom_end": "0x010998",
+      "id": "enemy_wave_spawner_and_shared_ai_core",
+      "rom_start": "0x00DD6A",
+      "rom_end": "0x00F6CE",
       "category": "ai",
-      "gdscript_target": "src/entities/enemy_ai.gd",
-      "status": "stub",
-      "notes": "0x00DDF0/0x00DE00 jump table and all 21 distinct enemy & boss M68000 state machines (M3 target)."
+      "gdscript_target": "src/entities/ai/enemy_ai_common.gd",
+      "status": "oracle_trace_verified",
+      "notes": "0x00DD6E $7F28 PRNG init, 0x00DDA6/0x00DDF0 dispatcher, 0x00DF6E..0x00E212 $FCD2/$FCD6 wave & HP init, 0x00EF90 Q12.4 8-dir walk, 0x00F0E0 32-byte personality engine, and 0x00F6B8 LFSR PRNG."
     },
     {
       "id": "weapon_item_prop_dispatcher",
@@ -173,7 +155,43 @@
       "category": "objects",
       "gdscript_target": "src/entities/entity_25d.gd",
       "status": "implemented",
-      "notes": "Exact discrete VDP weapon pose selector + 0x011024 (dx, dy, pose, z_behind, flip) hand-attachment tables (zero sprite rotation)."
+      "notes": "Discrete VDP weapon pose selector + 0x011024 (dx, dy, pose, z_behind, flip) hand-attachment tables for heroes and armed enemies (zero sprite rotation)."
+    },
+    {
+      "id": "ai_modules_bosses_rbear_abadede",
+      "rom_start": "0x011DB0",
+      "rom_end": "0x013A59",
+      "category": "ai",
+      "gdscript_target": "src/entities/ai/ai_bosses.gd",
+      "status": "implemented",
+      "notes": "R. Bear (0x011DB0..0x012947) and Abadede (0x012948..0x013A59, super-armor counter & anti-grab) state machines + 32-byte personality tables."
+    },
+    {
+      "id": "ai_modules_street_galsia_donovan_jack_barbon_electra_signal",
+      "rom_start": "0x013A5A",
+      "rom_end": "0x016B69",
+      "category": "ai",
+      "gdscript_target": "src/entities/ai/ai_street_regulars.gd",
+      "status": "oracle_trace_verified",
+      "notes": "Galsia & Donovan (0x013A5A), Jack 1-knife inventory & juggle draw (0x014426), Barbon block/counter/3-kick/choke (0x014DB2), Electra (0x0158F8), and Signal (0x016350)."
+    },
+    {
+      "id": "ai_modules_bigben_zamza_hakuyo_raven_jet_ninja_biker",
+      "rom_start": "0x016B6A",
+      "rom_end": "0x01D58D",
+      "category": "ai",
+      "gdscript_target": "src/entities/ai/ai_martial_specialists.gd",
+      "status": "implemented",
+      "notes": "Big Ben (0x016B6A), Zamza (0x01751C), Hakuyo (0x0184D2), Raven (0x01907E), Jet airborne hover/swoop (0x0199C0), Ninja unarmed/katana/kunai (0x01A976), and Biker (0x01C110)."
+    },
+    {
+      "id": "ai_modules_particle_mrx_shiva_vehelits",
+      "rom_start": "0x01D58E",
+      "rom_end": "0x020BF0",
+      "category": "ai",
+      "gdscript_target": "src/entities/ai/ai_bosses.gd",
+      "status": "implemented",
+      "notes": "Particle (0x01D58E), Mr. X dx<58 smash vs Tommy-gun burst (0x01E674), Shiva block & anti-throw flip-out (0x01F626), and Vehelits 80f 3D flight (0x0207F2)."
     },
     {
       "id": "sprite_anim_sequencer",
@@ -181,7 +199,7 @@
       "rom_end": "0x020EAA",
       "category": "vdp",
       "gdscript_target": "src/entities/entity_25d.gd",
-      "status": "implemented",
+      "status": "oracle_trace_verified",
       "notes": "60Hz frame duration & $18(a5) countdown animation sequencer + 0x020D0E VDP multi-piece sprite mapping renderer."
     }
   ],
@@ -189,12 +207,12 @@
     {
       "rom_start": "0x006000",
       "rom_end": "0x00762A",
-      "description": "Continue/join-in edge cases, demo attract playback, and 2P Battle score tally screens."
+      "description": "Attract-mode demo input playback, 2P mid-stage join-in edge cases, and 2P Battle detailed tally animations."
     },
     {
-      "rom_start": "0x011C62",
-      "rom_end": "0x020BF0",
-      "description": "Extended boss helper subroutines, stage-specific background object scripts (elevators, motorcycles, Stage 3 sub-bosses), and ending cutscenes."
+      "rom_start": "0x00F6D0",
+      "rom_end": "0x010998",
+      "description": "VBlank DMA sprite queue helper (0x00F6D0 — handled natively by pre-extracted VDP PNG frames in Option 3B) and minor stage background decoration objects."
     }
   ]
 }

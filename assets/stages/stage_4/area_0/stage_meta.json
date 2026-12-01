@@ -84,6 +84,13 @@
       "hp_byte": 2,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -101,6 +108,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -118,6 +132,13 @@
       "hp_byte": 9,
       "pal_line": 0,
       "tier": 5,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 200,
       "spawn_tier": 0
     },
     {
@@ -135,6 +156,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 2
     },
     {
@@ -152,6 +180,13 @@
       "hp_byte": 3,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -169,6 +204,13 @@
       "hp_byte": 9,
       "pal_line": 1,
       "tier": 5,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 200,
       "spawn_tier": 0
     },
     {
@@ -186,6 +228,13 @@
       "hp_byte": 3,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 3,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 2
     },
     {
@@ -203,6 +252,13 @@
       "hp_byte": 2,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 3,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -220,6 +276,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -237,6 +300,13 @@
       "hp_byte": 2,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -254,6 +324,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 10000,
       "spawn_tier": 0
     },
     {
@@ -271,6 +348,13 @@
       "hp_byte": 12,
       "pal_line": 1,
       "tier": 5,
+      "spawn_mode": 2,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 300,
       "spawn_tier": 0
     },
     {
@@ -288,6 +372,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 1,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -305,6 +396,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -322,6 +420,13 @@
       "hp_byte": 3,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -339,6 +444,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 4,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -356,6 +468,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 4,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 2
     },
     {
@@ -373,6 +492,13 @@
       "hp_byte": 3,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 2
     },
     {
@@ -390,6 +516,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -407,6 +540,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     }
   ],
@@ -426,6 +566,13 @@
       "hp_byte": 2,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -443,6 +590,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -460,6 +614,13 @@
       "hp_byte": 9,
       "pal_line": 0,
       "tier": 5,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 200,
       "spawn_tier": 0
     },
     {
@@ -477,6 +638,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 2
     },
     {
@@ -494,6 +662,13 @@
       "hp_byte": 3,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -511,6 +686,13 @@
       "hp_byte": 9,
       "pal_line": 1,
       "tier": 5,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 200,
       "spawn_tier": 0
     },
     {
@@ -528,6 +710,13 @@
       "hp_byte": 3,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 3,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 2
     },
     {
@@ -545,6 +734,13 @@
       "hp_byte": 2,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 3,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -562,6 +758,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -579,6 +782,13 @@
       "hp_byte": 2,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -596,6 +806,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 5,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 10000,
       "spawn_tier": 0
     },
     {
@@ -613,6 +830,13 @@
       "hp_byte": 12,
       "pal_line": 1,
       "tier": 5,
+      "spawn_mode": 2,
+      "hurtbox": [
+        14,
+        68,
+        6
+      ],
+      "ko_score": 300,
       "spawn_tier": 0
     },
     {
@@ -630,6 +854,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 1,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -647,6 +878,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -664,6 +902,13 @@
       "hp_byte": 3,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 0
     },
     {
@@ -681,6 +926,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 4,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -698,6 +950,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 4,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 2
     },
     {
@@ -715,6 +974,13 @@
       "hp_byte": 3,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 100,
       "spawn_tier": 2
     },
     {
@@ -732,6 +998,13 @@
       "hp_byte": 5,
       "pal_line": 0,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     },
     {
@@ -749,6 +1022,13 @@
       "hp_byte": 5,
       "pal_line": 1,
       "tier": 3,
+      "spawn_mode": 0,
+      "hurtbox": [
+        14,
+        72,
+        6
+      ],
+      "ko_score": 150,
       "spawn_tier": 0
     }
   ],

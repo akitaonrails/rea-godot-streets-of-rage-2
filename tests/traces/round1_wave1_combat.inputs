@@ -1,0 +1,13 @@
+# hold_frames  libretro_joypad_hex_mask  comment
+# Libretro joypad bits: B=0x0001(Attack), Y=0x0002(Special), START=0x0008, UP=0x0010, DOWN=0x0020, LEFT=0x0040, RIGHT=0x0080, A=0x0100(Jump)
+15  0x0000  # Opening settle
+96  0x0080  # Walk RIGHT 96f toward opening Galsia
+24  0x0000  # Let Galsia close into Jab 1 reach
+4   0x0001  # Jab 1 (anim 58)
+14  0x0000  # Chain window
+4   0x0001  # Jab 2 (anim 60)
+20  0x0000  # Chain window
+4   0x0001  # Combo 3 kick (anim 62)
+20  0x0000  # Chain window
+4   0x0001  # Combo 4 finisher (anim 64) -> KO opening Galsia!
+20  0x0000  # Watch KO fall & Signal wave approach

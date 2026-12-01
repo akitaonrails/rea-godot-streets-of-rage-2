@@ -1,16 +1,19 @@
 class_name EnemyFighter
 extends Entity25D
-## 1:1 Streets of Rage 2 enemy & boss fighter state machine.
+## 1:1 Streets of Rage 2 M68000 enemy & boss fighter state machine.
 ##
-## @rom 0x1EF49C (Scene wave spawns), 0x00513A (Thrown collateral damage),
-## @rom 0x002AA6+ (Enemy attack hitboxes). All AI & class patterns live in EnemyAI.
+## @rom 0x00DDA6..0x00DE4F (Master 21-class state jump table)
+## @rom 0x00E050..0x00E212 (24-byte $FCD2/$FCD6 wave spawn init)
+## @rom 0x004FB2..0x00513A (0x0048E6 enemy hitbox lookup & thrown collateral)
+## @rom 0x011DB0..0x020BF0 (18 M68000 enemy & boss AI modules)
 
 enum State {
 	APPROACH,
 	IDLE_PAUSE,
 	ATTACK_WINDUP,
 	ATTACK_ACTIVE,
-	BOSS_SPECIAL,
+	GUARD_BLOCK,
+	WEAPON_DRAW,
 	GRABBED,
 	THROWN,
 	HITSTUN,
@@ -21,40 +24,92 @@ enum State {
 
 var rom_eid: String = "0x08"
 var enemy_slug: String = "galsia"
+var module_id: String = "galsia_donovan"
 var hud_name: String = "GALSIA"
 var is_boss: bool = false
 var throwable_by_all: bool = true
 var ko_score: int = 100
 var extra_bars: int = 0
+var slot_index: int = 0
 
 var walk_vx: float = 0.75
 var walk_vz: float = 0.45
 var enemy_data: Dictionary = {}
+var ai_class_info: Dictionary = {}
+var verified_attacks: Dictionary = {}
+var personality_row: Dictionary = {}
+
+# M68000 AI entity RAM ($ce, $d0, $d2, $d4, $d6, $df)
+var ai_submode: int = 2
+var ai_timer: int = 20
+var ai_dir8: int = 6
+var ai_param_d4: int = 80
+var ai_speed_q4: int = 12
+var ai_df_index: int = 2
+
 var state: State = State.APPROACH
 var state_timer: int = 0
-var ai_cooldown: int = 30
-var flank_side: int = 1 # +1 right of player, -1 left of player
-var active_attack_dmg: int = 10
-var active_attack_reach: float = 42.0
+var ai_cooldown: int = 24
+var flank_side: int = 1
+var active_attack_anim: int = 58
+var active_attack_dmg: int = 8
+var active_attack_reach: float = 44.0
+var active_attack_offset_y: float = 48.0
 var active_attack_kd: bool = false
+var active_rush_vx: float = 0.0
+var active_cooldown_after: int = 38
+var pending_proj_kind: String = ""
+var pending_proj_spd: float = 0.0
+var pending_proj_dmg: int = 0
+var pending_proj_kd: bool = false
+var pending_launch_vy: float = 0.0
+var pending_draw_weapon: String = ""
+
 var hit_players_this_swing: Array = []
 var thrown_collateral_dmg: int = 16
 var grabber: Node = null
 var guard_frames: int = 0
+var guard_slide_vx: float = 0.0
 var consecutive_hits: int = 0
 var burst_shots_left: int = 0
 var burst_shot_timer: int = 0
 var _attack_cycle_idx: int = 0
-var last_attack_was_ranged: bool = false
 var ai_tick: int = 0
+
+# Discrete VDP held weapon (knife / pipe / katana / kunai via @rom 0x011024)
+var held_weapon_slug: String = ""
+var held_weapon_drops_left: int = 3
+var _weapon_sprite: Sprite2D = null
+var _fallback_prng: RomPrng = RomPrng.new()
 
 signal enemy_defeated(enemy: EnemyFighter)
 signal sfx_requested(slug: String)
 signal projectile_fired(kind: String, x: float, y: float, z: float, dir: int, speed: float, dmg: int, kd: bool)
+signal weapon_dropped(weapon_slug: String, drops_left: int, x: float, z: float)
 
 
-func init_enemy(eid_hex: String, custom_name: String, difficulty_name: String, tier_idx: int = 0) -> void:
-	rom_eid = eid_hex.to_upper()
+func _setup_visuals() -> void:
+	super._setup_visuals()
+	if _weapon_sprite == null:
+		_weapon_sprite = Sprite2D.new()
+		_weapon_sprite.name = "HeldWeaponSprite"
+		_weapon_sprite.centered = false
+		_weapon_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_weapon_sprite.visible = false
+		add_child(_weapon_sprite)
+
+
+func init_enemy(
+	eid_hex: String,
+	custom_name: String,
+	difficulty_name: String,
+	pal_idx: int = 0,
+	aggro_tier: int = 0,
+	spawn_mode: int = 0,
+	difficulty_id: int = 2,
+	two_player: bool = false
+) -> void:
+	rom_eid = "0x" + eid_hex.strip_edges().trim_prefix("0x").trim_prefix("0X").to_upper()
 	enemy_data = AssetRegistry.get_enemy_by_eid(rom_eid)
 	if enemy_data.is_empty():
 		enemy_data = AssetRegistry.get_enemy_by_slug("galsia")
@@ -65,36 +120,73 @@ func init_enemy(eid_hex: String, custom_name: String, difficulty_name: String, t
 	ko_score = int(enemy_data.get("ko_score", 100))
 	lie_duration = int(enemy_data.get("knockdown_lie_frames", 100 if is_boss else 60))
 
-	var hp_info: Dictionary = enemy_data.get("hp_by_difficulty", {}).get(difficulty_name, {"total_hp": 56, "extra_bars": 0})
-	var raw_hp := int(hp_info.get("total_hp", 56))
-	# Authentic SoR2 pacing: Round 1 Galsia (~39 HP) dies in 1 full Axel 4-hit combo; bosses stay chunky
-	max_hp = maxi(24, roundi(float(raw_hp) * (0.80 if is_boss else 0.70)))
+	var hp_info: Dictionary = enemy_data.get("hp_by_difficulty", {}).get(difficulty_name, {"total_hp": 24, "extra_bars": 0})
+	max_hp = maxi(8, int(hp_info.get("total_hp", 24)))
 	extra_bars = int(hp_info.get("extra_bars", 0))
 	hp = max_hp
 	display_hp = float(hp)
 
-	walk_vx = float(enemy_data.get("walk_vx_px", 0.75))
-	walk_vz = float(enemy_data.get("walk_vz_px", 0.45))
-
 	var hb: Dictionary = enemy_data.get("hurtbox", {})
 	hurt_half_w = float(hb.get("half_width_x", 14))
-	hurt_height_y = float(hb.get("height_y", 80))
+	hurt_height_y = float(hb.get("height_y", 72))
 	hurt_z_tol = float(hb.get("z_tolerance", 6))
+
+	# Load M68000 AI class & 32-byte personality row (@rom 0x00E11A..0x00E146)
+	ai_class_info = AssetRegistry.get_enemy_ai_class(rom_eid)
+	module_id = String(ai_class_info.get("module_id", "galsia_donovan"))
+	verified_attacks = ai_class_info.get("verified_attacks", {})
+	var mod_dict: Dictionary = AssetRegistry.get_enemy_ai_module(module_id)
+	var rows: Array = mod_dict.get("personality_rows", [])
+	var diff_add: int = 20 if difficulty_id >= 5 else difficulty_id
+	ai_df_index = aggro_tier + diff_add + (2 if two_player else 0)
+	if not rows.is_empty():
+		var clamped_df: int = clampi(ai_df_index, 0, rows.size() - 1)
+		personality_row = rows[clamped_df]
+		ai_speed_q4 = maxi(6, int(personality_row.get("direct_spd_base_q4", 12)))
+		walk_vx = float(ai_speed_q4) / 16.0
+		walk_vz = walk_vx * 0.625
+	else:
+		personality_row = {}
+		walk_vx = float(enemy_data.get("walk_vx_px", 0.75))
+		walk_vz = float(enemy_data.get("walk_vz_px", 0.45))
+
+	# Spawn weapon assignment (@rom 0x013B78 pipe, 0x014276 knife, 0x01AA30 katana/kunai, 0x01446A Jack knife)
+	held_weapon_slug = String(ai_class_info.get("default_weapon", ""))
+	if module_id == "galsia_donovan":
+		if spawn_mode == 3 and rom_eid == "0x08":
+			held_weapon_slug = "knife"
+		elif spawn_mode == 4:
+			held_weapon_slug = "pipe"
+	elif module_id == "biker" and spawn_mode == 4:
+		held_weapon_slug = "pipe"
+
+	if module_id == "jet":
+		pos_y = 26.0
+	elif module_id == "vehelits":
+		pos_y = 24.0
 
 	load_sprite_set("enemies", enemy_slug)
 
-	# Apply tier CRAM palette LUT swap if tier_idx > 0
+	# Apply CRAM palette LUT swap from rec[3] bits 4..5 (@rom 0x00E14A)
 	var pals: Dictionary = AssetRegistry.load_json("res://assets/palettes/palettes.json")
 	var e_pals: Array = pals.get("enemies", {}).get(enemy_slug, [])
-	if tier_idx > 0 and e_pals.size() > 1:
+	if pal_idx > 0 and e_pals.size() > 1:
 		var base_lut := "res://" + String(e_pals[0]["lut"])
-		var target_lut := "res://" + String(e_pals[tier_idx % e_pals.size()]["lut"])
+		var target_lut := "res://" + String(e_pals[pal_idx % e_pals.size()]["lut"])
 		apply_palette_lut(base_lut, target_lut)
 
-	flank_side = 1 if (tier_idx % 2 == 0) else -1
+	flank_side = 1 if (slot_index % 2 == 0) else -1
+	ai_submode = 2
+	ai_timer = maxi(12, int(personality_row.get("direct_frames", 20)))
 	state = State.APPROACH
-	ai_cooldown = 25
+	ai_cooldown = 20
 	sync_transform_to_screen()
+
+
+func sync_transform_to_screen() -> void:
+	super.sync_transform_to_screen()
+	if _weapon_sprite != null:
+		sync_held_weapon_sprite(_weapon_sprite, held_weapon_slug)
 
 
 ## Exact M68000 per-instance wave HP calculation (@rom 0x00E0A4..0x00E19E).
@@ -125,6 +217,11 @@ func apply_rom_wave_hp(hp_byte: int, difficulty_id: int) -> void:
 
 
 func can_be_grabbed() -> bool:
+	if module_id in ["vehelits", "jet"] and pos_y > 4.0:
+		return false
+	if module_id in ["abadede", "particle"]:
+		# @rom 0x0137A4 / 0x01E3F8: Abadede & Particle break out of front grabs
+		return false
 	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN, State.ATTACK_WINDUP] and pos_y <= 0.0 and hp > 0
 
 
@@ -146,6 +243,18 @@ func release_grab() -> void:
 
 func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
 	grabber = null
+	# @rom 0x0201DA..0x0202AE: Shiva flips out of player throws onto his feet!
+	if module_id == "shiva":
+		invuln_frames = 20
+		state = State.IDLE_PAUSE
+		state_timer = 12
+		ai_cooldown = 8
+		pos_x += float(throw_dir) * 36.0
+		play_anim(0x3E if _anim_map.has(0x3E) else RomProvenance.ENEMY_ANIM_IDLE, false, true)
+		sync_transform_to_screen()
+		return
+
+	_drop_held_weapon_on_knockdown()
 	hp = maxi(0, hp - damage)
 	thrown_collateral_dmg = collateral_dmg
 	state = State.THROWN
@@ -156,9 +265,81 @@ func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
 	play_anim(RomProvenance.ENEMY_ANIM_KNOCKDOWN if _anim_map.has(RomProvenance.ENEMY_ANIM_KNOCKDOWN) else RomProvenance.ENEMY_ANIM_LYING, false, true)
 
 
-func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, other_enemies: Array) -> void:
+func start_rom_attack(
+	anim_id: int,
+	windup_frames: int,
+	rush_vx_px: float,
+	cooldown_after: int,
+	proj_kind: String = "",
+	proj_spd: float = 0.0,
+	override_dmg: int = 0,
+	override_kd: bool = false,
+	launch_vy: float = 0.0
+) -> void:
+	state = State.ATTACK_WINDUP
+	state_timer = maxi(1, windup_frames)
+	active_attack_anim = anim_id
+	active_rush_vx = rush_vx_px
+	active_cooldown_after = cooldown_after
+	pending_proj_kind = proj_kind
+	pending_proj_spd = proj_spd
+	pending_launch_vy = launch_vy
+	_attack_cycle_idx += 1
+
+	var mv: Dictionary = verified_attacks.get(str(anim_id), {})
+	var hbs: Array = mv.get("hitboxes", [])
+	if not hbs.is_empty():
+		var hb0: Dictionary = hbs[0]
+		active_attack_reach = maxf(24.0, absf(float(hb0.get("reach_x", 44.0))))
+		active_attack_offset_y = float(hb0.get("offset_y", 48.0))
+		active_attack_dmg = override_dmg if override_dmg > 0 else maxi(4, int(hb0.get("damage", 8)))
+		active_attack_kd = override_kd or bool(hb0.get("knockdown", false))
+	else:
+		active_attack_reach = 48.0 if is_boss else 42.0
+		active_attack_offset_y = 48.0
+		active_attack_dmg = override_dmg if override_dmg > 0 else (14 if is_boss else 8)
+		active_attack_kd = override_kd or is_boss
+
+	pending_proj_dmg = override_dmg if override_dmg > 0 else active_attack_dmg
+	pending_proj_kd = override_kd or active_attack_kd
+	play_anim(anim_id if _anim_map.has(anim_id) else RomProvenance.ENEMY_ANIM_ATTACK_DEFAULT, false, true)
+
+
+func begin_enemy_attack(is_anti_air: bool = false) -> void:
+	var chosen := EnemyAI.choose_valid_attack(enemy_data, _attack_cycle_idx)
+	var anim_id := int(chosen.get("anim_id", RomProvenance.ENEMY_ANIM_ATTACK_DEFAULT))
+	start_rom_attack(anim_id, 5 if is_anti_air else (8 if is_boss else 10), 0.0, 32 if is_boss else 46, "", 0.0, 0, is_anti_air)
+
+
+func begin_weapon_draw(weapon_slug: String, draw_anim: int, draw_frames: int, cooldown_after: int) -> void:
+	state = State.WEAPON_DRAW
+	state_timer = maxi(8, draw_frames)
+	pending_draw_weapon = weapon_slug
+	active_cooldown_after = cooldown_after
+	play_anim(draw_anim if _anim_map.has(draw_anim) else RomProvenance.ENEMY_ANIM_IDLE, false, true)
+	sfx_requested.emit("knife_slash")
+
+
+func enter_guard_stance(duration: int, slide_back_vx: float) -> void:
+	state = State.GUARD_BLOCK
+	guard_frames = maxi(8, duration)
+	state_timer = guard_frames
+	guard_slide_vx = slide_back_vx
+	play_anim(0x1C if _anim_map.has(0x1C) else RomProvenance.ENEMY_ANIM_IDLE, false, true)
+
+
+func step_enemy(
+	players: Array,
+	z_min: float,
+	z_max: float,
+	cam_min_x: float,
+	cam_max_x: float,
+	other_enemies: Array,
+	shared_prng: RomPrng = null
+) -> void:
 	if step_common_timers():
 		return
+	var prng: RomPrng = shared_prng if shared_prng != null else _fallback_prng
 	ai_tick += 1
 	if ai_cooldown > 0:
 		ai_cooldown -= 1
@@ -169,46 +350,81 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 
 	match state:
 		State.APPROACH:
-			EnemyAI.step_approach(self, target, z_min, z_max, cam_min_x, cam_max_x, other_enemies)
+			EnemyAI.step_active_ai(self, target, prng, z_min, z_max, cam_min_x, cam_max_x, other_enemies)
 		State.IDLE_PAUSE:
 			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.APPROACH
+		State.GUARD_BLOCK:
+			step_animation()
+			# @rom 0x015800..0x015824: Decelerating backward block slide
+			if absf(guard_slide_vx) > 0.01:
+				pos_x = clampf(pos_x + guard_slide_vx, cam_min_x - 16.0, cam_max_x + 16.0)
+				var decel: float = 0.4375 # $7000 in Q16.16
+				if guard_slide_vx > 0.0:
+					guard_slide_vx = maxf(0.0, guard_slide_vx - decel)
+				else:
+					guard_slide_vx = minf(0.0, guard_slide_vx + decel)
+			state_timer -= 1
+			if state_timer <= 0:
+				# @rom 0x0157F0 / 0x0207BE: Immediate counter-attack out of guard!
+				ai_cooldown = 0
+				state = State.APPROACH
+				if target != null and absf(target.pos_x - pos_x) <= 72.0 and absf(target.pos_z - pos_z) <= 10.0:
+					start_rom_attack(0x3A if _anim_map.has(0x3A) else 0x38, 3, 1.0, 28)
+		State.WEAPON_DRAW:
+			step_animation()
+			state_timer -= 1
+			if state_timer <= 0:
+				held_weapon_slug = pending_draw_weapon
+				pending_draw_weapon = ""
+				ai_cooldown = active_cooldown_after
+				state = State.IDLE_PAUSE
+				state_timer = 8
+				play_anim(RomProvenance.ENEMY_ANIM_IDLE, true, true)
 		State.ATTACK_WINDUP:
 			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.ATTACK_ACTIVE
-				state_timer = 14 if enemy_slug in ["signal", "jet", "zamza", "abadede", "biker"] else 10
+				var mv: Dictionary = verified_attacks.get(str(active_attack_anim), {})
+				var tot_f: int = int(mv.get("total_frames", 14))
+				state_timer = clampi(tot_f, 10, 22)
 				hit_players_this_swing.clear()
-				EnemyAI.fire_class_projectile(self)
+				if pending_launch_vy > 0.0:
+					vel_y = pending_launch_vy
+				if pending_proj_kind != "":
+					_fire_pending_projectile()
+				else:
+					sfx_requested.emit("knife_slash" if held_weapon_slug in ["knife", "katana", "kunai"] else "punch_swing")
 		State.ATTACK_ACTIVE:
 			step_animation()
-			var rush_mult := EnemyAI.get_rush_multiplier(enemy_slug)
-			if rush_mult > 0.0:
-				pos_x = clampf(pos_x + float(facing) * (walk_vx * rush_mult), cam_min_x, cam_max_x)
+			if absf(active_rush_vx) > 0.01:
+				pos_x = clampf(pos_x + float(facing) * active_rush_vx, cam_min_x - 8.0, cam_max_x + 8.0)
+			if vel_y != 0.0 or (pos_y > 0.0 and module_id not in ["jet", "vehelits"]):
+				pos_y += vel_y
+				vel_y -= GRAVITY_PX
+				if pos_y <= 0.0:
+					pos_y = 0.0
+					vel_y = 0.0
 			if burst_shots_left > 0:
 				burst_shot_timer -= 1
 				if burst_shot_timer <= 0:
 					burst_shots_left -= 1
-					burst_shot_timer = 5 if enemy_slug == "mr_x" else 10
-					if enemy_slug == "jack":
-						projectile_fired.emit("knife", pos_x + float(facing) * 18.0, 44.0, pos_z, facing, 4.8, 14, true)
-						sfx_requested.emit("knife_slash")
-					else:
-						projectile_fired.emit("bullet", pos_x + float(facing) * 20.0, 48.0, pos_z, facing, 6.0, 12, false)
-						sfx_requested.emit("gun_shot")
+					burst_shot_timer = 5
+					projectile_fired.emit("bullet", pos_x + float(facing) * 20.0, 48.0, pos_z, facing, 6.0, 12, false)
+					sfx_requested.emit("gun_shot")
 			state_timer -= 1
 			if state_timer <= 0:
+				if module_id == "jet":
+					pos_y = 26.0
+				elif module_id != "vehelits":
+					pos_y = 0.0
+				vel_y = 0.0
 				state = State.IDLE_PAUSE
-				if enemy_slug == "jack" and last_attack_was_ranged:
-					state_timer = 24
-					ai_cooldown = 96
-					flank_side = -flank_side
-				else:
-					state_timer = 16 if is_boss else 34
-					ai_cooldown = 32 if is_boss else 55
+				state_timer = 12 if is_boss else 20
+				ai_cooldown = active_cooldown_after
 				play_anim(RomProvenance.ENEMY_ANIM_IDLE, true, true)
 		State.GRABBED:
 			if grabber == null or not is_instance_valid(grabber):
@@ -227,12 +443,16 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 			if step_knockdown_arc(z_min, z_max, cam_min_x - 32.0, cam_max_x + 32.0):
 				_on_knockdown_landed()
 		State.HITSTUN:
+			if module_id == "vehelits":
+				# @rom 0x020AE2..0x020B4A: Vehelits 20-frame blink recoil
+				pos_x = clampf(pos_x + vel_x, cam_min_x - 16.0, cam_max_x + 16.0)
 			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
 				consecutive_hits = 0
+				vel_x = 0.0
 				state = State.APPROACH
-				play_anim(RomProvenance.ENEMY_ANIM_IDLE, true, true)
+				play_anim(0x30 if module_id == "vehelits" else RomProvenance.ENEMY_ANIM_IDLE, true, true)
 		State.KNOCKDOWN:
 			step_animation()
 			if step_knockdown_arc(z_min, z_max, cam_min_x - 32.0, cam_max_x + 32.0):
@@ -247,6 +467,8 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 				ai_cooldown = 36 if is_boss else 54
 				state = State.IDLE_PAUSE
 				state_timer = 14 if is_boss else 22
+				if module_id == "jet":
+					pos_y = 26.0 # @rom 0x01A0C6 Jetpack takeoff on wakeup
 				play_anim(RomProvenance.ENEMY_ANIM_IDLE, true, true)
 		State.KO_FADE:
 			state_timer -= 1
@@ -259,31 +481,39 @@ func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, ca
 	sync_transform_to_screen()
 
 
-func begin_enemy_attack(is_anti_air: bool = false) -> void:
-	state = State.ATTACK_WINDUP
-	state_timer = 6 if is_anti_air else (10 if is_boss else 14)
-	active_attack_dmg = 16 if (is_boss or is_anti_air) else 10
-	active_attack_reach = 72.0 if enemy_slug == "electra" else (56.0 if is_boss else 42.0)
-	active_attack_kd = is_boss or is_anti_air or enemy_slug in ["signal", "electra", "biker", "barbon", "shiva"]
+func _fire_pending_projectile() -> void:
+	var kind := pending_proj_kind
+	pending_proj_kind = ""
+	var spawn_y := 48.0 if kind in ["bullet", "laser"] else 44.0
+	projectile_fired.emit(kind, pos_x + float(facing) * 20.0, spawn_y, pos_z, facing, pending_proj_spd, pending_proj_dmg, pending_proj_kd)
+	match kind:
+		"bullet": sfx_requested.emit("gun_shot")
+		"laser": sfx_requested.emit("laser_beam")
+		"fire": sfx_requested.emit("special_burst")
+		_: sfx_requested.emit("knife_slash")
 
-	var chosen := EnemyAI.choose_valid_attack(enemy_data, _attack_cycle_idx)
-	if not chosen.is_empty():
-		_attack_cycle_idx += 1
-		var hbs: Array = chosen.get("hitboxes", [])
-		active_attack_dmg = clampi(int(hbs[0].get("damage", active_attack_dmg)), 8, 28)
-		active_attack_reach = maxf(40.0, absf(float(hbs[0].get("reach_x", active_attack_reach))))
-		active_attack_kd = bool(hbs[0].get("knockdown", active_attack_kd)) or is_anti_air or enemy_slug in ["barbon", "shiva"]
-		play_anim(int(chosen.get("anim_id", RomProvenance.ENEMY_ANIM_ATTACK_DEFAULT)), false, true)
-	else:
-		play_anim(RomProvenance.ENEMY_ANIM_ATTACK_DEFAULT if _anim_map.has(RomProvenance.ENEMY_ANIM_ATTACK_DEFAULT) else RomProvenance.ENEMY_ANIM_IDLE, false, true)
+
+func _drop_held_weapon_on_knockdown() -> void:
+	if held_weapon_slug != "" and module_id in ["galsia_donovan", "jack", "biker", "ninja"]:
+		var dropped := held_weapon_slug
+		held_weapon_slug = ""
+		weapon_dropped.emit(dropped, held_weapon_drops_left, pos_x, pos_z)
 
 
 func get_active_hitbox() -> Dictionary:
-	if state != State.ATTACK_ACTIVE:
+	# @rom 0x02099C: Vehelits flying ram is active throughout APPROACH flight
+	if module_id == "vehelits" and state == State.APPROACH and invuln_frames <= 0:
+		return {
+			"reach_x": 32.0,
+			"offset_y": 40.0,
+			"damage": 16,
+			"knockdown": true,
+		}
+	if state != State.ATTACK_ACTIVE or pending_proj_spd > 0.0 and active_attack_anim in [0x36, 0x38, 0x40, 0x48] and module_id in ["jack", "mr_x", "particle", "ninja"]:
 		return {}
 	return {
 		"reach_x": active_attack_reach,
-		"offset_y": 48.0,
+		"offset_y": active_attack_offset_y,
 		"damage": active_attack_dmg,
 		"knockdown": active_attack_kd,
 	}
@@ -292,30 +522,43 @@ func get_active_hitbox() -> Dictionary:
 func take_hit(damage: int, knockdown: bool, attacker_x: float) -> bool:
 	if state in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN] or invuln_frames > 0:
 		return false
-	# Barbon & Shiva guard-block + counter-kick; all bosses counter-breakout after 3 hits
+
+	# @rom 0x01572E (Barbon) & 0x02076A (Shiva): Frontal high-guard block + backward slide + counter!
 	var is_frontal := (signf(attacker_x - pos_x) == float(facing)) or absf(attacker_x - pos_x) < 8.0
-	if enemy_slug in ["barbon", "shiva"] and not knockdown and (state == State.APPROACH or consecutive_hits >= 2) and is_frontal and guard_frames == 0:
-		guard_frames = 20
+	if module_id in ["barbon", "shiva"] and not knockdown and (state in [State.APPROACH, State.GUARD_BLOCK] or consecutive_hits >= 2) and is_frontal:
 		consecutive_hits = 0
 		hitstop_frames = 4
-		ai_cooldown = 0
+		var slide_dir := -1.0 if attacker_x >= pos_x else 1.0
+		enter_guard_stance(18, slide_dir * 3.0)
 		sfx_requested.emit("pipe_hit")
-		begin_enemy_attack(true)
 		return false
-	if is_boss and not knockdown and consecutive_hits >= 3:
+
+	# @rom 0x013180 (Abadede super-armor) & boss combo-breakout counter after 3 hits
+	if is_boss and module_id != "vehelits" and not knockdown and consecutive_hits >= (2 if module_id == "abadede" else 3):
 		consecutive_hits = 0
 		invuln_frames = 14
 		ai_cooldown = 0
-		begin_enemy_attack(true)
+		start_rom_attack(0x3A if _anim_map.has(0x3A) else 0x38, 4, 2.0, 32, "", 0.0, 18, true)
 		return false
 
 	consecutive_hits += 1
-	var res := CombatResolver.resolve_strike(damage, knockdown, pos_y > 0.0 and enemy_slug != "jet", false, attacker_x, pos_x)
+	var is_air_hit := pos_y > 0.0 and module_id not in ["jet", "vehelits"]
+	var res := CombatResolver.resolve_strike(damage, knockdown, is_air_hit, false, attacker_x, pos_x)
 	hp = maxi(0, hp - int(res["damage"]))
 	hitstop_frames = int(res["hitstop_frames"])
 	flash_frames = 6
 
+	# @rom 0x020A7A..0x020B4A: Vehelits blink-recoil when non-lethally struck
+	if module_id == "vehelits" and hp > 0:
+		invuln_frames = 20
+		state = State.HITSTUN
+		state_timer = 20
+		vel_x = float(res["push_dir"]) * 4.0
+		sfx_requested.emit("hit_light")
+		return true
+
 	if hp <= 0 or bool(res["knockdown"]):
+		_drop_held_weapon_on_knockdown()
 		state = State.KNOCKDOWN
 		knocked_down_bounced = false
 		vel_y = float(res["launch_vy"])

@@ -392,6 +392,10 @@ def main() -> None:
                             name_ptr = u32(rom, p + 0x12)
                             name_str = rom[name_ptr : name_ptr + 8].split(b"\x00")[0].decode("ascii", "replace").strip()
                             is_cam_rel = (trig_type != 0 and trig_word != 0)
+                            sc_word = u16(rom, p + 0x10)
+                            sc_bcd3 = (sc_word << 12) >> 8
+                            sc_hex = f"{sc_bcd3:06X}"
+                            ko_score = int(sc_hex) if all(ch in "0123456789" for ch in sc_hex) else 100
                             sec_enemies.append(
                                 {
                                     "stream": stream_idx,
@@ -408,6 +412,9 @@ def main() -> None:
                                     "hp_byte": hp_byte,
                                     "pal_line": pal_line,
                                     "tier": tier,
+                                    "spawn_mode": rec[5],
+                                    "hurtbox": [rec[13], rec[14], rec[15]],
+                                    "ko_score": ko_score,
                                     "spawn_tier": spawn_tier,
                                 }
                             )

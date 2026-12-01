@@ -40,6 +40,7 @@ var _fcd2_stream: Array[Dictionary] = []
 var _fcd6_stream: Array[Dictionary] = []
 var _spawn_cooldown_fcd0: int = 0
 var _bcd_timer_u16: int = 0x9900
+var rom_prng: RomPrng = RomPrng.new()
 
 var p1: PlayerFighter
 var p2: PlayerFighter
@@ -120,6 +121,7 @@ func load_stage_area(stg: int, area: int) -> void:
 	last_hit_enemy = null
 	_cur_sec_idx = 0
 	_spawn_cooldown_fcd0 = 0
+	rom_prng.reset(RomPrng.INITIAL_SEED_FCDA)
 
 	for c in _entities_root.get_children():
 		c.queue_free()
@@ -455,7 +457,7 @@ func step_simulation_frame() -> void:
 	for en in active_enemies:
 		if is_instance_valid(en):
 			var ezb := _get_floor_z_bounds_at_x(en.pos_x)
-			en.step_enemy(players, ezb.x, ezb.y, cam_min_x, cam_max_x, active_enemies)
+			en.step_enemy(players, ezb.x, ezb.y, cam_min_x, cam_max_x, active_enemies, rom_prng)
 			if is_instance_valid(en):
 				alive_enemies.append(en)
 	active_enemies = alive_enemies
@@ -603,10 +605,20 @@ func _spawn_enemy_from_record(rec: Dictionary) -> void:
 	var en := EnemyFighter.new()
 	var eid_hex := String(rec.get("rom_eid", "0x08"))
 	var ename := String(rec.get("name", ""))
+	var pal_line := int(rec.get("pal_line", 0))
 	var tier := int(rec.get("tier", 0))
-	en.init_enemy(eid_hex, ename, diff_name, tier)
+	var spawn_mode := int(rec.get("spawn_mode", 0))
+	en.slot_index = _find_free_enemy_slot()
+	en.init_enemy(eid_hex, ename, diff_name, pal_line, tier, spawn_mode, session.difficulty_id, session.num_players >= 2)
 	if rec.has("hp_byte"):
 		en.apply_rom_wave_hp(int(rec.get("hp_byte", 2)), session.difficulty_id)
+	var hb_arr: Array = rec.get("hurtbox", [])
+	if hb_arr.size() >= 3 and int(hb_arr[0]) > 0:
+		en.hurt_half_w = float(hb_arr[0])
+		en.hurt_height_y = float(hb_arr[1])
+		en.hurt_z_tol = float(hb_arr[2])
+	if rec.has("ko_score"):
+		en.ko_score = int(rec.get("ko_score", en.ko_score))
 
 	# @rom 0x00E05C..0x00E072 & 0x00E5CA: world vs camera-relative spawn coordinates
 	var raw_sx := float(rec.get("spawn_x", 360))
@@ -631,6 +643,7 @@ func _spawn_enemy_from_record(rec: Dictionary) -> void:
 	en.sync_transform_to_screen()
 	en.enemy_defeated.connect(_on_enemy_defeated)
 	en.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
+	en.weapon_dropped.connect(_on_player_weapon_dropped)
 	en.projectile_fired.connect(func(kind: String, x: float, y: float, z: float, dir: int, spd: float, dmg: int, kd: bool) -> void:
 		spawn_projectile(kind, x, y, z, dir, spd, dmg, kd, false, 0)
 	)
@@ -638,6 +651,17 @@ func _spawn_enemy_from_record(rec: Dictionary) -> void:
 	active_enemies.append(en)
 	if en.is_boss:
 		sound_driver.play_bgm("revenge_of_mr_x" if en.enemy_slug == "mr_x" else "never_return_alive")
+
+
+func _find_free_enemy_slot() -> int:
+	var used := {}
+	for e in active_enemies:
+		if is_instance_valid(e):
+			used[e.slot_index] = true
+	for s in range(MAX_ACTIVE_ENEMIES):
+		if not used.has(s):
+			return s
+	return active_enemies.size() % MAX_ACTIVE_ENEMIES
 
 
 func _resolve_all_combat(players: Array) -> void:

@@ -105,3 +105,17 @@ static func get_weapons_manifest() -> Dictionary:
 
 static func get_weapon_anchors() -> Dictionary:
 	return load_json("res://assets/sprites/weapons/weapon_anchors.json")
+
+
+static func get_enemy_ai_tables() -> Dictionary:
+	return load_json("res://assets/data/enemy_ai_tables.json")
+
+
+static func get_enemy_ai_class(rom_eid_hex: String) -> Dictionary:
+	var hex_part := rom_eid_hex.strip_edges().trim_prefix("0x").trim_prefix("0X").to_upper()
+	var norm_key := "0x" + hex_part
+	return get_enemy_ai_tables().get("classes", {}).get(norm_key, {})
+
+
+static func get_enemy_ai_module(module_id: String) -> Dictionary:
+	return get_enemy_ai_tables().get("modules", {}).get(module_id, {})
