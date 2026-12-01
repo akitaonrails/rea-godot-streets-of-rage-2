@@ -28,3 +28,7 @@ node_modules/
 Thumbs.db
 *~
 *.swp
+
+# Release export builds
+build/
+dist/
