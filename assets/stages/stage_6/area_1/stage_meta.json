@@ -15,6 +15,8 @@
       "diag_x": 32,
       "max_cam_y": 256,
       "vert_mode": 1,
+      "sprites_above_planes": false,
+      "plane_b_ratio_x": 2.0,
       "floor": {
         "z_min0": 152,
         "z_min1": 408,
@@ -24,7 +26,7 @@
         "x_right1": 832,
         "flags": 2
       },
-      "bgm_slug": "player_select",
+      "bgm_slug": "dreamer",
       "heal_on_clear": 0
     },
     {
@@ -33,6 +35,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": false,
+      "plane_b_ratio_x": 2.0,
       "floor": {
         "z_min0": 408,
         "z_min1": 408,
@@ -42,7 +46,7 @@
         "x_right1": 0,
         "flags": 0
       },
-      "bgm_slug": "player_select",
+      "bgm_slug": "dreamer",
       "heal_on_clear": 0
     },
     {
@@ -51,6 +55,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": true,
+      "plane_b_ratio_x": 2.0,
       "floor": {
         "z_min0": 408,
         "z_min1": 408,
@@ -60,7 +66,7 @@
         "x_right1": 0,
         "flags": 0
       },
-      "bgm_slug": "player_select",
+      "bgm_slug": "dreamer",
       "heal_on_clear": 0
     },
     {
@@ -69,6 +75,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": true,
+      "plane_b_ratio_x": 0.0,
       "floor": {
         "z_min0": 408,
         "z_min1": 408,
@@ -85,10 +93,13 @@
   "width_px": 2880,
   "height_px": 480,
   "plane_b_width_px": 8192,
-  "parallax_ratio_x": 0.5,
+  "parallax_ratio_x": 2.0,
+  "sprites_above_planes": false,
+  "split_fence_scroll": false,
+  "overlay_mode": "",
   "swap_planes": false,
   "width_chunks": 12,
-  "bgm_slug": "player_select",
+  "bgm_slug": "dreamer",
   "is_elevator": false,
   "backdrop_rgba": [
     87,

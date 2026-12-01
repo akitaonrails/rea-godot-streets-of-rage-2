@@ -16,6 +16,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": true,
+      "plane_b_ratio_x": 1.0,
       "floor": {
         "z_min0": 200,
         "z_min1": 200,
@@ -34,6 +36,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": true,
+      "plane_b_ratio_x": 1.0,
       "floor": {
         "z_min0": 200,
         "z_min1": 200,
@@ -52,6 +56,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": true,
+      "plane_b_ratio_x": 1.0,
       "floor": {
         "z_min0": 200,
         "z_min1": 200,
@@ -70,6 +76,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": true,
+      "plane_b_ratio_x": 1.0,
       "floor": {
         "z_min0": 200,
         "z_min1": 200,
@@ -88,6 +96,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": true,
+      "plane_b_ratio_x": 1.0,
       "floor": {
         "z_min0": 168,
         "z_min1": 168,
@@ -104,7 +114,10 @@
   "width_px": 416,
   "height_px": 224,
   "plane_b_width_px": 512,
-  "parallax_ratio_x": 0.5,
+  "parallax_ratio_x": 1.0,
+  "sprites_above_planes": true,
+  "split_fence_scroll": false,
+  "overlay_mode": "",
   "swap_planes": true,
   "width_chunks": 2,
   "bgm_slug": "wave_131",

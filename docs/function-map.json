@@ -29,7 +29,7 @@
       "category": "stage",
       "gdscript_target": "src/stages/stage_vdp_renderer.gd",
       "status": "implemented",
-      "notes": "2-level ($FC42, $FC44) stage VDP scroll, Plane B 2.0x fence parallax (0x003222), rain, and environmental effects."
+      "notes": "2-level ($FC42, $FC44) 0x003178 Plane B H-scroll ratios (0.25x..2.0x + 0x0031E8 split fence), 0x009226/0x020DE0 $FC5E foreground plane occlusion, rain, and elevator scroll."
     },
     {
       "id": "camera_scroll_quota_engine",
@@ -83,7 +83,7 @@
       "category": "combat",
       "gdscript_target": "src/entities/player_fighter.gd",
       "status": "implemented",
-      "notes": "Exact 0x00561A/0x005692 front/back grab snap distances, pummel, zero-direction C vault, special breakouts, and walk-away release."
+      "notes": "Exact 0x0053EA Z-check, 0x00561A/0x005692 front/back grab snap distances, 0x00CB14 latched knee pummel, zero-direction C vault, special breakouts, and 0x00CA44..0x00CB34 20f horizontal-only walk-away release."
     },
     {
       "id": "main_60hz_gameplay_tick",
@@ -144,9 +144,9 @@
       "rom_start": "0x01099A",
       "rom_end": "0x011018",
       "category": "objects",
-      "gdscript_target": "src/entities/projectile.gd",
+      "gdscript_target": "src/entities/world_prop.gd",
       "status": "implemented",
-      "notes": "0x010ADA object jump table for knives, pipes, katanas, kunais, shurikens, food/score pickups, and destructible props."
+      "notes": "0x010ADA object jump table for projectiles/pickups and 0x010C28..0x010D5E 1-hit destructible props with 40-frame blinking parabolic debris bounce."
     },
     {
       "id": "held_weapon_hand_attachment",

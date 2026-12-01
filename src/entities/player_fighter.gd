@@ -348,7 +348,7 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 					var dx_en: float = en.pos_x - pos_x
 					var dz_en: float = absf(en.pos_z - pos_z)
 					var z_tol_sum: float = hurt_z_tol + float(en.hurt_z_tol)
-					if dz_en <= maxf(10.0, z_tol_sum) and absf(dx_en) <= maxf(19.0, float(en.hurt_half_w) + 5.0) and (absf(dx_en) <= 8.0 or signf(dx_en) == float(facing)):
+					if dz_en <= maxf(14.0, z_tol_sum) and absf(dx_en) <= maxf(21.0, float(en.hurt_half_w) + 6.0) and (hx == 0 or absf(dx_en) <= 10.0 or signf(dx_en) == float(facing)):
 						if absf(dx_en) > 1.0:
 							facing = 1 if dx_en >= 0.0 else -1
 						_enter_front_grab(en, cam_min_x, cam_max_x)
@@ -510,7 +510,7 @@ func _enter_front_grab(enemy: Node, cam_min_x: float = 0.0, cam_max_x: float = 9
 	grab_hits_done = 0
 	grab_away_frames = 0
 	state = State.GRAB_FRONT
-	state_timer = 120 # @rom grab hold auto-breakout timer (never trapped indefinitely)
+	state_timer = 180 # @rom grab hold auto-breakout timer (~3s)
 	# @rom 0x00561A exact per-hero Front Grab snap distance (Max=32, Axel=40, Blaze=32, Skate=24)
 	var snap_dx := float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
 	pos_x = clampf(floorf(enemy.pos_x) - float(facing) * snap_dx + fposmod(pos_x, 1.0), cam_min_x, cam_max_x)
@@ -525,7 +525,7 @@ func _release_grab_cleanly() -> void:
 		grabbed_enemy.release_grab()
 	grabbed_enemy = null
 	grab_away_frames = 0
-	grab_cooldown = 24
+	grab_cooldown = 12
 	state = State.IDLE
 	play_anim(ANIM_IDLE, true, true)
 
@@ -558,14 +558,14 @@ func _step_grab_state(_enemies: Array) -> void:
 			sfx_requested.emit("special_burst")
 			return
 
-	# @rom 0x00CA4E..0x00CA58: Walk-away release (holding opposite direction or vertical escape)
+	# @rom 0x00CA44..0x00CB34: Walk-away release checks ONLY horizontal opposite direction (`andi.w #$c00, d2`)
+	# Holding UP/DOWN never breaks a grab; holding `-facing` continuously for 20 frames (`$14`) releases cleanly!
 	var hx_away := input_buf.get_horizontal_axis()
-	var vz_away := input_buf.get_vertical_axis()
-	if hx_away == -facing or vz_away != 0:
-		grab_away_frames += 2
+	if hx_away == -facing and not input_buf.is_just_pressed(InputBuffer.BIT_B):
+		grab_away_frames += 1
 	else:
 		grab_away_frames = 0
-	if grab_away_frames >= 8:
+	if grab_away_frames >= 20:
 		_release_grab_cleanly()
 		return
 
@@ -599,25 +599,28 @@ func _step_grab_state(_enemies: Array) -> void:
 			is_vulnerable = false
 			grabbed_enemy.receive_throw(throw_dmg, throw_dir, int(throws.get("thrown_body_collateral_damage", 16)))
 			grabbed_enemy = null
-			grab_cooldown = 24
+			grab_cooldown = 16
 			state = State.THROW
 			state_timer = 20
 			play_anim(0x28 if is_back else 0x26, false, true)
 			sfx_requested.emit("hit_knockdown")
 		else:
-			# Grab Knee / Headbutt pummel (up to 3 hits, 3rd knocks down) with actual 0x4E knee anim!
+			# @rom 0x00CB14..0x00CB2C: Grab Knee / Headbutt pummel (knees 1 & 2 stay latched, 3rd knocks down!)
 			grab_hits_done += 1
 			var is_finisher := grab_hits_done >= 3
 			play_anim(0x4E, false, true)
-			grabbed_enemy.take_hit(10 if not is_finisher else 16, is_finisher, pos_x)
-			sfx_requested.emit("hit_heavy" if not is_finisher else "hit_knockdown")
-			if is_finisher or grabbed_enemy.hp <= 0:
+			if is_finisher or grabbed_enemy.hp <= 10:
+				grabbed_enemy.release_grab()
+				grabbed_enemy.take_hit(16, true, pos_x)
+				sfx_requested.emit("hit_knockdown")
 				grabbed_enemy = null
-				grab_cooldown = 24
+				grab_cooldown = 16
 				state = State.THROW
 				state_timer = 14
 			else:
-				state_timer = mini(state_timer, 120)
+				grabbed_enemy.take_grab_pummel(10, pos_x)
+				sfx_requested.emit("hit_heavy")
+				state_timer = maxi(state_timer, 120)
 	else:
 		step_animation()
 		if anim_finished and state == State.GRAB_FRONT:

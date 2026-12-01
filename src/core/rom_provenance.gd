@@ -40,8 +40,10 @@ const ROM_SCENE_SCRIPTS := "0x1EF49C"         # Per-section VRAM/CRAM patches, w
 const VDP_Z_BACKDROP: int = -400
 const VDP_Z_PLANE_B_LOW: int = -300
 const VDP_Z_PLANE_A_LOW: int = -200
-const VDP_Z_PLANE_B_HIGH: int = -75
-const VDP_Z_PLANE_A_HIGH: int = -50
+const VDP_Z_PLANE_B_HIGH: int = -75           # When $FC5E = 0x8000 (sprites P=1 above planes)
+const VDP_Z_PLANE_A_HIGH: int = -50           # When $FC5E = 0x8000 (sprites P=1 above planes)
+const VDP_Z_FG_PLANE_B_HIGH: int = 1750       # When $FC5E = 0x0000 (P=1 Plane B foreground railings/ropes/fence above sprites)
+const VDP_Z_FG_PLANE_A_HIGH: int = 1800       # When $FC5E = 0x0000 (P=1 Plane A foreground pillars/archways above sprites)
 const VDP_Z_STAGE1_FENCE: int = 1800          # Stage 1 Area 0 upper-street chain-link fence (x < 520)
 const VDP_Z_OVERLAY: int = 1850               # Stage 1 Area 1 Bar light cones & Area 2 falling rain
 

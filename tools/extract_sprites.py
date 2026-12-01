@@ -156,6 +156,7 @@ def render_vdp_sprite_mapping(
     palette_rgba: list[tuple[int, int, int, int]],
     facing_right: bool = True,
     cram_lines: list[list[tuple[int, int, int, int]]] | None = None,
+    base_pal_line: int = 0,
 ) -> tuple[Image.Image, int, int] | None:
     """Assemble one multi-piece VDP sprite frame per ROM routine 0x020D0E.
 
@@ -192,7 +193,7 @@ def render_vdp_sprite_mapping(
 
         hflip = bool(attr & 0x0800) ^ facing_right
         vflip = bool(attr & 0x1000)
-        pal_line = (attr >> 13) & 3
+        pal_line = (base_pal_line + ((attr >> 13) & 3)) & 3
         tile_idx = (tile_base + (attr & 0x07FF)) & 0x07FF if tile_base >= 0 else (attr & 0x07FF)
 
         pieces.append((px_x, px_y, w_tiles, h_tiles, tile_idx, hflip, vflip, pal_line))
@@ -259,12 +260,7 @@ def simulate_stage_vram_cram(rom: bytes) -> dict[str, Any]:
     """Simulate VDP VRAM (64 KiB) & CRAM (4x16) across Stages 1-8 to capture exact
     tile pools and palettes for every resident enemy, boss, weapon, item, and prop."""
     base_cram_32 = list(struct.unpack(">32H", rom[0x00A5E0:0x00A620]))
-    stage_sec_counts = []
-    for stg in range(8):
-        fc42 = stg * 2
-        base = 0x0094B2 + fc42 + s16(rom, 0x0094B2 + fc42)
-        nxt = 0x0094B2 + fc42 + 2 + s16(rom, 0x0094B2 + fc42 + 2)
-        stage_sec_counts.append((nxt - base) // 4)
+    stage_sec_counts = [u16(rom, 0x0081C6 + stg * 2) // 2 for stg in range(8)]
 
     enemy_contexts: dict[int, dict[str, Any]] = {}
     enemy_palettes: dict[int, list[tuple[str, tuple[int, ...]]]] = {}
@@ -605,28 +601,39 @@ def main() -> None:
         0x36: "ninja_kunai",
         0x3A: "vehelits",
     }
+    def read_1808_pal(addr: int) -> tuple[int, ...]:
+        w_cnt = rom[addr + 1] + 1
+        words = list(struct.unpack(f">{w_cnt}H", rom[addr + 2 : addr + 2 + w_cnt * 2]))
+        while len(words) < 16:
+            words.append(0)
+        return tuple(words[:16])
+
+    # Verbatim 0x001808 CRAM Line 1 boss palette packets inside each boss's M68000 AI module
+    boss_1808_palettes: dict[int, list[tuple[str, tuple[int, ...]]]] = {
+        0x0C: [("JACK", read_1808_pal(0x014620)), ("SURGER_J", read_1808_pal(0x014642))],
+        0x0E: [("BARBON", read_1808_pal(0x015014)), ("WAYNE", read_1808_pal(0x014FF2)), ("BARBON_3", read_1808_pal(0x015036))],
+        0x22: [("ZAMZA", read_1808_pal(0x0177F8)), ("SOUZA", read_1808_pal(0x0177D6)), ("NAIL", read_1808_pal(0x01781A))],
+        0x24: [("R.BEAR", read_1808_pal(0x011FF8)), ("T.BEAR", read_1808_pal(0x011FD6))],
+        0x26: [("ABADEDE", read_1808_pal(0x012BCA)), ("CRUSHER", read_1808_pal(0x012BA8))],
+        0x30: [("MR.X", read_1808_pal(0x01E842))],
+    }
+
     for eid, slug in enemy_slug_map.items():
         ctx = sim["enemy_contexts"].get(eid)
         if ctx is None:
             continue
-        # Bosses Jack (0x0C), Barbon (0x0E), Zamza (0x22) use their stage boss CRAM Line 3 palettes from 0x00983C
-        if eid == 0x0C:
-            pal_stg = 0x00983C + s16(rom, 0x00983C)
-            pal_sec = pal_stg + 3 * 2 + s16(rom, pal_stg + 3 * 2)
-            ctx["pal_words"] = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
-        elif eid == 0x0E:
-            pal_stg = 0x00983C + s16(rom, 0x00983C)
-            pal_sec = pal_stg + 4 * 2 + s16(rom, pal_stg + 4 * 2)
-            ctx["pal_words"] = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
-        elif eid == 0x22:
-            fc42_s3 = 2 * 2
-            pal_stg = 0x00983C + fc42_s3 + s16(rom, 0x00983C + fc42_s3)
-            pal_sec = pal_stg + 7 * 2 + s16(rom, pal_stg + 7 * 2)
-            ctx["pal_words"] = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
-        elif eid == 0x30:
-            ctx["pal_words"] = line0_words
-        # Save all unique palette tiers for this enemy class
         tiers = sim["enemy_palettes"].get(eid, [])
+        if eid in boss_1808_palettes:
+            tiers = boss_1808_palettes[eid]
+            ctx["pal_words"] = tiers[0][1]
+        elif eid == 0x3A:
+            # Vehelits (0x3A) uses Stage 6 Section 5 CRAM Line 3 (@rom 0x00983C)
+            fc42_s6 = 5 * 2
+            pal_stg = 0x00983C + fc42_s6 + s16(rom, 0x00983C + fc42_s6)
+            pal_sec = pal_stg + 5 * 2 + s16(rom, pal_stg + 5 * 2)
+            v_pal = struct.unpack(">16H", rom[pal_sec + 32 : pal_sec + 64])
+            ctx["pal_words"] = v_pal
+            tiers = [("VEHELITS", v_pal)]
         pal_manifest["enemies"][slug] = []
         for t_idx, (t_name, t_words) in enumerate(tiers):
             safe_name = "".join(ch.lower() if ch.isalnum() else "_" for ch in t_name).strip("_") or f"tier{t_idx}"

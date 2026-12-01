@@ -45,13 +45,23 @@ func test_grab_walk_away_release_and_cooldown() -> bool:
 	p.facing = 1
 	p._enter_front_grab(en, 0.0, 320.0)
 	var grabbed_ok := (p.state == PlayerFighter.State.GRAB_FRONT and en.state == EnemyFighter.State.GRABBED)
-	# Hold opposite direction (LEFT) for 10 frames -> should cleanly release with grab_cooldown > 0
-	for _i in range(12):
+	# Holding UP or DOWN must NEVER break a grab (@rom 0x00CA46: andi.w #$c00, d2)
+	for _i in range(15):
+		p.step_player(InputBuffer.BIT_UP, 136.0, 212.0, 0.0, 320.0, [en])
+	var vert_hold_ok := (p.state == PlayerFighter.State.GRAB_FRONT and en.state == EnemyFighter.State.GRABBED)
+	# Knees 1 & 2 deal pummel damage while staying latched in GRAB_FRONT
+	var hp_before := en.hp
+	p.step_player(InputBuffer.BIT_B, 136.0, 212.0, 0.0, 320.0, [en])
+	p.step_player(0, 136.0, 212.0, 0.0, 320.0, [en])
+	p.step_player(InputBuffer.BIT_B, 136.0, 212.0, 0.0, 320.0, [en])
+	var knee_latch_ok := (p.state == PlayerFighter.State.GRAB_FRONT and en.state == EnemyFighter.State.GRABBED and en.hp < hp_before)
+	# Hold opposite direction (LEFT) for 20 frames (@rom 0x00CB2E: $14) -> cleanly releases with grab_cooldown > 0
+	for _i in range(21):
 		p.step_player(InputBuffer.BIT_LEFT, 136.0, 212.0, 0.0, 320.0, [en])
 	var released_ok := (p.state in [PlayerFighter.State.IDLE, PlayerFighter.State.WALK] and p.grabbed_enemy == null and p.grab_cooldown > 0)
 	p.free()
 	en.free()
-	return grabbed_ok and released_ok
+	return grabbed_ok and vert_hold_ok and knee_latch_ok and released_ok
 
 
 func test_enemy_hitstun_anim_and_post_wakeup_cooldown() -> bool:

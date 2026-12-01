@@ -51,20 +51,27 @@ func test_smashing_world_prop_drops_item() -> bool:
 	stg.p1.pos_z = prop.pos_z
 	stg.p1.facing = 1
 
-	# Land 2 punches to break the prop
-	for _swing in range(2):
-		stg.test_input_p1 = InputBuffer.BIT_B
+	# @rom 0x010C38: Land 1 single punch -> immediately breaks prop, drops item, and launches 40f debris arc!
+	stg.test_input_p1 = InputBuffer.BIT_B
+	stg.step_simulation_frame()
+	stg.test_input_p1 = 0
+	for _f in range(14):
 		stg.step_simulation_frame()
-		stg.test_input_p1 = 0
-		for _f in range(18):
-			stg.step_simulation_frame()
 
 	if not prop.broken:
-		printerr("Expected WorldProp to break after 2 punches (hp=%d)" % prop.hp)
+		printerr("Expected WorldProp to break on 1 single punch (hp=%d)" % prop.hp)
 		stg.free()
 		return false
 	if stg.active_pickups.size() <= initial_pickups:
-		printerr("Expected broken WorldProp to spawn a PickupItem drop")
+		printerr("Expected broken WorldProp to immediately spawn a PickupItem drop")
+		stg.free()
+		return false
+
+	# Step remaining frames of 40-frame debris arc -> prop frees itself and leaves active_props
+	for _f in range(36):
+		stg.step_simulation_frame()
+	if prop in stg.active_props:
+		printerr("Expected broken WorldProp debris to expire after 40 frames")
 		stg.free()
 		return false
 

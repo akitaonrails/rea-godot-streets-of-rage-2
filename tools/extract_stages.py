@@ -151,9 +151,48 @@ def parse_section_init_handler(rom: bytes, md: Cs, stg: int, sec: int) -> tuple[
                 val = int(prev.op_str.split(",")[0].strip().lstrip("#$"), 16)
                 if 0x100 <= val <= 0x11A:
                     bgm_sound_id = val - 0x100
-        if ins.mnemonic in ("rts", "jmp") and idx > 0:
+        if (ins.mnemonic in ("rts", "jmp") or ins.mnemonic.startswith("bra")) and idx > 0:
             break
     return vram_loads, bgm_sound_id
+
+
+# Exact M68000 0x003178 Plane B H-scroll handler ($FC1A vs $FC22) ratios
+SCROLL_FN_RATIO_X: dict[int, float] = {
+    0x003218: 0.5,   # Stage 1 sec 0..1 skyline 0.5x + split foreground fence 2.0x (@rom 0x0031E8..0x00322A)
+    0x00322C: 1.0,   # Stage 1 sec 2..3 diagonal alley ($FC1A = $FC22)
+    0x00323A: 1.25,  # Stage 1 sec 4..5 bar ($FC1A = $FC22 * 1.25)
+    0x003252: 0.5,   # Stage 1 sec 6 rainy alley
+    0x003276: 0.25,  # Stage 2 sec 0..3 bridge ($FC1A = $FC22 >> 2)
+    0x003288: 0.25,  # Stage 2 sec 4 truck
+    0x0032D6: 0.5,   # Stage 2 sec 5..6 park
+    0x003332: 0.5,   # Stage 3 sec 0, 5 amusement park ($FC1A = $FC22 >> 1)
+    0x003344: 1.0,   # Stage 3 sec 1..3 pirate ship ($FC1A = $FC22)
+    0x003354: 1.0,   # Stage 3 sec 4 pirate ship sub-boss ($FC1A = $FC22)
+    0x003448: 0.5,   # Stage 3 sec 6..8 alien cave
+    0x0034A4: 0.5,   # Stage 4 sec 0..1 stadium exterior
+    0x0034B6: 0.5,   # Stage 4 sec 2..4 stadium field
+    0x003510: 0.0,   # Stage 4 sec 5..10 elevator shaft
+    0x00352C: 1.0,   # Stage 4 sec 11 Abadede arena ($FC1A = $FC22)
+    0x00354E: 1.0,   # Stage 5 sec 0..2 cargo ship deck ($FC1A = $FC22)
+    0x003596: 1.0,   # Stage 5 sec 3..5 cargo ship hull ($FC1A = $FC22)
+    0x003616: 0.5,   # Stage 6 sec 0..1 island beach
+    0x0036C4: 2.0,   # Stage 6 sec 2..4 jungle foreground trees ($FC1A = $FC22 * 2)
+    0x0036D8: 0.0,   # Stage 6 sec 5 Vehelits arena
+    0x0036E2: 0.5,   # Stage 7 sec 0..2 factory
+    0x003776: 0.0,   # Stage 7 sec 3..8 freight elevator
+    0x0037B6: 0.0,   # Stage 7 sec 9 / Stage 8 sec 0
+    0x0037C0: 1.0,   # Stage 8 sec 1..4 syndicate elevator/hall
+    0x0037F2: 1.0,   # Stage 8 sec 5 Mr. X throne room ($FC1A = $FC22)
+}
+
+
+def decode_plane_b_scroll_fn(rom: bytes, stg: int, sec: int) -> int:
+    stg_tbl = 0x003178 + stg * 2 + s16(rom, 0x003178 + stg * 2)
+    return stg_tbl + sec * 2 + s16(rom, stg_tbl + sec * 2)
+
+
+def decode_plane_b_scroll_ratio(rom: bytes, stg: int, sec: int) -> float:
+    return SCROLL_FN_RATIO_X.get(decode_plane_b_scroll_fn(rom, stg, sec), 0.5)
 
 
 def render_chunk_grid(
@@ -465,7 +504,7 @@ def main() -> None:
                                     if 0x200 <= aptr0 < len(rom) - 8:
                                         mptr0 = u32(rom, aptr0 + 4)
                                         r0 = render_vdp_sprite_mapping(
-                                            rom, mptr0, vram, t_base, cram_lines[p_line], facing_right=False, cram_lines=cram_lines
+                                            rom, mptr0, vram, t_base, cram_lines[p_line], facing_right=False, cram_lines=cram_lines, base_pal_line=p_line
                                         )
                                         if r0 is not None:
                                             im0, piv_x, piv_y = r0
@@ -478,7 +517,7 @@ def main() -> None:
                                         if 0x200 <= aptr2 < len(rom) - 8:
                                             mptr2 = u32(rom, aptr2 + 4)
                                             r2 = render_vdp_sprite_mapping(
-                                                rom, mptr2, vram, t_base, cram_lines[p_line], facing_right=False, cram_lines=cram_lines
+                                                rom, mptr2, vram, t_base, cram_lines[p_line], facing_right=False, cram_lines=cram_lines, base_pal_line=p_line
                                             )
                                             if r2 is not None:
                                                 im2, _, _ = r2
@@ -521,6 +560,8 @@ def main() -> None:
                     "en_m0": en_m0,
                     "en_m1": en_m1,
                     "width_chunks": width_chunks,
+                    "sprites_above_planes": bool(fc2c_b & 0x80),
+                    "plane_b_ratio_x": decode_plane_b_scroll_ratio(rom, stg, sec),
                     "swap_planes": bool(swap_b),
                     "m0_chunks": m0_chunks,
                     "m1_chunks": m1_chunks,
@@ -597,6 +638,7 @@ def main() -> None:
             )
 
             overlay_rel = ""
+            overlay_mode = ""
             # @rom 0x003162 Stage 1 Bar (s4) Plane B light cones & Rainy Alley (s6) falling diagonal rain overlay
             if stage_num == 1 and s0["sec"] == 4:
                 plane_b = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
@@ -604,12 +646,14 @@ def main() -> None:
                 ov = render_chunk_grid(s0["chunk_buf"], [2, 3, 0, 1, 0, 1], 0, s0["vram"], s0["cram_lines"], priority_filter=None, crop_w=area_w, crop_h=224)
                 ov.save(area_dir / "plane_overlay.png")
                 overlay_rel = str((area_dir / "plane_overlay.png").relative_to(ROOT))
+                overlay_mode = "static"
             elif stage_num == 1 and s0["sec"] == 6:
                 plane_b = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
                 plane_b_high = Image.new("RGBA", (320, 224), (0, 0, 0, 0))
                 ov = render_chunk_grid(s0["chunk_buf"], [0, 1, 0, 1], 0, s0["vram"], s0["cram_lines"], priority_filter=None, crop_w=640, crop_h=224)
                 ov.save(area_dir / "plane_overlay.png")
                 overlay_rel = str((area_dir / "plane_overlay.png").relative_to(ROOT))
+                overlay_mode = "rain"
             else:
                 b_src = bg_ids if bg_ids else fg_ids[:2]
                 plane_b = render_chunk_grid(s0["chunk_buf"], b_src, bg_w_chk, s0["vram"], s0["cram_lines"], priority_filter=0)
@@ -657,6 +701,8 @@ def main() -> None:
                     "diag_x": s["diag_x"],
                     "max_cam_y": s["max_cam_y"],
                     "vert_mode": s["vert_mode"],
+                    "sprites_above_planes": s["sprites_above_planes"],
+                    "plane_b_ratio_x": s["plane_b_ratio_x"],
                     "floor": s["floor"],
                     "bgm_slug": s["bgm_slug"],
                     "heal_on_clear": 32 if s["end_fn"] == 0x00839E else 0,
@@ -674,7 +720,10 @@ def main() -> None:
                 "width_px": area_w,
                 "height_px": area_h,
                 "plane_b_width_px": plane_b.width,
-                "parallax_ratio_x": 0.5 if bg_ids else 0.25,
+                "parallax_ratio_x": s0["plane_b_ratio_x"],
+                "sprites_above_planes": s0["sprites_above_planes"],
+                "split_fence_scroll": decode_plane_b_scroll_fn(rom, stg, s0["sec"]) == 0x003218,
+                "overlay_mode": overlay_mode,
                 "swap_planes": s0["swap_planes"],
                 "width_chunks": s0["width_chunks"],
                 "bgm_slug": s0["bgm_slug"],

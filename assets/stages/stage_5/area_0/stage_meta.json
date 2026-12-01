@@ -13,6 +13,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": false,
+      "plane_b_ratio_x": 1.0,
       "floor": {
         "z_min0": 168,
         "z_min1": 168,
@@ -22,7 +24,7 @@
         "x_right1": 1024,
         "flags": 2
       },
-      "bgm_slug": "dreamer",
+      "bgm_slug": "alien_power",
       "heal_on_clear": 0
     },
     {
@@ -31,6 +33,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": false,
+      "plane_b_ratio_x": 1.0,
       "floor": {
         "z_min0": 168,
         "z_min1": 168,
@@ -40,17 +44,20 @@
         "x_right1": 0,
         "flags": 0
       },
-      "bgm_slug": "dreamer",
+      "bgm_slug": "alien_power",
       "heal_on_clear": 0
     }
   ],
   "width_px": 1536,
   "height_px": 224,
   "plane_b_width_px": 1536,
-  "parallax_ratio_x": 0.5,
+  "parallax_ratio_x": 1.0,
+  "sprites_above_planes": false,
+  "split_fence_scroll": false,
+  "overlay_mode": "",
   "swap_planes": false,
   "width_chunks": 0,
-  "bgm_slug": "dreamer",
+  "bgm_slug": "alien_power",
   "is_elevator": false,
   "backdrop_rgba": [
     0,

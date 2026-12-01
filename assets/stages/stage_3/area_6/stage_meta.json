@@ -14,6 +14,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": false,
+      "plane_b_ratio_x": 0.5,
       "floor": {
         "z_min0": 176,
         "z_min1": 176,
@@ -32,6 +34,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": false,
+      "plane_b_ratio_x": 0.5,
       "floor": {
         "z_min0": 176,
         "z_min1": 176,
@@ -50,6 +54,8 @@
       "diag_x": 0,
       "max_cam_y": 0,
       "vert_mode": 0,
+      "sprites_above_planes": false,
+      "plane_b_ratio_x": 0.5,
       "floor": {
         "z_min0": 176,
         "z_min1": 176,
@@ -67,6 +73,9 @@
   "height_px": 224,
   "plane_b_width_px": 512,
   "parallax_ratio_x": 0.5,
+  "sprites_above_planes": false,
+  "split_fence_scroll": false,
+  "overlay_mode": "",
   "swap_planes": false,
   "width_chunks": 0,
   "bgm_slug": "jungle_base",

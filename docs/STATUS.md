@@ -10,7 +10,7 @@
 |---|---|---|
 | Anti-Drift Static Audit | `python3 tools/audit/check_no_drift.py --sim-dir src --diff-test-dir tests/differential --no-sprite-rotation` | **PASS (`0` violations)** |
 | Python Extractor & ROM Suite | `python3 -m unittest discover -s tools/tests` | **PASS (`15/15` tests)** |
-| Godot Unit + Differential Suite | `GODOT_MCP_DISABLE_SERVER=1 godot --headless --path . -s res://tests/run_tests.gd` | **PASS (`51/51` tests)** |
+| Godot Unit + Differential Suite | `GODOT_MCP_DISABLE_SERVER=1 godot --headless --path . -s res://tests/run_tests.gd` | **PASS (`52/52` tests)** |
 | Differential Oracle Traces | `python3 tests/differential/run_lockstep.py` | **PASS (`5/5` strict hardware traces, `0` frame divergences)** |
 
 ## Routine & Milestone Progress (`docs/function-map.json`)

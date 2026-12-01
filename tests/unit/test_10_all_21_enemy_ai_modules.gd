@@ -171,3 +171,33 @@ func test_armed_enemies_render_discrete_weapons_and_boss_antigrab() -> bool:
 	shiva.free()
 
 	return ab_no_grab and shiva_flipped
+
+
+func test_vdp_foreground_priority_and_plane_b_scroll_parity() -> bool:
+	var stg := StageController.new()
+	stg.manual_step_only = true
+	stg.session = GameSession.new()
+	add_child(stg)
+
+	# Stage 3 Area 2 (Pirate Ship Interior, sec 3): $FC5E=0x0000 -> high-priority planes occlude entities, Plane B scrolls 1.0x!
+	stg.load_stage_area(3, 2)
+	stg.camera_x = 120.0
+	stg._update_camera_and_parallax()
+	var ship_fg_ok := (
+		stg.vdp_renderer.plane_a_high.z_index == RomProvenance.VDP_Z_FG_PLANE_A_HIGH
+		and stg.vdp_renderer.plane_b_high_root.z_index == RomProvenance.VDP_Z_FG_PLANE_B_HIGH
+		and is_equal_approx(stg.vdp_renderer.plane_b_root.position.x, -120.0)
+	)
+
+	# Stage 2 Area 0 (Bridge, sec 0): $FC5E=0x8000 -> sprites render above high-priority planes, Plane B scrolls 0.25x!
+	stg.load_stage_area(2, 0)
+	stg.camera_x = 120.0
+	stg._update_camera_and_parallax()
+	var bridge_bg_ok := (
+		stg.vdp_renderer.plane_a_high.z_index == RomProvenance.VDP_Z_PLANE_A_HIGH
+		and stg.vdp_renderer.plane_b_high_root.z_index == RomProvenance.VDP_Z_PLANE_B_HIGH
+		and is_equal_approx(stg.vdp_renderer.plane_b_root.position.x, -30.0)
+	)
+
+	stg.free()
+	return ship_fg_ok and bridge_bg_ok

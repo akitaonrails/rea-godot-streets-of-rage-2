@@ -465,12 +465,13 @@ func step_simulation_frame() -> void:
 	# 5. Verbatim $FCD2 / $FCD6 Wave Spawner & Section Clear Check (@rom 0x00DED4..0x00E216)
 	_process_wave_spawner()
 
-	# 6. Step Destructible Props (@rom 0x010AF0)
+	# 6. Step Destructible Props (@rom 0x010AF0..0x010D5E: intact idle + 40f blinking debris arc)
 	var kept_props: Array[WorldProp] = []
 	for prop in active_props:
-		if is_instance_valid(prop) and not prop.broken:
+		if is_instance_valid(prop) and not prop.is_queued_for_deletion():
 			prop.step_prop()
-			kept_props.append(prop)
+			if is_instance_valid(prop) and not prop.is_queued_for_deletion():
+				kept_props.append(prop)
 	active_props = kept_props
 
 	# 7. Step Projectiles
@@ -699,7 +700,7 @@ func _resolve_all_combat(players: Array) -> void:
 				float(hb.get("reach_x", 44.0)), float(hb.get("offset_y", 52.0)),
 				prop.pos_x, 0.0, prop.pos_z, 18.0, 56.0, false
 			):
-				if prop.take_hit():
+				if prop.take_hit(p.pos_x):
 					p.register_hit_landed(prop)
 					p.hitstop_frames = 4
 					sound_driver.play_sfx("punch_hit")
@@ -792,7 +793,9 @@ func _update_camera_and_parallax() -> void:
 
 		camera_lock_active = (camera_x >= sec_max_cam_x) and (not active_enemies.is_empty() or _has_waves_for_sec(int(sdict.get("sec", 0))))
 
-	vdp_renderer.apply_scroll(stage_num, area_idx, camera_x, camera_y, parallax_ratio_x, frame_counter)
+	var sec_pb_ratio := float(sdict.get("plane_b_ratio_x", parallax_ratio_x))
+	var sec_spr_above := bool(sdict.get("sprites_above_planes", area_meta.get("sprites_above_planes", true)))
+	vdp_renderer.apply_scroll(stage_num, area_idx, camera_x, camera_y, sec_pb_ratio, frame_counter, sec_spr_above)
 
 
 ## Evaluate expected diagonal camera_y at world/camera X from 0x003996 section descriptors.

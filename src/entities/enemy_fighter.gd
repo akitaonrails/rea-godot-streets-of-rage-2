@@ -222,7 +222,7 @@ func can_be_grabbed() -> bool:
 	if module_id in ["abadede", "particle"]:
 		# @rom 0x0137A4 / 0x01E3F8: Abadede & Particle break out of front grabs
 		return false
-	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN, State.ATTACK_WINDUP] and pos_y <= 0.0 and hp > 0
+	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN, State.ATTACK_WINDUP, State.GUARD_BLOCK] and pos_y <= 0.0 and hp > 0
 
 
 func set_grabbed(by_player: Node, _from_front: bool) -> void:
@@ -230,6 +230,19 @@ func set_grabbed(by_player: Node, _from_front: bool) -> void:
 	state = State.GRABBED
 	play_anim(RomProvenance.ENEMY_ANIM_GRABBED if _anim_map.has(RomProvenance.ENEMY_ANIM_GRABBED) else RomProvenance.ENEMY_ANIM_HIT_GUT, true, true)
 	sync_transform_to_screen()
+
+
+func take_grab_pummel(damage: int, attacker_x: float) -> void:
+	# @rom 0x00CB14..0x00CB2C: Non-finisher grab knee/headbutt keeps enemy latched in State.GRABBED
+	if hp <= damage:
+		grabber = null
+		take_hit(damage, true, attacker_x)
+		return
+	hp = maxi(1, hp - damage)
+	hitstop_frames = 4
+	flash_frames = 6
+	play_anim(RomProvenance.ENEMY_ANIM_HIT_GUT if _anim_map.has(RomProvenance.ENEMY_ANIM_HIT_GUT) else RomProvenance.ENEMY_ANIM_GRABBED, false, true)
+	sfx_requested.emit("hit_light")
 
 
 func release_grab() -> void:
@@ -433,6 +446,8 @@ func step_enemy(
 				play_anim(RomProvenance.ENEMY_ANIM_IDLE, true, true)
 			else:
 				step_animation()
+				if anim_finished:
+					play_anim(RomProvenance.ENEMY_ANIM_GRABBED if _anim_map.has(RomProvenance.ENEMY_ANIM_GRABBED) else RomProvenance.ENEMY_ANIM_HIT_GUT, true, true)
 		State.THROWN:
 			step_animation()
 			# @rom 0x00513A: Thrown-body collateral collision (16 dmg / 32 Max)
