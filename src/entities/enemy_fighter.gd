@@ -15,6 +15,7 @@ enum State {
 	GUARD_BLOCK,
 	WEAPON_DRAW,
 	GRABBED,
+	BEING_THROWN,
 	THROWN,
 	HITSTUN,
 	KNOCKDOWN,
@@ -176,6 +177,7 @@ func init_enemy(
 		apply_palette_lut(base_lut, target_lut)
 
 	flank_side = 1 if (slot_index % 2 == 0) else -1
+	facing = -1
 	ai_submode = 2
 	ai_timer = maxi(12, int(personality_row.get("direct_frames", 20)))
 	state = State.APPROACH
@@ -186,7 +188,10 @@ func init_enemy(
 func sync_transform_to_screen() -> void:
 	super.sync_transform_to_screen()
 	if _weapon_sprite != null:
-		sync_held_weapon_sprite(_weapon_sprite, held_weapon_slug)
+		if state in [State.GRABBED, State.BEING_THROWN, State.THROWN, State.KNOCKDOWN, State.LYING, State.KO_FADE]:
+			_weapon_sprite.visible = false
+		else:
+			sync_held_weapon_sprite(_weapon_sprite, held_weapon_slug)
 
 
 ## Exact M68000 per-instance wave HP calculation (@rom 0x00E0A4..0x00E19E).
@@ -225,15 +230,18 @@ func can_be_grabbed() -> bool:
 	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN, State.ATTACK_WINDUP, State.GUARD_BLOCK] and pos_y <= 0.0 and hp > 0
 
 
-func set_grabbed(by_player: Node, _from_front: bool) -> void:
+func set_grabbed(by_player: Node, from_front: bool) -> void:
 	grabber = by_player
 	state = State.GRABBED
-	play_anim(RomProvenance.ENEMY_ANIM_GRABBED if _anim_map.has(RomProvenance.ENEMY_ANIM_GRABBED) else RomProvenance.ENEMY_ANIM_HIT_GUT, true, true)
+	var grab_anim := RomProvenance.ENEMY_ANIM_GRABBED if from_front else RomProvenance.ENEMY_ANIM_GRABBED_BACK
+	if not _anim_map.has(grab_anim):
+		grab_anim = RomProvenance.ENEMY_ANIM_GRABBED if _anim_map.has(RomProvenance.ENEMY_ANIM_GRABBED) else RomProvenance.ENEMY_ANIM_HIT_GUT
+	play_anim(grab_anim, true, true)
 	sync_transform_to_screen()
 
 
 func take_grab_pummel(damage: int, attacker_x: float) -> void:
-	# @rom 0x00CB14..0x00CB2C: Non-finisher grab knee/headbutt keeps enemy latched in State.GRABBED
+	# @rom 0x00CB14..0x00CB2C & 0x00C286..0x00C2AE: Non-finisher grab knee keeps enemy latched in State.GRABBED
 	if hp <= damage:
 		grabber = null
 		take_hit(damage, true, attacker_x)
@@ -247,35 +255,65 @@ func take_grab_pummel(damage: int, attacker_x: float) -> void:
 
 func release_grab() -> void:
 	grabber = null
-	if state == State.GRABBED:
+	pos_y = 0.0
+	if state in [State.GRABBED, State.BEING_THROWN]:
 		state = State.IDLE_PAUSE
 		state_timer = 14
 		ai_cooldown = maxi(ai_cooldown, 24)
 		play_anim(RomProvenance.ENEMY_ANIM_IDLE, true, true)
+		sync_transform_to_screen()
 
 
-func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
-	grabber = null
+func begin_being_thrown(by_player: Node, victim_anim_id: int) -> bool:
 	# @rom 0x0201DA..0x0202AE: Shiva flips out of player throws onto his feet!
 	if module_id == "shiva":
+		grabber = null
 		invuln_frames = 20
 		state = State.IDLE_PAUSE
 		state_timer = 12
 		ai_cooldown = 8
-		pos_x += float(throw_dir) * 36.0
+		pos_x -= float(facing) * 36.0
+		pos_y = 0.0
 		play_anim(0x3E if _anim_map.has(0x3E) else RomProvenance.ENEMY_ANIM_IDLE, false, true)
 		sync_transform_to_screen()
-		return
+		return false
 
+	# @rom 0x00C86C..0x00C898: Enter overhead throw-victim state (0x10 front / 0x12 back)
+	grabber = by_player
+	state = State.BEING_THROWN
+	var use_anim := victim_anim_id
+	if not _anim_map.has(use_anim):
+		use_anim = RomProvenance.ENEMY_ANIM_GRABBED if _anim_map.has(RomProvenance.ENEMY_ANIM_GRABBED) else RomProvenance.ENEMY_ANIM_HIT_GUT
+	play_anim(use_anim, false, true)
+	sync_transform_to_screen()
+	return true
+
+
+func launch_from_throw(damage: int, launch_vx: float, launch_vy: float, collateral_dmg: int) -> void:
+	# @rom 0x00D3A8..0x00D3E6 -> 0x00C2B6: Release from hero's hands into thrown arc / ground slam
+	grabber = null
 	_drop_held_weapon_on_knockdown()
 	hp = maxi(0, hp - damage)
 	thrown_collateral_dmg = collateral_dmg
 	state = State.THROWN
-	knocked_down_bounced = false
-	vel_x = float(throw_dir) * 3.25
-	vel_y = 4.75
+	vel_x = launch_vx
 	vel_z = 0.0
+	if pos_y <= 0.0 and launch_vy <= 0.0:
+		# @rom 0x00C38A: Direct pavement slam (Back Suplex / Max Backbreaker) triggers immediate ground bounce
+		pos_y = 0.0
+		vel_y = 2.0
+		knocked_down_bounced = true
+	else:
+		vel_y = launch_vy
+		knocked_down_bounced = false
 	play_anim(RomProvenance.ENEMY_ANIM_KNOCKDOWN if _anim_map.has(RomProvenance.ENEMY_ANIM_KNOCKDOWN) else RomProvenance.ENEMY_ANIM_LYING, false, true)
+	sync_transform_to_screen()
+
+
+func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
+	if not begin_being_thrown(null, 0x24):
+		return
+	launch_from_throw(damage, float(throw_dir) * 3.25, 3.25, collateral_dmg)
 
 
 func start_rom_attack(
@@ -448,6 +486,11 @@ func step_enemy(
 				step_animation()
 				if anim_finished:
 					play_anim(RomProvenance.ENEMY_ANIM_GRABBED if _anim_map.has(RomProvenance.ENEMY_ANIM_GRABBED) else RomProvenance.ENEMY_ANIM_HIT_GUT, true, true)
+		State.BEING_THROWN:
+			if grabber == null or not is_instance_valid(grabber):
+				release_grab()
+			else:
+				step_animation()
 		State.THROWN:
 			step_animation()
 			# @rom 0x00513A: Thrown-body collateral collision (16 dmg / 32 Max)
@@ -535,7 +578,7 @@ func get_active_hitbox() -> Dictionary:
 
 
 func take_hit(damage: int, knockdown: bool, attacker_x: float) -> bool:
-	if state in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN] or invuln_frames > 0:
+	if state in [State.KNOCKDOWN, State.LYING, State.KO_FADE, State.THROWN, State.BEING_THROWN] or invuln_frames > 0:
 		return false
 
 	# @rom 0x01572E (Barbon) & 0x02076A (Shiva): Frontal high-guard block + backward slide + counter!

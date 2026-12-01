@@ -49,19 +49,31 @@ func test_grab_walk_away_release_and_cooldown() -> bool:
 	for _i in range(15):
 		p.step_player(InputBuffer.BIT_UP, 136.0, 212.0, 0.0, 320.0, [en])
 	var vert_hold_ok := (p.state == PlayerFighter.State.GRAB_FRONT and en.state == EnemyFighter.State.GRABBED)
-	# Knees 1 & 2 deal pummel damage while staying latched in GRAB_FRONT
+
+	# Forward + B executes Knee 1 (0x42) and Knee 2 (0x42) via GRAB_PUMMEL, returning to GRAB_FRONT latched!
 	var hp_before := en.hp
-	p.step_player(InputBuffer.BIT_B, 136.0, 212.0, 0.0, 320.0, [en])
-	p.step_player(0, 136.0, 212.0, 0.0, 320.0, [en])
-	p.step_player(InputBuffer.BIT_B, 136.0, 212.0, 0.0, 320.0, [en])
-	var knee_latch_ok := (p.state == PlayerFighter.State.GRAB_FRONT and en.state == EnemyFighter.State.GRABBED and en.hp < hp_before)
+	p.step_player(InputBuffer.BIT_RIGHT | InputBuffer.BIT_B, 136.0, 212.0, 0.0, 320.0, [en])
+	var knee1_anim_ok := (p.state == PlayerFighter.State.GRAB_PUMMEL and p.current_anim_id == 0x42)
+	for _i in range(14):
+		p.step_player(0, 136.0, 212.0, 0.0, 320.0, [en])
+	var knee_latch_ok := (knee1_anim_ok and p.state == PlayerFighter.State.GRAB_FRONT and en.state == EnemyFighter.State.GRABBED and en.hp < hp_before)
+
 	# Hold opposite direction (LEFT) for 20 frames (@rom 0x00CB2E: $14) -> cleanly releases with grab_cooldown > 0
 	for _i in range(21):
 		p.step_player(InputBuffer.BIT_LEFT, 136.0, 212.0, 0.0, 320.0, [en])
 	var released_ok := (p.state in [PlayerFighter.State.IDLE, PlayerFighter.State.WALK] and p.grabbed_enemy == null and p.grab_cooldown > 0)
+
+	# Front Grab + AWAY + B plays real Shoulder Throw (0x30, NOT victim 0x26!) and lifts enemy into BEING_THROWN
+	p.grab_cooldown = 0
+	en.hp = 40
+	p.facing = 1
+	p._enter_front_grab(en, 0.0, 320.0)
+	p.step_player(InputBuffer.BIT_LEFT | InputBuffer.BIT_B, 136.0, 212.0, 0.0, 320.0, [en])
+	var front_throw_ok := (p.state == PlayerFighter.State.THROW and p.current_anim_id == 0x30 and en.state == EnemyFighter.State.BEING_THROWN)
+
 	p.free()
 	en.free()
-	return grabbed_ok and vert_hold_ok and knee_latch_ok and released_ok
+	return grabbed_ok and vert_hold_ok and knee_latch_ok and released_ok and front_throw_ok
 
 
 func test_enemy_hitstun_anim_and_post_wakeup_cooldown() -> bool:

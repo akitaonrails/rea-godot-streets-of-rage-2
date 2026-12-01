@@ -1,0 +1,9 @@
+# hold_frames  libretro_joypad_hex_mask  comment
+# Libretro joypad bits: B=0x0001(Attack), Y=0x0002(Special), START=0x0008, UP=0x0010, DOWN=0x0020, LEFT=0x0040, RIGHT=0x0080, A=0x0100(Jump/Vault)
+15  0x0000  # Opening settle
+145 0x0080  # Walk RIGHT into opening Galsia -> auto Front Grab (0x08)!
+6   0x0000  # Hold Front Grab
+4   0x0100  # Jump (C) -> 28-frame Shoulder-Pivot Handstand Vault (0x06, y=64.0)!
+27  0x0000  # Complete 28f Vault -> Back Grab (0x0A, facing=-1)!
+4   0x0001  # Attack (B) in Back Grab -> German Suplex (0x32) overhead lift & slam!
+79  0x0000  # Complete Suplex slam, Axel hop-off, and Galsia KO!

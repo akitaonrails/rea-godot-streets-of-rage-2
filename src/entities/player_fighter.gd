@@ -18,7 +18,9 @@ enum State {
 	BACK_ATTACK,
 	GRAB_FRONT,
 	GRAB_BACK,
+	GRAB_PUMMEL,
 	VAULT,
+	MAX_GRAB_JUMP,
 	THROW,
 	HITSTUN,
 	KNOCKDOWN,
@@ -59,8 +61,20 @@ var grabbed_enemy: Node = null
 var grab_hits_done: int = 0
 var grab_cooldown: int = 0
 var grab_away_frames: int = 0
-var _vault_start_x: float = 0.0
-var _vault_end_x: float = 0.0
+var _vault_anchor_x: float = 0.0
+var _vault_saved_frac_x: float = 0.0
+var _vault_count: int = 0
+var _max_jump_from_back: bool = false
+var _max_slam_pending: bool = false
+var _pummel_is_finisher: bool = false
+var _pummel_damage: int = 8
+var _pummel_hit_applied: bool = false
+var _pummel_hit_frame: int = 0
+var _active_throw_traj: Dictionary = {}
+var _is_back_throw: bool = false
+var _throw_released: bool = false
+var _throw_enemy_start_x: float = 0.0
+var _throw_hop_active: bool = false
 var held_weapon_slug: String = ""
 var held_weapon_drops_left: int = 3
 var _weapon_sprite: Sprite2D = null
@@ -131,11 +145,18 @@ func init_character(p_index: int, slug: String) -> void:
 func _update_weapon_sprite() -> void:
 	if _weapon_sprite == null:
 		return
-	if held_weapon_slug == "" or state in [State.KNOCKDOWN, State.LYING, State.KO, State.GRAB_FRONT, State.GRAB_BACK, State.VAULT, State.THROW]:
+	if held_weapon_slug == "" or state in [State.KNOCKDOWN, State.LYING, State.KO, State.GRAB_FRONT, State.GRAB_BACK, State.GRAB_PUMMEL, State.VAULT, State.MAX_GRAB_JUMP, State.THROW]:
 		_weapon_sprite.visible = false
 		return
 	# @rom 0x011060..0x011120 discrete VDP weapon poses + 0x011024 hand-attachment table (zero rotation)
 	sync_held_weapon_sprite(_weapon_sprite, held_weapon_slug)
+
+
+func sync_transform_to_screen() -> void:
+	super.sync_transform_to_screen()
+	# @rom 0x005610: addq.w #1, d0 -> hero renders 1 Z-unit in front of grabbed/vaulted/thrown enemy
+	if state in [State.GRAB_FRONT, State.GRAB_BACK, State.GRAB_PUMMEL, State.VAULT, State.MAX_GRAB_JUMP, State.THROW]:
+		z_index = FixedMath.depth_to_z_index(pos_z) + 1
 
 
 func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, enemies: Array) -> void:
@@ -176,35 +197,15 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 		State.ATTACK, State.BLITZ, State.DEF_SPECIAL, State.OFF_SPECIAL, State.BACK_ATTACK:
 			_step_attack_state(z_min, z_max, cam_min_x, cam_max_x)
 		State.GRAB_FRONT, State.GRAB_BACK:
-			_step_grab_state(enemies)
+			_step_grab_state(enemies, cam_min_x, cam_max_x)
+		State.GRAB_PUMMEL:
+			_step_grab_pummel_state()
 		State.VAULT:
-			# @rom 0x00CF68..0x00D01E: Full i-frames during vault; flips facing and transitions between Front & Back Grab
-			is_vulnerable = false
-			state_timer -= 1
-			var vt := clampf(1.0 - float(state_timer) / 14.0, 0.0, 1.0)
-			pos_x = clampf(lerpf(_vault_start_x, _vault_end_x, vt), cam_min_x, cam_max_x)
-			pos_y = sin(vt * PI) * 28.0
-			if state_timer <= 0:
-				is_vulnerable = true
-				pos_y = 0.0
-				facing = -facing
-				grab_away_frames = 0
-				if grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
-					var same_dir: bool = (grabbed_enemy.facing == facing)
-					state = State.GRAB_BACK if same_dir else State.GRAB_FRONT
-					state_timer = 120
-					var snap_d: float = float(BACK_GRAB_SNAP_PX.get(char_slug, 16.0)) if same_dir else float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
-					pos_x = clampf(grabbed_enemy.pos_x - float(facing) * snap_d, cam_min_x, cam_max_x)
-					play_anim(ANIM_GRAB_BACK if same_dir else ANIM_GRAB_FRONT, true, true)
-				else:
-					_release_grab_cleanly()
+			_step_vault_state(cam_min_x, cam_max_x)
+		State.MAX_GRAB_JUMP:
+			_step_max_grab_jump_state(cam_min_x, cam_max_x)
 		State.THROW:
-			step_animation()
-			state_timer -= 1
-			if state_timer <= 0:
-				is_vulnerable = true
-				state = State.IDLE
-				play_anim(ANIM_IDLE, true, true)
+			_step_throw_state(cam_min_x, cam_max_x)
 		State.HITSTUN:
 			# Authentic SoR2 emergency escape: Defensive Special (A) cancels out of hitstun!
 			if hp > 8 and input_buf.is_defensive_special_pressed():
@@ -349,9 +350,11 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 					var dz_en: float = absf(en.pos_z - pos_z)
 					var z_tol_sum: float = hurt_z_tol + float(en.hurt_z_tol)
 					if dz_en <= maxf(14.0, z_tol_sum) and absf(dx_en) <= maxf(21.0, float(en.hurt_half_w) + 6.0) and (hx == 0 or absf(dx_en) <= 10.0 or signf(dx_en) == float(facing)):
-						if absf(dx_en) > 1.0:
+						if hx == 0 and absf(dx_en) > 1.0:
 							facing = 1 if dx_en >= 0.0 else -1
-						_enter_front_grab(en, cam_min_x, cam_max_x)
+						# @rom 0x0055AC..0x0055EA: Same facing = Back Grab (0x0A), opposite facing = Front Grab (0x08)
+						var from_front: bool = (en.facing != facing)
+						_enter_grab(en, from_front, cam_min_x, cam_max_x)
 						return
 	else:
 		state = State.IDLE
@@ -505,19 +508,34 @@ func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x:
 		play_anim(ANIM_IDLE, true, true)
 
 
+func _get_grab_snap_px(from_front: bool) -> float:
+	var throws: Dictionary = char_data.get("throws", {})
+	if from_front:
+		return float(throws.get("front_grab_snap_px", FRONT_GRAB_SNAP_PX.get(char_slug, 32.0)))
+	return float(throws.get("back_grab_snap_px", BACK_GRAB_SNAP_PX.get(char_slug, 16.0)))
+
+
 func _enter_front_grab(enemy: Node, cam_min_x: float = 0.0, cam_max_x: float = 99999.0) -> void:
+	_enter_grab(enemy, true, cam_min_x, cam_max_x)
+
+
+func _enter_grab(enemy: Node, from_front: bool, cam_min_x: float = 0.0, cam_max_x: float = 99999.0) -> void:
+	# @rom 0x00559C..0x005618: Latch Front Grab (0x08) or Back Grab (0x0A) with exact per-hero snap distance
 	grabbed_enemy = enemy
 	grab_hits_done = 0
 	grab_away_frames = 0
-	state = State.GRAB_FRONT
-	state_timer = 180 # @rom grab hold auto-breakout timer (~3s)
-	# @rom 0x00561A exact per-hero Front Grab snap distance (Max=32, Axel=40, Blaze=32, Skate=24)
-	var snap_dx := float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
+	_vault_count = 0
+	pos_y = 0.0
+	vel_x = 0.0
+	vel_y = 0.0
+	state = State.GRAB_FRONT if from_front else State.GRAB_BACK
+	state_timer = 180
+	var snap_dx := _get_grab_snap_px(from_front)
 	pos_x = clampf(floorf(enemy.pos_x) - float(facing) * snap_dx + fposmod(pos_x, 1.0), cam_min_x, cam_max_x)
 	pos_z = enemy.pos_z
-	enemy.facing = -facing
-	enemy.set_grabbed(self, true)
-	play_anim(ANIM_GRAB_FRONT, true, true)
+	enemy.facing = -facing if from_front else facing
+	enemy.set_grabbed(self, from_front)
+	play_anim(ANIM_GRAB_FRONT if from_front else ANIM_GRAB_BACK, true, true)
 
 
 func _release_grab_cleanly() -> void:
@@ -525,12 +543,17 @@ func _release_grab_cleanly() -> void:
 		grabbed_enemy.release_grab()
 	grabbed_enemy = null
 	grab_away_frames = 0
+	grab_hits_done = 0
+	_vault_count = 0
+	pos_y = 0.0
+	vel_y = 0.0
+	is_vulnerable = true
 	grab_cooldown = 12
 	state = State.IDLE
 	play_anim(ANIM_IDLE, true, true)
 
 
-func _step_grab_state(_enemies: Array) -> void:
+func _step_grab_state(_enemies: Array, cam_min_x: float = 0.0, cam_max_x: float = 99999.0) -> void:
 	if grabbed_enemy == null or not is_instance_valid(grabbed_enemy) or grabbed_enemy.hp <= 0 or grabbed_enemy.state != EnemyFighter.State.GRABBED:
 		_release_grab_cleanly()
 		return
@@ -558,7 +581,8 @@ func _step_grab_state(_enemies: Array) -> void:
 			sfx_requested.emit("special_burst")
 			return
 
-	# @rom 0x00CA44..0x00CB34: Walk-away release checks ONLY horizontal opposite direction (`andi.w #$c00, d2`)
+	# @rom 0x00CA44..0x00CB34 & 0x00CD00..0x00CD24:
+	# Walk-away release checks ONLY horizontal opposite direction (`andi.w #$c00, d2`).
 	# Holding UP/DOWN never breaks a grab; holding `-facing` continuously for 20 frames (`$14`) releases cleanly!
 	var hx_away := input_buf.get_horizontal_axis()
 	if hx_away == -facing and not input_buf.is_just_pressed(InputBuffer.BIT_B):
@@ -570,18 +594,36 @@ func _step_grab_state(_enemies: Array) -> void:
 		return
 
 	# Keep grabbed enemy anchored at exact ROM 0x00561A / 0x005692 snap distance
-	var grab_dist := float(BACK_GRAB_SNAP_PX.get(char_slug, 16.0)) if state == State.GRAB_BACK else float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
+	var grab_dist := _get_grab_snap_px(state == State.GRAB_FRONT)
 	grabbed_enemy.pos_x = pos_x + float(facing) * grab_dist
 	grabbed_enemy.pos_z = pos_z
+	grabbed_enemy.pos_y = 0.0
 
-	# @rom 0x00CB58 & 0x00CF68: Jump (C) vaults over enemy from BOTH Front Grab and Back Grab (zero direction required!)
+	# @rom 0x00CB58..0x00CBC6 & 0x00CC96..0x00CCFE: Jump (C) vaults over enemy (Axel/Blaze/Skate) or Grab-Jumps (Max)!
 	if input_buf.is_just_pressed(InputBuffer.BIT_C):
-		var next_back := (state == State.GRAB_FRONT)
-		var target_snap := float(BACK_GRAB_SNAP_PX.get(char_slug, 16.0)) if next_back else float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
-		_vault_start_x = pos_x
-		_vault_end_x = grabbed_enemy.pos_x + float(facing) * target_snap
+		if char_slug == "max":
+			# @rom 0x00CB7C..0x00CBB0: Max jumps straight up carrying the grabbed enemy ($2e = -$40000)
+			_max_jump_from_back = (state == State.GRAB_BACK)
+			_max_slam_pending = false
+			is_vulnerable = false
+			vel_y = 4.0
+			vel_x = 0.0
+			state = State.MAX_GRAB_JUMP
+			play_anim(ANIM_VAULT, false, true)
+			sfx_requested.emit("jump_whoosh")
+			return
+
+		# @rom 0x00CBB2..0x00CBC6: Axel/Blaze/Skate anchor at enemy's shoulders (x=enemy.x, pos_y=+64 / $5e=$ffc0)
+		# and step all 5 discrete VDP handstand-somersault frames (0x06, 28 ticks) OVER the enemy's head!
+		_vault_saved_frac_x = fposmod(pos_x, 1.0)
+		_vault_anchor_x = grabbed_enemy.pos_x
+		pos_x = _vault_anchor_x
+		pos_y = 64.0
+		pos_z = grabbed_enemy.pos_z
+		is_vulnerable = false
+		if state == State.GRAB_BACK:
+			grabbed_enemy.set_grabbed(self, true) # @rom 0x00CCF8: ori.w #$c, $e(a3)
 		state = State.VAULT
-		state_timer = 14
 		play_anim(ANIM_VAULT, false, true)
 		sfx_requested.emit("jump_whoosh")
 		return
@@ -592,41 +634,285 @@ func _step_grab_state(_enemies: Array) -> void:
 		var can_throw_heavy := bool(throws.get("can_throw_heavy_enemies", false))
 		var target_throwable: bool = grabbed_enemy.throwable_by_all or can_throw_heavy
 
-		if state == State.GRAB_BACK or (hx != 0 and target_throwable):
-			var is_back := (state == State.GRAB_BACK)
-			var throw_dmg := int(throws.get("back_throw_damage" if is_back else "front_throw_damage", 24))
-			var throw_dir := -facing if (not is_back and hx == -facing) else facing
-			is_vulnerable = false
-			grabbed_enemy.receive_throw(throw_dmg, throw_dir, int(throws.get("thrown_body_collateral_damage", 16)))
+		if state == State.GRAB_BACK:
+			# @rom 0x00CD26..0x00CDA8: Back Grab + B -> Back Throw / German Suplex (0x32)!
+			if target_throwable:
+				_begin_rom_throw(true, cam_min_x, cam_max_x)
+			else:
+				_start_grab_pummel(RomProvenance.HERO_ANIM_GRAB_KNEE_FINISHER, 18, true, 1)
+			return
+
+		if hx == -facing and target_throwable:
+			# @rom 0x00CA4E..0x00CA92: Front Grab + AWAY + B -> Shoulder / Judo Throw (0x30)!
+			_begin_rom_throw(false, cam_min_x, cam_max_x)
+			return
+
+		if hx == facing or grab_hits_done > 0 or char_slug == "skate":
+			# @rom 0x00CB3A..0x00CB56: 3-Knee Pummel sequence [0x42, 0x42, 0x44]
+			grab_hits_done += 1
+			var is_third := grab_hits_done >= 3
+			var knee_anim := RomProvenance.HERO_ANIM_GRAB_KNEE_FINISHER if is_third else RomProvenance.HERO_ANIM_GRAB_KNEE_1
+			var knee_dmg := 16 if is_third else (10 if char_slug == "max" else 8)
+			var hit_fi := 1 if is_third else 0
+			_start_grab_pummel(knee_anim, knee_dmg, is_third, hit_fi)
+			return
+
+		# @rom 0x00CAB2..0x00CB2C: Neutral B in Front Grab -> Headbutt / Flip-Kick / Bearhug (0x4E)!
+		var headbutt_dmg := 22 if char_slug == "axel" else (20 if char_slug == "blaze" else 18)
+		_start_grab_pummel(RomProvenance.HERO_ANIM_GRAB_KNEE, headbutt_dmg, true, 1)
+		return
+
+	step_animation()
+	if anim_finished and state == State.GRAB_FRONT:
+		play_anim(ANIM_GRAB_FRONT, true, true)
+	elif anim_finished and state == State.GRAB_BACK:
+		play_anim(ANIM_GRAB_BACK, true, true)
+
+
+func _start_grab_pummel(anim_id: int, dmg: int, is_finisher: bool, hit_frame: int) -> void:
+	state = State.GRAB_PUMMEL
+	_pummel_is_finisher = is_finisher
+	_pummel_damage = dmg
+	_pummel_hit_applied = false
+	_pummel_hit_frame = hit_frame
+	vel_y = 3.0 if (char_slug == "blaze" and anim_id == RomProvenance.HERO_ANIM_GRAB_KNEE) else 0.0
+	play_anim(anim_id, false, true)
+	var dur_sum := 14
+	if _anim_map.has(anim_id):
+		dur_sum = 0
+		for fr in _anim_map[anim_id].get("frames", []):
+			dur_sum += maxi(1, int(fr.get("duration", 6)))
+	state_timer = clampi(dur_sum, 8, 34)
+	sfx_requested.emit("punch_swing")
+
+
+func _step_grab_pummel_state() -> void:
+	# @rom 0x00C58E..0x00C5E4: Step knee/headbutt animation; return to GRAB_FRONT after knees 1 & 2, release on 3rd/headbutt
+	step_animation()
+	state_timer -= 1
+	if vel_y != 0.0 or pos_y > 0.0:
+		pos_y += vel_y
+		vel_y -= GRAVITY_PX
+		if pos_y <= 0.0:
+			pos_y = 0.0
+			vel_y = 0.0
+
+	if not _pummel_hit_applied and anim_frame_idx >= _pummel_hit_frame:
+		_pummel_hit_applied = true
+		if grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
+			if _pummel_is_finisher or grabbed_enemy.hp <= _pummel_damage:
+				_pummel_is_finisher = true
+				grabbed_enemy.release_grab()
+				grabbed_enemy.take_hit(_pummel_damage, true, pos_x)
+				grabbed_enemy = null
+				sfx_requested.emit("hit_knockdown")
+			else:
+				grabbed_enemy.take_grab_pummel(_pummel_damage, pos_x)
+				sfx_requested.emit("hit_heavy")
+
+	if anim_finished or state_timer <= 0:
+		pos_y = 0.0
+		vel_y = 0.0
+		if _pummel_is_finisher or grabbed_enemy == null or not is_instance_valid(grabbed_enemy) or grabbed_enemy.hp <= 0 or grabbed_enemy.state != EnemyFighter.State.GRABBED:
+			grab_cooldown = 16
+			_release_grab_cleanly()
+		else:
+			state = State.GRAB_FRONT
+			state_timer = 180
+			grab_away_frames = 0
+			grabbed_enemy.pos_x = pos_x + float(facing) * _get_grab_snap_px(true)
+			play_anim(ANIM_GRAB_FRONT, true, true)
+
+
+func _step_vault_state(cam_min_x: float, cam_max_x: float) -> void:
+	# @rom 0x00CF68..0x00D0D0: Step 5-frame shoulder-pivot handstand somersault (0x06) at (enemy.x, pos_y=64)
+	is_vulnerable = false
+	if grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
+		_vault_anchor_x = grabbed_enemy.pos_x
+		pos_z = grabbed_enemy.pos_z
+	pos_x = _vault_anchor_x
+	pos_y = 64.0
+
+	# @rom 0x00D020..0x00D072: Skate mid-vault B press slams enemy directly from shoulders!
+	if char_slug == "skate" and anim_frame_idx >= 1 and input_buf.is_just_pressed(InputBuffer.BIT_B):
+		pos_y = 0.0
+		facing = -facing
+		if grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
+			var snap_sk := _get_grab_snap_px(grabbed_enemy.facing != facing)
+			pos_x = clampf(floorf(grabbed_enemy.pos_x) - float(facing) * snap_sk + _vault_saved_frac_x, cam_min_x, cam_max_x)
+			grabbed_enemy.launch_from_throw(24, float(-facing) * 2.5, 2.5, 16)
 			grabbed_enemy = null
+		_active_throw_traj = {}
+		_throw_released = true
+		_throw_hop_active = false
+		grab_cooldown = 16
+		state = State.THROW
+		state_timer = 20
+		play_anim(RomProvenance.HERO_ANIM_MAX_ATOMIC_DROP, false, true)
+		sfx_requested.emit("hit_knockdown")
+		return
+
+	step_animation()
+	if not anim_finished:
+		return
+
+	# @rom 0x00CF82..0x00D01E: Vault finished -> flip facing, snap to opposite side, latch Back/Front Grab (or release on 2nd vault)
+	is_vulnerable = true
+	pos_y = 0.0
+	facing = -facing
+	grab_away_frames = 0
+	if grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
+		var same_dir: bool = (grabbed_enemy.facing == facing)
+		var snap_d: float = _get_grab_snap_px(not same_dir)
+		pos_x = clampf(floorf(grabbed_enemy.pos_x) - float(facing) * snap_d + _vault_saved_frac_x, cam_min_x, cam_max_x)
+		if _vault_count == 0:
+			_vault_count = 1
+			state = State.GRAB_BACK if same_dir else State.GRAB_FRONT
+			state_timer = 180
+			grabbed_enemy.set_grabbed(self, not same_dir)
+			play_anim(ANIM_GRAB_BACK if same_dir else ANIM_GRAB_FRONT, true, true)
+		else:
+			_release_grab_cleanly()
+	else:
+		_release_grab_cleanly()
+
+
+func _step_max_grab_jump_state(cam_min_x: float, cam_max_x: float) -> void:
+	# @rom 0x00CDB2..0x00CF66: Max jumps carrying grabbed enemy; pressing B executes Jumping Body Slam (0x50) / Atomic Drop (0x52)
+	is_vulnerable = false
+	var hx := input_buf.get_horizontal_axis()
+	if hx != 0:
+		vel_x = clampf(vel_x + float(hx) * 0.25, -2.0, 2.0)
+	pos_x = clampf(pos_x + vel_x, cam_min_x, cam_max_x)
+	pos_y += vel_y
+	vel_y -= GRAVITY_PX
+	step_animation()
+
+	if not _max_slam_pending and pos_y > 4.0 and input_buf.is_just_pressed(InputBuffer.BIT_B):
+		_max_slam_pending = true
+		play_anim(RomProvenance.HERO_ANIM_MAX_ATOMIC_DROP if _max_jump_from_back else RomProvenance.HERO_ANIM_MAX_SLAM, false, true)
+		sfx_requested.emit("punch_swing")
+
+	if grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
+		var snap_m := _get_grab_snap_px(not _max_jump_from_back)
+		grabbed_enemy.pos_x = clampf(pos_x + float(facing) * snap_m, cam_min_x - 16.0, cam_max_x + 16.0)
+		grabbed_enemy.pos_y = maxf(0.0, pos_y)
+		grabbed_enemy.pos_z = pos_z
+		grabbed_enemy.sync_transform_to_screen()
+
+	if pos_y <= 0.0:
+		pos_y = 0.0
+		vel_x = 0.0
+		vel_y = 0.0
+		if _max_slam_pending and grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
+			var slam_dmg := int(char_data.get("throws", {}).get("max_slam_damage", 40))
+			grabbed_enemy.pos_y = 0.0
+			grabbed_enemy.launch_from_throw(slam_dmg, float(-facing if _max_jump_from_back else facing) * 2.0, 2.5, 32)
+			grabbed_enemy = null
+			_active_throw_traj = {}
+			_throw_released = true
+			_throw_hop_active = false
 			grab_cooldown = 16
 			state = State.THROW
-			state_timer = 20
-			play_anim(0x28 if is_back else 0x26, false, true)
+			state_timer = 14
 			sfx_requested.emit("hit_knockdown")
 		else:
-			# @rom 0x00CB14..0x00CB2C: Grab Knee / Headbutt pummel (knees 1 & 2 stay latched, 3rd knocks down!)
-			grab_hits_done += 1
-			var is_finisher := grab_hits_done >= 3
-			play_anim(0x4E, false, true)
-			if is_finisher or grabbed_enemy.hp <= 10:
-				grabbed_enemy.release_grab()
-				grabbed_enemy.take_hit(16, true, pos_x)
-				sfx_requested.emit("hit_knockdown")
-				grabbed_enemy = null
-				grab_cooldown = 16
-				state = State.THROW
-				state_timer = 14
-			else:
-				grabbed_enemy.take_grab_pummel(10, pos_x)
-				sfx_requested.emit("hit_heavy")
-				state_timer = maxi(state_timer, 120)
-	else:
-		step_animation()
-		if anim_finished and state == State.GRAB_FRONT:
-			play_anim(ANIM_GRAB_FRONT, true, true)
-		elif anim_finished and state == State.GRAB_BACK:
-			play_anim(ANIM_GRAB_BACK, true, true)
+			_release_grab_cleanly()
+
+
+func _begin_rom_throw(is_back: bool, cam_min_x: float, cam_max_x: float) -> void:
+	# @rom 0x00CA6E..0x00CAB0 (Front 0x30) & 0x00CD5A..0x00CDA8 (Back 0x32)
+	var throws: Dictionary = char_data.get("throws", {})
+	var traj: Dictionary = throws.get("back_throw" if is_back else "front_throw", {})
+	var victim_anim := int(traj.get("victim_anim_id", 0x24))
+	if not grabbed_enemy.begin_being_thrown(self, victim_anim):
+		# Target flipped out of throw (e.g. Shiva @rom 0x0201DA)
+		grabbed_enemy = null
+		grab_cooldown = 16
+		is_vulnerable = true
+		state = State.IDLE
+		play_anim(ANIM_IDLE, true, true)
+		return
+
+	is_vulnerable = false
+	_is_back_throw = is_back
+	_active_throw_traj = traj
+	_throw_released = false
+	_throw_hop_active = false
+	_throw_enemy_start_x = grabbed_enemy.pos_x
+	state = State.THROW
+	var throw_anim := int(traj.get("anim_id", RomProvenance.HERO_ANIM_THROW_BACK if is_back else RomProvenance.HERO_ANIM_THROW_FRONT))
+	play_anim(throw_anim, false, true)
+	state_timer = maxi(20, int(traj.get("total_frames", 50)))
+	_apply_throw_frame_attachment(cam_min_x, cam_max_x)
+	sfx_requested.emit("punch_swing")
+
+
+func _apply_throw_frame_attachment(cam_min_x: float, cam_max_x: float) -> void:
+	if _throw_released:
+		return
+	if grabbed_enemy == null or not is_instance_valid(grabbed_enemy) or _active_throw_traj.is_empty():
+		_throw_released = true
+		return
+	var rel_fi := int(_active_throw_traj.get("release_frame_index", 1))
+	var tframes: Array = _active_throw_traj.get("frames", [])
+	var lookup_idx := clampi(anim_frame_idx, 0, maxi(0, tframes.size() - 1))
+	if lookup_idx < tframes.size():
+		var entry: Dictionary = tframes[lookup_idx]
+		var dx_rel := float(entry.get("dx_from_enemy", 0))
+		var py_rel := float(entry.get("pos_y", 0))
+		grabbed_enemy.pos_x = clampf(_throw_enemy_start_x + float(facing) * dx_rel, cam_min_x - 24.0, cam_max_x + 24.0)
+		grabbed_enemy.pos_y = maxf(0.0, py_rel)
+		grabbed_enemy.pos_z = pos_z
+		grabbed_enemy.sync_transform_to_screen()
+	if anim_frame_idx >= rel_fi:
+		_release_thrown_enemy()
+
+
+func _release_thrown_enemy() -> void:
+	if _throw_released:
+		return
+	_throw_released = true
+	if grabbed_enemy != null and is_instance_valid(grabbed_enemy):
+		var dmg := int(_active_throw_traj.get("damage", 24))
+		var lvx := float(_active_throw_traj.get("launch_vx_px", -3.0)) * float(facing)
+		var lvy := float(_active_throw_traj.get("launch_vy_px", 2.75))
+		var col_dmg := int(char_data.get("throws", {}).get("thrown_body_collateral_damage", 16))
+		if _is_back_throw:
+			grabbed_enemy.facing = -facing
+		grabbed_enemy.launch_from_throw(dmg, lvx, lvy, col_dmg)
+		grabbed_enemy = null
+		sfx_requested.emit("hit_knockdown")
+		# @rom 0x00C9D2..0x00CA1E: Axel hops backward off German Suplex impact!
+		if _is_back_throw and char_slug == "axel":
+			_throw_hop_active = true
+			vel_y = 3.0
+
+
+func _step_throw_state(cam_min_x: float, cam_max_x: float) -> void:
+	is_vulnerable = false
+	step_animation()
+	state_timer -= 1
+	if not _throw_released:
+		_apply_throw_frame_attachment(cam_min_x, cam_max_x)
+	elif _throw_hop_active:
+		pos_x = clampf(pos_x - float(facing) * 1.5, cam_min_x, cam_max_x)
+		pos_y += vel_y
+		vel_y -= GRAVITY_PX
+		if pos_y <= 0.0:
+			pos_y = 0.0
+			vel_y = 0.0
+			_throw_hop_active = false
+
+	if (anim_finished or state_timer <= 0) and not _throw_hop_active:
+		if not _throw_released:
+			_release_thrown_enemy()
+		pos_y = 0.0
+		vel_y = 0.0
+		is_vulnerable = true
+		grab_cooldown = 16
+		state = State.IDLE
+		play_anim(ANIM_IDLE, true, true)
 
 
 ## Returns active hitbox dict for the current animation frame, or {} if none active.

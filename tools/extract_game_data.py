@@ -189,9 +189,51 @@ def extract_anim_and_hitboxes(
     return {"anim_bank": f"0x{anim_bank:06X}", "hitbox_dir": f"0x{hb_dir:06X}", "moves": moves}
 
 
+def extract_throw_trajectory(rom: bytes, tbl_base: int, dmg_base: int, char_idx: int, anim_bank: int, anim_id: int, is_back: bool) -> dict[str, Any]:
+    """Extract verbatim per-frame overhead throw attachment & launch vectors (@rom 0x00D1DE / 0x00D3E8, 0x00D460 / 0x00D558)."""
+    aptr = anim_bank + anim_id + s16(rom, anim_bank + anim_id)
+    n_frames = u16(rom, aptr)
+    durations = [max(1, u16(rom, aptr + 2 + i * 12)) for i in range(n_frames)]
+
+    ptr_off = tbl_base + char_idx * 4
+    rel_off, release_d1 = struct.unpack(">hh", rom[ptr_off : ptr_off + 4])
+    arr_addr = ptr_off + rel_off
+    rel_cd = release_d1 >> 3
+    rel_fi = max(0, n_frames - 1 - rel_cd)
+
+    vy_fix, vx_mag, dmg = struct.unpack(">ihh", rom[dmg_base + char_idx * 8 : dmg_base + char_idx * 8 + 8])
+    victim_anim = 0x24 if not is_back else u16(rom, 0x00C89A + char_idx * 2)
+
+    # Skate Back Grab + B (@rom 0x00CD2E..0x00CD58): rides enemy's shoulders (-24px, y=+40) for frames 0..11 before vault-off
+    frames_out: list[dict[str, int]] = []
+    for fi in range(rel_fi + 1):
+        cd = n_frames - 1 - fi
+        if is_back and char_idx == 3 and cd > 5:
+            dx_from_enemy_facing_r = -16
+            pos_y = 40
+        else:
+            dx_en_l, dx_en_r, dy_en_l, dy_en_r = struct.unpack(">hhhh", rom[arr_addr + cd * 8 : arr_addr + cd * 8 + 8])
+            # In Front Grab (hero facing +1), enemy faces -1 (bit=0 -> dx_en_l); in Back Grab, enemy faces +1 (bit=1 -> dx_en_r)
+            dx_from_enemy_facing_r = dx_en_r if is_back else dx_en_l
+            dy_raw = dy_en_r if is_back else dy_en_l
+            pos_y = -dy_raw
+        frames_out.append({"frame_index": fi, "dx_from_enemy": dx_from_enemy_facing_r, "pos_y": pos_y})
+
+    # @rom 0x00C2DA..0x00C2EE: $92(a2) is applied along enemy facing (Front Grab enemy faces -hero_facing; Back Grab enemy faces +hero_facing, so -vx_mag)
+    launch_vx_hero_right = float(vx_mag) if not is_back else float(-vx_mag)
+    return {
+        "anim_id": anim_id,
+        "victim_anim_id": victim_anim,
+        "total_frames": sum(durations),
+        "release_frame_index": rel_fi,
+        "launch_vx_px": launch_vx_hero_right,
+        "launch_vy_px": round(-vy_fix / 65536.0, 4),
+        "damage": dmg,
+        "frames": frames_out,
+    }
+
+
 def extract_characters(rom: bytes) -> dict[str, Any]:
-    throw_normal = [34, 24, 28, 30]
-    throw_back = [62, 28, 32, 30]
     special_names = {
         "max": {"blitz": "Slide Tackle", "defensive_special": "Cyclone Knuckle", "offensive_special": "Thunder Tackle", "back_throw": "Atomic Drop"},
         "axel": {"blitz": "Grand Upper", "defensive_special": "Dragon Wing", "offensive_special": "Dragon Smash", "back_throw": "Back Suplex"},
@@ -223,6 +265,12 @@ def extract_characters(rom: bytes) -> dict[str, Any]:
         )
 
         dash_vx_px = 3.25 if c["slug"] == "skate" else None
+
+        anim_bank_addr = u32(rom, 0x020EAC + eid * 2)
+        front_snap_px = abs(s16(rom, 0x00561A + idx * 4))
+        back_snap_px = abs(s16(rom, 0x005692 + idx * 4))
+        front_throw_traj = extract_throw_trajectory(rom, 0x00D1DE, 0x00D460, idx, anim_bank_addr, 0x30, is_back=False)
+        back_throw_traj = extract_throw_trajectory(rom, 0x00D3E8, 0x00D558, idx, anim_bank_addr, 0x32, is_back=True)
 
         chars.append(
             {
@@ -264,12 +312,16 @@ def extract_characters(rom: bytes) -> dict[str, Any]:
                     "rom_offsets": ["0x00ADB6", "0x00AECA", "0x00CBC8"],
                 },
                 "throws": {
-                    "front_throw_damage": throw_normal[idx],
-                    "back_throw_damage": throw_back[idx],
-                    "max_slam_damage": 40 if c["slug"] == "max" else None,
+                    "front_grab_snap_px": front_snap_px,
+                    "back_grab_snap_px": back_snap_px,
+                    "front_throw_damage": front_throw_traj["damage"],
+                    "back_throw_damage": back_throw_traj["damage"],
+                    "max_slam_damage": u16(rom, 0x00D550 + 6) if c["slug"] == "max" else None,
                     "thrown_body_collateral_damage": 32 if c["slug"] == "max" else 16,
                     "can_throw_heavy_enemies": c["slug"] == "max",
-                    "rom_offsets": ["0x00D460", "0x00D550", "0x00D558", "0x0051CC"],
+                    "front_throw": front_throw_traj,
+                    "back_throw": back_throw_traj,
+                    "rom_offsets": ["0x00561A", "0x005692", "0x00D1DE", "0x00D3E8", "0x00D460", "0x00D550", "0x00D558", "0x0051CC"],
                 },
                 "anim_bank": extracted_moves["anim_bank"],
                 "hitbox_dir": extracted_moves["hitbox_dir"],

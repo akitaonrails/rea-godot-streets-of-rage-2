@@ -63,16 +63,21 @@ const HERO_ANIM_WAKEUP: int = 0x18
 const HERO_ANIM_PICKUP: int = 0x1C
 const HERO_ANIM_SQUAT_DASH: int = 0x1E        # @rom 0x00C1F8 3-frame landing squat & Skate dash
 const HERO_ANIM_VICTORY: int = 0x22
-const HERO_ANIM_THROW_FRONT: int = 0x26
-const HERO_ANIM_THROW_BACK: int = 0x28
-const HERO_ANIM_GRAB_KNEE: int = 0x4E
+const HERO_ANIM_THROW_FRONT: int = 0x30       # @rom 0x00CA74 Front / Shoulder Throw (NOT 0x26 victim anim!)
+const HERO_ANIM_THROW_BACK: int = 0x32        # @rom 0x00CD9C Back Throw / German Suplex (NOT 0x28 victim anim!)
+const HERO_ANIM_GRAB_KNEE_1: int = 0x42       # @rom 0x00CB52 word 0/1 Grab Knee 1 & 2
+const HERO_ANIM_GRAB_KNEE_FINISHER: int = 0x44 # @rom 0x00CB52 word 2 Heavy 3rd Knee Finisher
+const HERO_ANIM_GRAB_KNEE: int = 0x4E         # @rom 0x00CB20 Grab Headbutt / Max Bearhug / Blaze Flip-Kick
+const HERO_ANIM_MAX_SLAM: int = 0x50          # @rom 0x00CE3A Max Jumping Body Slam
+const HERO_ANIM_MAX_ATOMIC_DROP: int = 0x52   # @rom 0x00CE7C Max Atomic Drop / Skate Vault Slam
 
 # ==============================================================================
 # VISUALLY VERIFIED ROM ANIMATION IDS — ENEMIES & BOSSES (All 21 classes)
 # ==============================================================================
 const ENEMY_ANIM_IDLE: int = 0x00
 const ENEMY_ANIM_WALK: int = 0x02
-const ENEMY_ANIM_GRABBED: int = 0x0C
+const ENEMY_ANIM_GRABBED: int = 0x0C          # @rom 0x00556E Front-grabbed victim pose
+const ENEMY_ANIM_GRABBED_BACK: int = 0x0E     # @rom 0x005584 Back-grabbed victim pose
 const ENEMY_ANIM_HIT_GUT: int = 0x10
 const ENEMY_ANIM_HIT_HEAD: int = 0x12
 const ENEMY_ANIM_KNOCKDOWN: int = 0x14

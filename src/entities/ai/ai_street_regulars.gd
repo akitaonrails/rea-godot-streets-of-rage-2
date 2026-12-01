@@ -42,20 +42,38 @@ static func step_galsia_donovan(
 		en.start_rom_attack(0x3C, 4, 0.0, 42)
 		return
 
-	# @rom 0x013ECE..0x013EEB: Strike range check (dz <= 7; armed pipe dx <= 72 [0x48]; unarmed dx <= 44 [0x2C])
+	# @rom 0x013EFA..0x013F46: Pre-strike hesitation submode ($ce == 8)
+	# Galsia/Donovan pauses in front of player for ($fc + rand($fd)) frames before throwing jab 0x3A,
+	# giving an approaching player the authentic Mega Drive window to walk in and Front-Grab!
 	var strike_x: float = 72.0 if en.held_weapon_slug == "pipe" else 44.0
+	if en.ai_submode == 8:
+		if dz > 7.0 or dx > strike_x:
+			EnemyAICommon.roll_personality_submode(en, prng)
+			return
+		en.play_anim(0x00, true, false)
+		en.step_animation()
+		en.ai_timer -= 1
+		if en.ai_timer < 0:
+			en.ai_submode = 2
+			EnemyAICommon.update_facing_to_target(en, target, true)
+			if en.rom_eid == "0x0A" and (en._attack_cycle_idx & 1) == 1 and dx <= 38.0:
+				en.start_rom_attack(0x3C, 6, 0.0, 46)
+			else:
+				en.start_rom_attack(0x3A, 5, 0.0, 38)
+		return
+
+	# @rom 0x013ECE..0x013EEA & 0x014008..0x01407C: Enter strike or pre-strike hesitation ($ce = 8)
 	if dz <= 7.0 and dx <= strike_x and en.ai_cooldown <= 0:
 		EnemyAICommon.update_facing_to_target(en, target, true)
-		var windup: int = maxi(4, (int(en.personality_row.get("atk_param_fc", 8)) + prng.rand_u8(int(en.personality_row.get("atk_param_fd", 6)))) >> 1)
 		if en.held_weapon_slug == "pipe":
-			# @rom 0x01406E: Pipe overhead smash (anim 0x3E = 62, reach 72, dmg 24, kd)
-			en.start_rom_attack(0x3E, windup, 0.0, 52)
-		elif en.rom_eid == "0x0A" and (en._attack_cycle_idx & 1) == 1 and dx <= 38.0:
-			# @rom 0x013F86..0x013FC6: Donovan 2nd hit uppercut (anim 0x3C = 60)
-			en.start_rom_attack(0x3C, 6, 0.0, 46)
+			# @rom 0x01406E: Pipe overhead smash (anim 0x3E = 62, immediate windup)
+			var p_windup: int = maxi(6, (int(en.personality_row.get("atk_param_fc", 17)) + prng.rand_u8(int(en.personality_row.get("atk_param_fd", 20)))) >> 1)
+			en.start_rom_attack(0x3E, p_windup, 0.0, 52)
 		else:
-			# @rom 0x013F26..0x013F78: Jab (anim 0x3A = 58)
-			en.start_rom_attack(0x3A, windup, 0.0, 38)
+			# @rom 0x01403C..0x014052: $ce = 8, $d0 = $fc + rand($fd)
+			en.ai_submode = 8
+			en.ai_timer = int(en.personality_row.get("atk_param_fc", 17)) + prng.rand_u8(int(en.personality_row.get("atk_param_fd", 20)))
+			en.play_anim(0x00, true, false)
 		return
 
 	# @rom 0x013DDC..0x013DE8: Too close (< 24px) while on cooldown -> step back

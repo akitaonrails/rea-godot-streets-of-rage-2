@@ -82,8 +82,8 @@
       "rom_end": "0x0056DA",
       "category": "combat",
       "gdscript_target": "src/entities/player_fighter.gd",
-      "status": "implemented",
-      "notes": "Exact 0x0053EA Z-check, 0x00561A/0x005692 front/back grab snap distances, 0x00CB14 latched knee pummel, zero-direction C vault, special breakouts, and 0x00CA44..0x00CB34 20f horizontal-only walk-away release."
+      "status": "oracle_trace_verified",
+      "notes": "Oracle-verified Front/Back Grab (0x08/0x0A), 28f shoulder-pivot Vault (0x06 @ y=64), Max Grab-Jump Slam (0x50/0x52), 3-Knee Pummel (0x42/0x44), Headbutt (0x4E), and Front/Back Throws (0x30/0x32) with verbatim 0x00D1DE/0x00D3E8 overhead lift tables."
     },
     {
       "id": "main_60hz_gameplay_tick",

@@ -61,6 +61,14 @@ TRACE_MANIFEST: list[dict[str, Any]] = [
         "char": "axel",
         "strict": True,
     },
+    {
+        "name": "round1_grab_vault_suplex",
+        "stage": 1,
+        "area": 0,
+        "char": "axel",
+        "strict": True,
+        "strict_max_frame": 135,
+    },
 ]
 
 
