@@ -22,6 +22,7 @@ var pos_x: float = 0.0
 var pos_z: float = 168.0
 var hp: int = 2
 var drop_id: int = 2
+var solid_obstacle: bool = false
 var flash_frames: int = 0
 var broken: bool = false
 
@@ -32,16 +33,29 @@ var _tex_damaged: Texture2D
 signal prop_broken(prop: WorldProp, drop_info: Dictionary)
 
 
-func init_prop(oid_hex: String, x: float, z: float, p_drop_id: int) -> void:
+func init_prop(
+	oid_hex: String,
+	x: float,
+	z: float,
+	p_drop_id: int,
+	spr_intact: String = "",
+	spr_dmg: String = "",
+	piv_x: int = -1,
+	piv_y: int = -1,
+	is_solid: bool = false
+) -> void:
 	rom_oid = oid_hex
 	pos_x = x
 	pos_z = z
 	drop_id = p_drop_id
+	solid_obstacle = is_solid
 	hp = 2
 	broken = false
 
-	_tex_intact = AssetRegistry.load_texture("res://assets/sprites/props/prop_phone_booth.png")
-	_tex_damaged = AssetRegistry.load_texture("res://assets/sprites/props/prop_phone_booth_dmg.png")
+	var intact_res := ("res://" + spr_intact) if spr_intact != "" else "res://assets/sprites/props/prop_phone_booth.png"
+	var dmg_res := ("res://" + spr_dmg) if spr_dmg != "" else ("res://assets/sprites/props/prop_phone_booth_dmg.png" if spr_intact == "" else "")
+	_tex_intact = AssetRegistry.load_texture(intact_res)
+	_tex_damaged = AssetRegistry.load_texture(dmg_res) if dmg_res != "" else null
 	if _sprite == null:
 		_sprite = Sprite2D.new()
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -49,7 +63,9 @@ func init_prop(oid_hex: String, x: float, z: float, p_drop_id: int) -> void:
 		add_child(_sprite)
 	_sprite.texture = _tex_intact
 	if _tex_intact != null:
-		_sprite.position = Vector2(-roundf(_tex_intact.get_width() * 0.5), -float(_tex_intact.get_height()))
+		var ox := float(piv_x) if piv_x >= 0 else roundf(_tex_intact.get_width() * 0.5)
+		var oy := float(piv_y) if piv_y >= 0 else float(_tex_intact.get_height())
+		_sprite.position = Vector2(-ox, -oy)
 
 	position = Vector2(roundf(pos_x), roundf(pos_z))
 	z_index = FixedMath.depth_to_z_index(pos_z)

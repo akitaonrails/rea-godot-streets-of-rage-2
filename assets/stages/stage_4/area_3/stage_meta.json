@@ -1,15 +1,38 @@
 {
+  "schema_version": 2,
   "stage": 4,
   "area_index": 3,
   "sections_merged": [
     11
+  ],
+  "sections": [
+    {
+      "sec": 11,
+      "max_cam_x": 192,
+      "diag_x": 0,
+      "max_cam_y": 0,
+      "vert_mode": 0,
+      "floor": {
+        "z_min0": 184,
+        "z_min1": 184,
+        "x_left0": 0,
+        "x_left1": 0,
+        "x_right0": 0,
+        "x_right1": 0,
+        "flags": 0
+      },
+      "bgm_slug": "back_to_the_industry",
+      "heal_on_clear": 0
+    }
   ],
   "width_px": 512,
   "height_px": 224,
   "plane_b_width_px": 512,
   "parallax_ratio_x": 0.5,
   "swap_planes": true,
-  "scroll_mode": 0,
+  "width_chunks": 0,
+  "bgm_slug": "back_to_the_industry",
+  "is_elevator": false,
   "backdrop_rgba": [
     52,
     52,
@@ -17,62 +40,88 @@
     255
   ],
   "walkable_z": {
-    "min": 156,
-    "max": 212
+    "min": 184,
+    "max": 216
   },
-  "camera_path": [],
-  "fg_chunk_ids": [
-    2,
-    2
-  ],
-  "bg_chunk_ids": [
-    0,
-    1
-  ],
   "files": {
     "plane_b": "assets/stages/stage_4/area_3/plane_b.png",
     "plane_a_low": "assets/stages/stage_4/area_3/plane_a_low.png",
     "plane_a_high": "assets/stages/stage_4/area_3/plane_a_high.png",
     "preview": "assets/stages/stage_4/area_3/preview_composite.png"
   },
+  "waves": [
+    {
+      "stream": 0,
+      "section": 11,
+      "rom_eid": "0x26",
+      "name": "ABADEDE",
+      "trigger_type": 0,
+      "trigger_word": 0,
+      "is_placed": true,
+      "is_camera_relative": false,
+      "spawn_from_left": false,
+      "spawn_x": 352,
+      "spawn_z": 196,
+      "hp_byte": 44,
+      "pal_line": 0,
+      "tier": 0,
+      "spawn_tier": 0
+    }
+  ],
   "enemies": [
     {
       "stream": 0,
       "section": 11,
       "rom_eid": "0x26",
       "name": "ABADEDE",
+      "trigger_type": 0,
+      "trigger_word": 0,
       "is_placed": true,
-      "trigger_x": 0,
-      "timer_sec": 0,
+      "is_camera_relative": false,
       "spawn_from_left": false,
       "spawn_x": 352,
       "spawn_z": 196,
+      "hp_byte": 44,
       "pal_line": 0,
       "tier": 0,
-      "spawn_tier": 0,
-      "hp_segments_raw": 0,
-      "effective_trigger_x": 32
+      "spawn_tier": 0
     }
   ],
   "props": [
     {
+      "section": 11,
       "rom_oid": "0x80",
       "x": 240,
       "z": 184,
+      "y": 0,
       "drop_id": 9,
       "drop_slug": "chicken",
-      "two_player_only": false
+      "drop_is_weapon": false,
+      "drop_value": 104,
+      "two_player_only": false,
+      "solid_obstacle": false,
+      "sprite_intact": "assets/sprites/props/s4_sec11_oid80_05bf_0.png",
+      "sprite_damaged": "assets/sprites/props/s4_sec11_oid80_05bf_1.png",
+      "pivot_x": 16,
+      "pivot_y": 64
     },
     {
+      "section": 11,
       "rom_oid": "0x80",
       "x": 272,
       "z": 184,
-      "drop_id": 137,
+      "y": 0,
+      "drop_id": 9,
       "drop_slug": "chicken",
-      "two_player_only": true
+      "drop_is_weapon": false,
+      "drop_value": 104,
+      "two_player_only": true,
+      "solid_obstacle": false,
+      "sprite_intact": "assets/sprites/props/s4_sec11_oid80_05bf_0.png",
+      "sprite_damaged": "assets/sprites/props/s4_sec11_oid80_05bf_1.png",
+      "pivot_x": 16,
+      "pivot_y": 64
     }
   ],
-  "camera_locks_x": [
-    32
-  ]
+  "placed_items": []
 }

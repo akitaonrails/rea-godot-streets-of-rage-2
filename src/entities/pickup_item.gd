@@ -9,10 +9,11 @@ var drops_left: int = 3
 var pos_x: float = 0.0
 var pos_z: float = 176.0
 var pickup_delay: int = 18
+var is_hidden: bool = false
 var _sprite: Sprite2D
 
 
-func init_item(slug: String, weapon: bool, val: int, x: float, z: float, p_drops_left: int = 3, delay_frames: int = 18) -> void:
+func init_item(slug: String, weapon: bool, val: int, x: float, z: float, p_drops_left: int = 3, delay_frames: int = 18, hidden_flag: bool = false) -> void:
 	item_slug = slug
 	is_weapon = weapon
 	value = val
@@ -20,11 +21,13 @@ func init_item(slug: String, weapon: bool, val: int, x: float, z: float, p_drops
 	pos_x = x
 	pos_z = z
 	pickup_delay = delay_frames
+	is_hidden = hidden_flag
 	position = Vector2(roundf(pos_x), roundf(pos_z))
 	z_index = FixedMath.depth_to_z_index(pos_z)
 
 	_sprite = Sprite2D.new()
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.visible = not is_hidden
 	var folder := "weapons" if is_weapon else "items"
 	var fname := "extra_life_1up" if slug == "extra_life" else slug
 	var tex := AssetRegistry.load_texture("res://assets/sprites/%s/%s.png" % [folder, fname])

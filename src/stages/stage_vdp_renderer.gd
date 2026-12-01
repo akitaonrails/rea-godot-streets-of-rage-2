@@ -71,8 +71,12 @@ func ensure_layers() -> void:
 	world_root.add_child(plane_a_high)
 
 
+var _is_elevator: bool = false
+
+
 func load_area_textures(stage_num: int, area_idx: int, stage_width_px: float, area_meta: Dictionary) -> void:
 	ensure_layers()
+	_is_elevator = bool(area_meta.get("is_elevator", RomProvenance.is_elevator_area(stage_num, area_idx)))
 	var bd: Array = area_meta.get("backdrop_rgba", [0, 0, 16, 255])
 	backdrop.color = Color8(int(bd[0]), int(bd[1]), int(bd[2]), 255)
 
@@ -109,11 +113,11 @@ func apply_scroll(stage_num: int, area_idx: int, camera_x: float, camera_y: floa
 	world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 	plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
 
-	# @rom 0x003162 / 0x009220 Stage 1 sec 0 Plane B P=1 chain-link fence layer
+	# @rom 0x00321E..0x003224 Stage 1 sec 0 Plane B P=1 chain-link fence scrolls at 2.0x ($FC1A = $FC22 * 2)
 	if stage_num == 1 and area_idx == 0:
 		plane_b_high_root.z_index = RomProvenance.VDP_Z_STAGE1_FENCE
-		plane_b_high_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
-		plane_b_high_root.visible = (camera_x < 520.0 and camera_y < 40.0)
+		plane_b_high_root.position = Vector2(-roundf(camera_x * 2.0), -roundf(camera_y))
+		plane_b_high_root.visible = (camera_x < 400.0 and camera_y < 40.0)
 	else:
 		plane_b_high_root.z_index = RomProvenance.VDP_Z_PLANE_B_HIGH
 		plane_b_high_root.position.x = -roundf(camera_x * parallax_ratio_x)
@@ -128,7 +132,7 @@ func apply_scroll(stage_num: int, area_idx: int, camera_x: float, camera_y: floa
 		plane_overlay.position = Vector2.ZERO
 
 	# @rom 0x003162 Elevator vertical Plane B scroll (Stage 4 Area 2, Stage 7 Area 1, Stage 8 Area 1)
-	if RomProvenance.is_elevator_area(stage_num, area_idx):
+	if _is_elevator:
 		plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
 		plane_b_high_root.position.y = plane_b_root.position.y
 	else:

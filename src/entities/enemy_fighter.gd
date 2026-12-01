@@ -97,6 +97,33 @@ func init_enemy(eid_hex: String, custom_name: String, difficulty_name: String, t
 	sync_transform_to_screen()
 
 
+## Exact M68000 per-instance wave HP calculation (@rom 0x00E0A4..0x00E19E).
+func apply_rom_wave_hp(hp_byte: int, difficulty_id: int) -> void:
+	var segments: int = (hp_byte & 0x0F) + ((hp_byte >> 4) * 12)
+	match difficulty_id:
+		0: # Very Easy (0x00E0F0: lsr.w #1)
+			segments >>= 1
+		1: # Easy (0x00E0E6: d0 - (d0 >> 2))
+			segments -= (segments >> 2)
+		2: # Normal (1.0x)
+			pass
+		3: # Hard (0x00E0DC: d0 + (d0 >> 2))
+			segments += (segments >> 2)
+		4: # Hardest (0x00E0D2: d0 + (d0 >> 1))
+			segments += (segments >> 1)
+		_: # Mania (0x00E0CC: d0 * 2)
+			segments *= 2
+	var eb: int = segments / 12
+	var rem: int = segments % 12
+	if eb > 0 and rem == 0:
+		rem = 12
+		eb -= 1
+	extra_bars = mini(4, eb)
+	max_hp = (rem + 1) * 8 + extra_bars * 104
+	hp = max_hp
+	display_hp = float(hp)
+
+
 func can_be_grabbed() -> bool:
 	return state in [State.APPROACH, State.IDLE_PAUSE, State.HITSTUN, State.ATTACK_WINDUP] and pos_y <= 0.0 and hp > 0
 

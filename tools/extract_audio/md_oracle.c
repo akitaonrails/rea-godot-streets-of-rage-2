@@ -463,8 +463,8 @@ int main(int argc, char **argv) {
                 g_joy_mask = (uint16_t)mask_val;
                 p_retro_run();
 
-                int16_t cam_x = (int16_t)(-md_ram_s16(wram, 0xFC46));
-                int16_t cam_y = md_ram_s16(wram, 0xFC48);
+                int16_t cam_x = (int16_t)(-md_ram_s16(wram, 0xFC22));
+                int16_t cam_y = md_ram_s16(wram, 0xFC26);
                 uint16_t sec_x2 = md_ram_u16(wram, 0xFC44);
                 uint16_t bcd_tmr = md_ram_u16(wram, 0xFC3C);
                 uint16_t scroll_quota = md_ram_u16(wram, 0xFCD0);

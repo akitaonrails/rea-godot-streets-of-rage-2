@@ -11,7 +11,8 @@ extends Node
 func test_stage2_exact_rom_widths_no_overflow() -> bool:
 	var bridge := AssetRegistry.get_stage_area_meta(2, 0)
 	var truck := AssetRegistry.get_stage_area_meta(2, 1)
-	var ok_bridge := int(bridge.get("width_px", 0)) == 3072
+	# @rom 0x003996 Stage 2 sec 3 max_cam_x=2720 -> 320+2720=3040px; sec 4 max_cam_x=192 -> 320+192=512px
+	var ok_bridge := int(bridge.get("width_px", 0)) == 3040
 	var ok_truck := int(truck.get("width_px", 0)) == 512
 	if not (ok_bridge and ok_truck):
 		printerr("Stage 2 widths wrong: bridge=%s truck=%s" % [bridge.get("width_px"), truck.get("width_px")])
@@ -115,9 +116,16 @@ func test_exact_rom_props_and_placed_enemies_stage1() -> bool:
 	sc.session.start_new_campaign(1, "axel", "blaze", false)
 	add_child(sc)
 	sc.load_stage_area(1, 0)
-	# First Stage 1 prop must be Phone Booth #1 at exact ROM x=356, drop_id=5 (money_bag), and NO fake hardcoded knife at x=240
-	var prop_ok := (not sc.active_props.is_empty() and absf(sc.active_props[0].pos_x - 356.0) < 1.0 and sc.active_props[0].drop_id == 5)
-	var no_fake_knife := sc.active_pickups.is_empty()
+	# First Stage 1 prop must be Phone Booth #1 at exact ROM x=356, z=152, drop_id=5 (money_bag),
+	# pre-placed hidden 1UP at (24, 216) must exist, and NO fake hardcoded weapon at x=240!
+	var prop_ok := (not sc.active_props.is_empty() and absf(sc.active_props[0].pos_x - 356.0) < 1.0 and absf(sc.active_props[0].pos_z - 152.0) < 1.0 and sc.active_props[0].drop_id == 5)
+	var no_fake_knife := true
+	var has_secret_1up := false
+	for item in sc.active_pickups:
+		if item.is_weapon:
+			no_fake_knife = false
+		if item.item_slug == "extra_life" and item.is_hidden and absf(item.pos_x - 24.0) < 1.0:
+			has_secret_1up = true
 	# Must contain pre-placed world enemies (is_placed=true) and filter out Hardest/Mania spawn_tier > 2 on 1P Normal
 	var has_placed := false
 	var tier_ok := true
@@ -127,4 +135,4 @@ func test_exact_rom_props_and_placed_enemies_stage1() -> bool:
 		if int(e.get("spawn_tier", 0)) > 2:
 			tier_ok = false
 	sc.free()
-	return prop_ok and no_fake_knife and has_placed and tier_ok
+	return prop_ok and no_fake_knife and has_secret_1up and has_placed and tier_ok
