@@ -1,0 +1,10 @@
+{
+  "title": "Streets of Rage 2 (USA)",
+  "platform": "Sega Mega Drive / Genesis (Motorola 68000 + Zilog Z80 + YM2612 + SN76489 + VDP)",
+  "serial": "GM MK-1054 -00",
+  "size_bytes": 2097152,
+  "sha256": "4a314edbfee92282850fe95c4c764921916efd9d3c2277fdec2581279b1369b1",
+  "sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+  "local_rom_env": "SOR2_ROM_PATH",
+  "default_rom_relpath": "roms/streets_of_rage_2.gen"
+}

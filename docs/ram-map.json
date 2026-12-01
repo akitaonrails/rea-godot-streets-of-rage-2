@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "rom_sha256": "4a314edbfee92282850fe95c4c764921916efd9d3c2277fdec2581279b1369b1",
+  "endianness_note": "M68000 is big-endian; genesis_plus_gx_libretro on x86-64 stores 64 KB WRAM ($FF0000..$FFFFFF) as native uint16_t words (u16 at off & ~1, u8 at off ^ 1).",
+  "globals": {
+    "map_width_chunks": {"addr": "0xFFFC2C", "type": "u16", "provenance": "0x003BEE"},
+    "bcd_stage_timer": {"addr": "0xFFFC3C", "type": "u16", "provenance": "live_wram_probe"},
+    "stage_id_x2": {"addr": "0xFFFC42", "type": "u16", "provenance": "0x009126"},
+    "section_id_x2": {"addr": "0xFFFC44", "type": "u16", "provenance": "0x009130"},
+    "neg_camera_x": {"addr": "0xFFFC46", "type": "s16", "provenance": "0x003BF2", "note": "camera_x = -neg_camera_x"},
+    "camera_y": {"addr": "0xFFFC48", "type": "s16", "provenance": "0x003C02"},
+    "scroll_quota_px": {"addr": "0xFFFCD0", "type": "u16", "provenance": "live_wram_probe"}
+  },
+  "entity_slots": {
+    "p1_base": "0xFFEF00",
+    "p2_base": "0xFFF000",
+    "dynamic_base": "0xFFF100",
+    "slot_stride": "0x0100",
+    "dynamic_slot_count": 12,
+    "provenance": "0x0052B4",
+    "fields": {
+      "state": {"offset": "0x00", "type": "u16", "provenance": "0x00BDD0"},
+      "screen_x_q16": {"offset": "0x02", "type": "s32_q16", "provenance": "0x0052F8"},
+      "screen_y_q16": {"offset": "0x06", "type": "s32_q16", "provenance": "live_wram_probe"},
+      "type_id": {"offset": "0x0C", "type": "u16", "provenance": "0x00BDD6"},
+      "flags_facing": {"offset": "0x0E", "type": "u16", "provenance": "0x00BDC4", "note": "bit 0: 1=facing right, 0=facing left; bits 1..7: requested anim_id"},
+      "anim_id": {"offset": "0x10", "type": "u16", "provenance": "live_wram_probe"},
+      "anim_timer": {"offset": "0x18", "type": "u16", "provenance": "live_wram_probe"},
+      "pos_x_q16": {"offset": "0x20", "type": "s32_q16", "provenance": "live_wram_probe"},
+      "pos_z_q16": {"offset": "0x24", "type": "s32_q16", "provenance": "live_wram_probe"},
+      "vel_x_q16": {"offset": "0x2A", "type": "s32_q16", "provenance": "0x00BDE2"},
+      "vel_y_q16": {"offset": "0x2E", "type": "s32_q16", "provenance": "0x00BDDC"},
+      "weapon_flags": {"offset": "0x32", "type": "u8", "provenance": "0x00BF4E"},
+      "weapon_type": {"offset": "0x38", "type": "u16", "provenance": "0x00BF56"},
+      "state_timer": {"offset": "0x3A", "type": "u16", "provenance": "0x00BDBE"},
+      "frame_dx_q16": {"offset": "0x40", "type": "s32_q16", "provenance": "0x00BECC"},
+      "status_bits": {"offset": "0x48", "type": "u16", "provenance": "0x00C160"},
+      "hitstop_frames": {"offset": "0x4A", "type": "u8", "provenance": "0x00C0FA"},
+      "invuln_timer": {"offset": "0x50", "type": "u16", "provenance": "0x0052C2"},
+      "pos_y_neg_q16": {"offset": "0x5E", "type": "s32_q16", "provenance": "0x00C13C", "note": "negative upward in ROM; 0 on ground (clr.l $5e(a2) at 0x00C210)"},
+      "hurtbox_half_w": {"offset": "0x66", "type": "u16", "provenance": "0x005300"},
+      "hurtbox_h": {"offset": "0x68", "type": "u16", "provenance": "live_wram_probe"},
+      "hurtbox_z_tol": {"offset": "0x6A", "type": "u16", "provenance": "live_wram_probe"},
+      "hp": {"offset": "0x80", "type": "s16", "provenance": "live_wram_probe"},
+      "max_hp": {"offset": "0xA8", "type": "s16", "provenance": "live_wram_probe"}
+    }
+  }
+}

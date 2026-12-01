@@ -1,7 +1,8 @@
-# Godot MCP & Streets of Rage 2 Workspace Rules
+# Godot MCP & Streets of Rage 2 Strict 1:1 Workspace Rules
 
+Follow root [AGENTS.md](../../../../AGENTS.md) at all times (Option 3B: 100% Pure GDScript + Verbatim ROM Tables + Mandatory `md_oracle` RAM Lockstep):
 - **Base Resolution & Tick Rate**: Always preserve `320x224` base viewport (4x integer window `1280x896`), `Nearest` texture filtering (`default_texture_filter=0`), and `60 Hz` fixed tick (`1/60s` frame logic).
-- **Live Editor / Runtime Control**: Prefer `godot-mcp` tools (`godot_game_time`, `godot_input`, `godot_runtime_state`, `godot_exec`, `godot_editor_read`) when a Godot 4.7 editor instance has this project open on `127.0.0.1:6550`.
-- **Headless CLI Runs**: Always prefix headless Godot CLI invocations with `GODOT_MCP_DISABLE_SERVER=1` (e.g. `GODOT_MCP_DISABLE_SERVER=1 godot --headless ...`) so one-shot imports and test runners never collide with the live editor's MCP WebSocket port (`6550`).
-- **ROM Copyright Hygiene**: Never commit `.gen`, `.md`, or `.bin` ROM images under `roms/`. Extracted assets and reverse-engineering docs belong in `assets/` and `docs/`.
-- **Minimal Regression Test Coverage**: Whenever fixing a gameplay, animation, AI, or stage bug (or adding a new feature), add a focused regression test in `tests/test_*.gd` (Godot headless suite, auto-discovered by `res://tests/run_tests.gd`) or `tools/tests/` (Python ROM/asset suite). Always run both `python3 -m unittest discover -s tools/tests` and `GODOT_MCP_DISABLE_SERVER=1 godot --headless --path . -s res://tests/run_tests.gd` and confirm 100% pass before committing.
+- **Live Editor / Runtime Control**: Prefer `godot-mcp` tools when a Godot 4.7 editor instance has this project open on `127.0.0.1:6550`.
+- **Headless CLI Runs**: Always prefix headless Godot CLI invocations with `GODOT_MCP_DISABLE_SERVER=1`.
+- **ROM Copyright Hygiene**: Never commit `.gen`, `.md`, `.bin` ROM images or `.state` dumps containing ROM banks.
+- **Anti-Drift & Differential Lockstep Gates**: Zero prose-intermediary coding, zero VDP sprite rotation, zero wall-clock/host-RNG in `src/`, zero synthetic stage/trigger formulas, and zero tautological parity tests. Every commit must pass `python3 tools/audit/check_no_drift.py --sim-dir src --diff-test-dir tests/differential --no-sprite-rotation`, `python3 -m unittest discover -s tools/tests`, and `GODOT_MCP_DISABLE_SERVER=1 godot --headless --path . -s res://tests/run_tests.gd`.

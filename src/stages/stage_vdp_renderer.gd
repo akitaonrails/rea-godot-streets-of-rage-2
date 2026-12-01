@@ -93,7 +93,7 @@ func load_area_textures(stage_num: int, area_idx: int, stage_width_px: float, ar
 	if pbh_path != "":
 		var pbh_tex := AssetRegistry.load_texture("res://" + pbh_path)
 		if pbh_tex != null:
-			# Stage 1 Area 0 foreground chain-link fence ONLY spans the upper street (0..768px)
+			# @rom 0x009220 ($FC2C = 12 chunks, non-repeating 2D map in Stage 1 sec 0; replaced by full $FC2C grid in M1)
 			var max_tiles := 1 if (stage_num == 1 and area_idx == 0) else maxi(2, mini(8, int(ceil((stage_width_px + 512.0) / maxf(1.0, float(pbh_tex.get_width()))))))
 			for i in range(max_tiles):
 				var sp := _make_plane_sprite(pbh_tex, float(i * pbh_tex.get_width()))
@@ -109,8 +109,8 @@ func apply_scroll(stage_num: int, area_idx: int, camera_x: float, camera_y: floa
 	world_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 	plane_b_root.position.x = -roundf(camera_x * parallax_ratio_x)
 
+	# @rom 0x003162 / 0x009220 Stage 1 sec 0 Plane B P=1 chain-link fence layer
 	if stage_num == 1 and area_idx == 0:
-		# Stage 1 Area 0 upper-street chain-link fence stays anchored to x < 520, y < 40
 		plane_b_high_root.z_index = RomProvenance.VDP_Z_STAGE1_FENCE
 		plane_b_high_root.position = Vector2(-roundf(camera_x), -roundf(camera_y))
 		plane_b_high_root.visible = (camera_x < 520.0 and camera_y < 40.0)
@@ -119,7 +119,7 @@ func apply_scroll(stage_num: int, area_idx: int, camera_x: float, camera_y: floa
 		plane_b_high_root.position.x = -roundf(camera_x * parallax_ratio_x)
 		plane_b_high_root.visible = true
 
-	# Stage 1 Area 2 animated falling diagonal rain vs Area 1 static Bar light cones
+	# @rom 0x003162 / 0x009A82 Stage 1 sec 6 animated diagonal rain vs sec 4 Bar light cones
 	if stage_num == 1 and area_idx == 2 and plane_overlay.texture != null:
 		plane_overlay.modulate = Color(0.85, 0.95, 1.0, 0.78)
 		plane_overlay.position = Vector2(-fmod(float(frame_counter) * 1.5, 48.0), fmod(float(frame_counter) * 4.5, 48.0) - 48.0)
@@ -127,12 +127,13 @@ func apply_scroll(stage_num: int, area_idx: int, camera_x: float, camera_y: floa
 		plane_overlay.modulate = Color(1.0, 1.0, 1.0, 0.72)
 		plane_overlay.position = Vector2.ZERO
 
-	# Elevator vertical Plane B parallax (Stage 4 Area 2, Stage 7 Area 1, Stage 8 Area 1)
+	# @rom 0x003162 Elevator vertical Plane B scroll (Stage 4 Area 2, Stage 7 Area 1, Stage 8 Area 1)
 	if RomProvenance.is_elevator_area(stage_num, area_idx):
 		plane_b_root.position.y = -roundf(fmod(float(frame_counter) * 0.5, 32.0))
 		plane_b_high_root.position.y = plane_b_root.position.y
 	else:
 		plane_b_root.position.y = -roundf(camera_y)
+		# @rom 0x003162 Plane B P=1 vertical scroll
 		if not (stage_num == 1 and area_idx == 0):
 			plane_b_high_root.position.y = -roundf(camera_y)
 

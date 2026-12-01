@@ -56,6 +56,7 @@ func _setup_visuals() -> void:
 		return
 	_shadow_node = Polygon2D.new()
 	_shadow_node.name = "Shadow"
+	_shadow_node.z_index = -2
 	var pts := PackedVector2Array()
 	for i in range(12):
 		var ang := (float(i) / 12.0) * TAU
@@ -182,6 +183,64 @@ func sync_transform_to_screen() -> void:
 			_shader_mat.set_shader_parameter("flash_color", Color(1.0, 1.0, 1.0, 0.0))
 		# Invulnerability blink (every 2 frames)
 		_body_sprite.visible = (invuln_frames == 0) or ((invuln_frames / 2) % 2 == 0)
+
+
+## Exact M68000 held-weapon VDP sprite attachment (@rom 0x011060..0x011120, table 0x011024).
+## Zero sprite rotation — selects discrete ROM weapon poses (0x00..0x0E) + exact VDP pivots.
+func sync_held_weapon_sprite(weapon_sprite: Sprite2D, weapon_slug: String) -> void:
+	if weapon_sprite == null:
+		return
+	if weapon_slug == "":
+		weapon_sprite.visible = false
+		return
+	var anchors_root: Dictionary = AssetRegistry.get_weapon_anchors().get("wielders", {})
+	var wielder_entry: Dictionary = anchors_root.get(sprite_slug, {})
+	var anim_frames: Array = wielder_entry.get("animations", {}).get(str(current_anim_id), [])
+	if anim_frames.is_empty():
+		weapon_sprite.visible = false
+		return
+	var rec: Dictionary = anim_frames[mini(anim_frame_idx, anim_frames.size() - 1)]
+	var pose_raw: int = int(rec.get("pose_raw", -1))
+	if pose_raw < 0:
+		weapon_sprite.visible = false
+		return
+
+	# @rom 0x0110A0..0x011100 exact bit decoding of d0 / d1 / d2
+	var d0: int = pose_raw * 2
+	var dx: int = int(rec.get("dx_left", 0))
+	var dy: int = int(rec.get("dy", 0))
+	if facing >= 0:
+		dx = -dx
+		d0 |= 1
+	var z_behind: bool = (d0 & 0x10) != 0
+	d0 &= ~0x10
+	if (d0 & 0x20) != 0:
+		d0 &= ~0x20
+		d0 = (d0 + 8) & 0x0F
+		d0 ^= 1
+	var weapon_anim_id: int = d0 & 0xFE
+	var weapon_facing_right: bool = (d0 & 1) != 0
+
+	var w_manifest: Dictionary = AssetRegistry.get_weapons_manifest().get("weapons", {}).get(weapon_slug, {})
+	var w_frames: Array = w_manifest.get("animations", {}).get(str(weapon_anim_id), [])
+	if w_frames.is_empty():
+		weapon_sprite.visible = false
+		return
+	var wf: Dictionary = w_frames[0]
+	var tex := AssetRegistry.load_texture("res://" + String(wf.get("file", "")))
+	if tex == null:
+		weapon_sprite.visible = false
+		return
+
+	weapon_sprite.texture = tex
+	weapon_sprite.visible = true
+	weapon_sprite.z_index = -1 if z_behind else 1
+	weapon_sprite.flip_h = not weapon_facing_right
+	var ww: float = float(wf.get("width", 16))
+	var wpx: float = float(wf.get("pivot_x", 8))
+	var wpy: float = float(wf.get("pivot_y", 8))
+	weapon_sprite.offset = Vector2(-wpx, -wpy) if weapon_facing_right else Vector2(-(ww - wpx), -wpy)
+	weapon_sprite.position = Vector2(float(dx), -roundf(pos_y) + float(dy))
 
 
 func step_common_timers() -> bool:

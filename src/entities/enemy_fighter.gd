@@ -46,6 +46,7 @@ var burst_shots_left: int = 0
 var burst_shot_timer: int = 0
 var _attack_cycle_idx: int = 0
 var last_attack_was_ranged: bool = false
+var ai_tick: int = 0
 
 signal enemy_defeated(enemy: EnemyFighter)
 signal sfx_requested(slug: String)
@@ -131,6 +132,7 @@ func receive_throw(damage: int, throw_dir: int, collateral_dmg: int) -> void:
 func step_enemy(players: Array, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, other_enemies: Array) -> void:
 	if step_common_timers():
 		return
+	ai_tick += 1
 	if ai_cooldown > 0:
 		ai_cooldown -= 1
 	if guard_frames > 0:

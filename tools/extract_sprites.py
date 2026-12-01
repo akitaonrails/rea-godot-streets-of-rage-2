@@ -653,7 +653,6 @@ def main() -> None:
 
     # 4. Extract Weapons, Pickups & FX from Common VRAM + Stage Weapon VRAM & Drop Table 0x1F0CEE
     common_vram = bytearray(sim["common_vram"])
-    # Load weapon tile blobs (Knife 0x14040E -> 0x4400, Pipe 0x1402B8 -> 0x45C0) so weapon sprites are non-blank!
     for w_rom_off, w_vram_dst in [(0x14040E, 0x4400), (0x1402B8, 0x45C0)]:
         w_dec, _ = decompress_sor2(rom, w_rom_off)
         common_vram[w_vram_dst : w_vram_dst + len(w_dec)] = w_dec
@@ -664,17 +663,157 @@ def main() -> None:
     common_dec, _ = decompress_sor2(rom, 0x1BBE80)
     render_tile_atlas(common_dec, line0_rgba, cols=16).save(ASSETS_DIR / "sprites" / "fx" / "common_objects_atlas.png")
 
-    # Extract Contained Item/Weapon Sprites from 0x1F0CEE (facing_right=False so static items are NOT mirrored!)
+    # 4a. Extract ALL discrete VDP poses (0x00..0x16, including 8-frame 0x14 spin) + 0x00C718 throw table
+    # for each ROM weapon (Knife 0x3C, Pipe 0x3E, Katana 0x42, Kunai 0x44, Shuriken 0x46).
+    weapon_specs = [
+        ("knife",    0x3C, 0x14040E, 0x4400, 0x220, 0),
+        ("pipe",     0x3E, 0x1402B8, 0x45C0, 0x22E, 1),
+        ("katana",   0x42, 0x1BBB52, 0x45C0, 0x22E, 3),
+        ("kunai",    0x44, 0x1BB8E4, 0x4400, 0x220, 4),
+        ("shuriken", 0x46, 0x1BBD68, 0x4940, 0x24A, 5),
+    ]
+    weapons_manifest: dict[str, Any] = {
+        "schema_version": 1,
+        "rom_sha1": hashlib.sha1(rom).hexdigest(),
+        "provenance": {
+            "sprite_banks": "0x020EAC",
+            "throw_table": "0x00C718",
+            "spawn_offset_routine": "0x00C676..0x00C6F4",
+        },
+        "weapons": {},
+    }
+    for w_slug, w_oid, w_tile_src, w_vram_dst, w_tile_base, throw_idx in weapon_specs:
+        w_vram = bytearray(65536)
+        w_dec, _ = decompress_sor2(rom, w_tile_src)
+        w_vram[w_vram_dst : w_vram_dst + len(w_dec)] = w_dec
+        w_bank = u32(rom, 0x020EAC + w_oid * 2)
+        w_dir = ASSETS_DIR / "sprites" / "weapons" / w_slug
+        w_dir.mkdir(parents=True, exist_ok=True)
+        w_anims: dict[str, list[dict[str, Any]]] = {}
+        for anim_id in range(0, 0x18, 2):
+            rel = s16(rom, w_bank + anim_id)
+            if rel == 0 or abs(rel) > 0x2000:
+                continue
+            aptr = w_bank + anim_id + rel
+            fcnt = u16(rom, aptr)
+            if fcnt == 0 or fcnt > 16:
+                continue
+            frames_out = []
+            for fi in range(fcnt):
+                dur = u16(rom, aptr + 2 + fi * 6)
+                mptr = u32(rom, aptr + 4 + fi * 6)
+                # Canonical facing_right=True matches character/enemy sprite extraction (entity_25d.gd)
+                res = render_vdp_sprite_mapping(rom, mptr, w_vram, w_tile_base, line0_rgba, facing_right=True)
+                if res is None:
+                    continue
+                im, px, py = res
+                fname = f"anim_{anim_id:02x}_f{fi:02d}.png"
+                im.save(w_dir / fname)
+                frames_out.append(
+                    {
+                        "file": f"assets/sprites/weapons/{w_slug}/{fname}",
+                        "duration": dur,
+                        "width": im.width,
+                        "height": im.height,
+                        "pivot_x": px,
+                        "pivot_y": py,
+                        "map_ptr": f"0x{mptr:06X}",
+                    }
+                )
+            if frames_out:
+                w_anims[str(anim_id)] = frames_out
+
+        # Exact throw parameters from ROM 0x00C718 + 8 * ((oid - 0x3C) // 2)
+        t_off = 0x00C718 + throw_idx * 8
+        t_anim, t_vx_left_q16, t_ttl = struct.unpack(">HiH", rom[t_off : t_off + 8])
+        weapons_manifest["weapons"][w_slug] = {
+            "rom_oid": f"0x{w_oid:02X}",
+            "tile_rom_offset": f"0x{w_tile_src:06X}",
+            "vram_dst": f"0x{w_vram_dst:04X}",
+            "anim_bank": f"0x{w_bank:06X}",
+            "throw": {
+                "anim_id": t_anim,
+                "vx_right_px": -t_vx_left_q16 / 65536.0,
+                "ttl_frames": t_ttl,
+                "spawn_dx_right_px": 60.0,  # -0xFFC40000 from 0x00C6C6..0x00C6E0
+                "spawn_y_px": 52.0,         # -0xFFCC0000 from 0x00C6CC
+            },
+            "animations": w_anims,
+        }
+
+    (ASSETS_DIR / "sprites" / "weapons" / "weapons_manifest.json").write_text(
+        json.dumps(weapons_manifest, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # 4b. Extract verbatim held-weapon hand-attachment table from ROM 0x011024 (engine at 0x011060..0x011120)
+    wielder_specs = [
+        (0x00, "characters", "max"),
+        (0x02, "characters", "axel"),
+        (0x04, "characters", "blaze"),
+        (0x06, "characters", "skate"),
+        (0x08, "enemies",    "galsia"),
+        (0x0A, "enemies",    "donovan"),
+        (0x0C, "enemies",    "jack"),
+        (0x14, "enemies",    "biker"),
+        (0x16, "enemies",    "ninja_unarmed"),
+        (0x34, "enemies",    "ninja_katana"),
+        (0x36, "enemies",    "ninja_kunai"),
+    ]
+    weapon_anchors: dict[str, Any] = {
+        "schema_version": 1,
+        "rom_sha1": hashlib.sha1(rom).hexdigest(),
+        "provenance": {
+            "routine": "0x011060..0x011120",
+            "wielder_table": "0x011024",
+            "frame_countdown_note": "ROM $18(a5) counts down from frame_count to 1 (0x020E9E/0x020E3A); entries below are ordered in forward 0..frame_count-1 playback order.",
+        },
+        "wielders": {},
+    }
+    for w_eid, w_cat, w_slug in wielder_specs:
+        spr_manifest_path = ASSETS_DIR / "sprites" / w_cat / w_slug / "manifest.json"
+        if not spr_manifest_path.exists():
+            continue
+        spr_manifest = json.loads(spr_manifest_path.read_text(encoding="utf-8"))
+        t_entry = 0x011024 + w_eid
+        a1 = t_entry + s16(rom, t_entry)
+        wielder_anims: dict[str, list[dict[str, int]]] = {}
+        for anim_entry in spr_manifest.get("animations", []):
+            anim_id = int(anim_entry["anim_id"])
+            fcnt = len(anim_entry.get("frames", []))
+            if fcnt <= 0 or a1 + anim_id + 2 > len(rom):
+                continue
+            rel = s16(rom, a1 + anim_id)
+            if rel == 0 or abs(rel) > 0x1000:
+                continue
+            rec_base = a1 + anim_id + rel
+            fwd_frames = []
+            for fidx in range(fcnt):
+                rem = fcnt - fidx  # $18(a5) countdown value
+                r_addr = rec_base + (rem - 1) * 4
+                dx_left, dy, pose_raw, _pad = struct.unpack(">bbbb", rom[r_addr : r_addr + 4])
+                fwd_frames.append({"dx_left": dx_left, "dy": dy, "pose_raw": pose_raw})
+            wielder_anims[str(anim_id)] = fwd_frames
+        weapon_anchors["wielders"][w_slug] = {
+            "rom_eid": f"0x{w_eid:02X}",
+            "table_addr": f"0x{a1:06X}",
+            "animations": wielder_anims,
+        }
+
+    (ASSETS_DIR / "sprites" / "weapons" / "weapon_anchors.json").write_text(
+        json.dumps(weapon_anchors, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # 4c. Extract Contained Ground Item/Weapon Sprites from 0x1F0CEE (using exact per-weapon VRAM blobs!)
     drop_names = {
-        0x3C: ("weapons", "knife"),
-        0x3E: ("weapons", "pipe"),
-        0x42: ("weapons", "katana"),
-        0x44: ("weapons", "kunai"),
-        0x8C: ("items", "money_bag"),
-        0x8E: ("items", "gold_bar"),
-        0x90: ("items", "extra_life_1up"),
-        0x92: ("items", "apple"),
-        0x94: ("items", "chicken"),
+        0x3C: ("weapons", "knife",    0x14040E, 0x4400),
+        0x3E: ("weapons", "pipe",     0x1402B8, 0x45C0),
+        0x42: ("weapons", "katana",   0x1BBB52, 0x45C0),
+        0x44: ("weapons", "kunai",    0x1BB8E4, 0x4400),
+        0x8C: ("items",   "money_bag",      0, 0),
+        0x8E: ("items",   "gold_bar",       0, 0),
+        0x90: ("items",   "extra_life_1up", 0, 0),
+        0x92: ("items",   "apple",          0, 0),
+        0x94: ("items",   "chicken",        0, 0),
     }
     extracted_objects = {}
     for idx in range(16):
@@ -682,17 +821,16 @@ def main() -> None:
         flags, oid, d1, anim, st0, h66, h68, h6a, d0 = struct.unpack(">9H", rom[addr : addr + 18])
         if oid not in drop_names:
             continue
-        folder, obj_slug = drop_names[oid]
+        folder, obj_slug, spec_src, spec_vdst = drop_names[oid]
         if obj_slug in extracted_objects:
             continue
+        obj_vram = bytearray(common_vram)
+        if spec_src != 0:
+            s_dec, _ = decompress_sor2(rom, spec_src)
+            obj_vram[spec_vdst : spec_vdst + len(s_dec)] = s_dec
         d1_rot = ((d1 >> 3) | ((d1 & 7) << 13)) & 0xFFFF
         attr = (d0 & 0x9FFF) | d1_rot
         tile_base = attr & 0x07FF
-        # Stage 1 knife/pipe tile_base fallback to 0x220 / 0x22E if common_vram slice is empty
-        if obj_slug in ("knife", "kunai") and not any(common_vram[tile_base * 32 : tile_base * 32 + 128]):
-            tile_base = 0x220
-        elif obj_slug in ("pipe", "katana") and not any(common_vram[tile_base * 32 : tile_base * 32 + 128]):
-            tile_base = 0x22E
         pal = line0_rgba if ((attr >> 13) & 3) == 0 else line1_rgba
         bank = u32(rom, 0x020EAC + oid * 2)
         rel_off = bank + anim
@@ -700,7 +838,7 @@ def main() -> None:
             aptr = rel_off + s16(rom, rel_off)
             if 0x200 <= aptr < len(rom) - 8:
                 map_ptr = u32(rom, aptr + 4)
-                res = render_vdp_sprite_mapping(rom, map_ptr, common_vram, tile_base, pal, facing_right=False)
+                res = render_vdp_sprite_mapping(rom, map_ptr, obj_vram, tile_base, pal, facing_right=False)
                 if res is not None:
                     im, px, py = res
                     dest = ASSETS_DIR / "sprites" / folder / f"{obj_slug}.png"

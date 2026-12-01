@@ -208,6 +208,7 @@ func load_stage_area(stg: int, area: int) -> void:
 			prop.prop_broken.connect(_on_prop_broken)
 			_entities_root.add_child(prop)
 			active_props.append(prop)
+		# @rom 0x009A16 Stage 1 Section 4 (Bar) init handler switches BGM to "In the Bar"
 		if stage_num == 1 and area_idx == 1:
 			sound_driver.play_bgm("in_the_bar")
 		else:
@@ -574,10 +575,10 @@ func _apply_stage_hazards(players: Array, cam_min_x: float, cam_max_x: float) ->
 		return
 	var env_push_x := 0.0
 	if stage_num == 7 and area_idx == 0:
-		# @rom Stage 7 Area 0 Munitions Factory conveyor belt pushes grounded fighters rightward
+		# @rom 0x0076EE..0x0077D4 ($FC42 == 0x0C, $FC44 <= 0x04) Munitions Factory conveyor belts
 		env_push_x = RomProvenance.STAGE7_CONVEYOR_PUSH_X
 	elif stage_num == 6 and area_idx == 0:
-		# @rom 0x0076EE Round 6 Island Beach periodic sea-wind drift
+		# @rom 0x003162 ($FC42 == 0x0A, $FC44 == 0x00) Round 6 Island Beach periodic sea-wind drift
 		if (frame_counter % RomProvenance.STAGE6_WIND_CYCLE_FRAMES) < RomProvenance.STAGE6_WIND_ACTIVE_FRAMES:
 			env_push_x = RomProvenance.STAGE6_WIND_PUSH_X
 	if env_push_x == 0.0:

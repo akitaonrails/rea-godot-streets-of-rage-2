@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "rom_sha256": "4a314edbfee92282850fe95c4c764921916efd9d3c2277fdec2581279b1369b1",
+  "architecture_mode": "Option 3B (100% Pure GDScript Runtime + libretro Hardware RAM/VDP Differential Oracle)",
+  "code_bank_range": ["0x000200", "0x02FFFF"],
+  "routines": [
+    {
+      "id": "game_mode_table",
+      "rom_start": "0x00118C",
+      "rom_end": "0x001240",
+      "category": "flow",
+      "gdscript_target": "src/ui/game_main.gd",
+      "status": "partial",
+      "notes": "Title, Main Menu, Options, Character Select, Stage Intro, In-Game, Stage Clear, Game Over, Credits."
+    },
+    {
+      "id": "lz_rle_decompressor",
+      "rom_start": "0x0030C0",
+      "rom_end": "0x003160",
+      "category": "extractor",
+      "gdscript_target": "tools/extract_sprites.py",
+      "status": "oracle_trace_verified",
+      "notes": "Bit-exact M68000 LZ/RLE graphics & chunk decompressor."
+    },
+    {
+      "id": "stage_vdp_effects_dispatcher",
+      "rom_start": "0x003162",
+      "rom_end": "0x00385A",
+      "category": "stage",
+      "gdscript_target": "src/stages/stage_vdp_renderer.gd",
+      "status": "partial",
+      "notes": "2-level ($FC42, $FC44) stage VDP scroll, parallax, rain, and environmental effect routines (M1 target)."
+    },
+    {
+      "id": "camera_scroll_quota_engine",
+      "rom_start": "0x00385C",
+      "rom_end": "0x003BE4",
+      "category": "stage",
+      "gdscript_target": "src/stages/stage_controller.gd",
+      "status": "partial",
+      "notes": "Camera X/Y tracking ($FC46/$FC48) and $FFFCD0 scroll-quota lockstep engine (M1 target)."
+    },
+    {
+      "id": "chunk_grid_vdp_streamer",
+      "rom_start": "0x003BE6",
+      "rom_end": "0x004092",
+      "category": "stage",
+      "gdscript_target": "tools/extract_stages.py",
+      "status": "partial",
+      "notes": "2D chunk-grid VDP streamer indexed by $FC2C row stride (M1 target)."
+    },
+    {
+      "id": "hero_hitbox_lookup",
+      "rom_start": "0x0048E6",
+      "rom_end": "0x00497A",
+      "category": "combat",
+      "gdscript_target": "tools/extract_combat_data.py",
+      "status": "implemented",
+      "notes": "4-hero per-animation, per-frame hitbox lookup via $18(a2) countdown."
+    },
+    {
+      "id": "item_weapon_pickup_check",
+      "rom_start": "0x00497C",
+      "rom_end": "0x004B90",
+      "category": "combat",
+      "gdscript_target": "src/stages/stage_controller.gd",
+      "status": "partial",
+      "notes": "Weapon/item pickup box check over $FFF700..$FFFC00 (M2 target)."
+    },
+    {
+      "id": "combat_hit_damage_engine",
+      "rom_start": "0x004B92",
+      "rom_end": "0x0052B2",
+      "category": "combat",
+      "gdscript_target": "src/combat/hitbox_resolver.gd",
+      "status": "partial",
+      "notes": "Hitbox collision, hitstop ($4A), knockback, friendly fire (0x004DCE), and thrown collateral (0x00513A) (M2 target)."
+    },
+    {
+      "id": "front_back_grab_engine",
+      "rom_start": "0x0052B4",
+      "rom_end": "0x005600",
+      "category": "combat",
+      "gdscript_target": "src/entities/player_fighter.gd",
+      "status": "partial",
+      "notes": "Front/back grab acquisition, pummel, vault, throw, and walk-away release (M2 target)."
+    },
+    {
+      "id": "main_60hz_gameplay_tick",
+      "rom_start": "0x00762C",
+      "rom_end": "0x0076EC",
+      "category": "core",
+      "gdscript_target": "src/stages/stage_controller.gd",
+      "status": "partial",
+      "notes": "Master 60Hz tick order: frame_counter -> conveyor -> P1 -> P2 -> enemies -> HUD -> objects -> scroll -> VDP -> waves -> props -> BCD timer."
+    },
+    {
+      "id": "stage7_conveyor_belts",
+      "rom_start": "0x0076EE",
+      "rom_end": "0x0077D2",
+      "category": "stage",
+      "gdscript_target": "src/stages/stage_controller.gd",
+      "status": "partial",
+      "notes": "Stage 7 ($FC42 == 0x0C, $FC44 <= 0x04) Munitions Factory diagonal conveyor belt push zones (M1 target)."
+    },
+    {
+      "id": "wave_spawner_fcd6",
+      "rom_start": "0x007B20",
+      "rom_end": "0x008186",
+      "category": "stage",
+      "gdscript_target": "src/stages/stage_controller.gd",
+      "status": "partial",
+      "notes": "Real-time BCD timer & camera-gated enemy wave spawner reading $FCD6 stream (M1 target)."
+    },
+    {
+      "id": "prop_and_section_trigger_fcca",
+      "rom_start": "0x008188",
+      "rom_end": "0x008600",
+      "category": "stage",
+      "gdscript_target": "src/stages/stage_controller.gd",
+      "status": "partial",
+      "notes": "18-byte $FCCA destructible world prop spawner and section transition triggers (M1 target)."
+    },
+    {
+      "id": "stage_vram_cram_chunk_loader",
+      "rom_start": "0x00910C",
+      "rom_end": "0x0098DA",
+      "category": "stage",
+      "gdscript_target": "tools/extract_stages.py",
+      "status": "partial",
+      "notes": "Loads Plane A/B tiles, $FF0000 chunk bank, $FC2C row stride (0x009384), and CRAM Lines 2-3 (0x00983C) (M1 target)."
+    },
+    {
+      "id": "section_init_jump_table",
+      "rom_start": "0x0098DC",
+      "rom_end": "0x00A5DE",
+      "category": "stage",
+      "gdscript_target": "tools/extract_stages.py",
+      "status": "partial",
+      "notes": "Per-(stage, section) init handlers setting BGM, extra VRAM patches, and initial scroll state (M1 target)."
+    },
+    {
+      "id": "hero_state_machines_4chars",
+      "rom_start": "0x00AC00",
+      "rom_end": "0x00DD88",
+      "category": "player",
+      "gdscript_target": "src/entities/player_fighter.gd",
+      "status": "partial",
+      "notes": "Max, Axel, Blaze, Skate state machines, 5f jump squat + 3f landing squat, combos, blitz, specials, weapon throw 0x00C676..0x00C748 (M2 target)."
+    },
+    {
+      "id": "enemy_boss_ai_21classes",
+      "rom_start": "0x00DD8A",
+      "rom_end": "0x010998",
+      "category": "ai",
+      "gdscript_target": "src/entities/enemy_ai.gd",
+      "status": "stub",
+      "notes": "0x00DDF0/0x00DE00 jump table and all 21 distinct enemy & boss M68000 state machines (M3 target)."
+    },
+    {
+      "id": "weapon_item_prop_dispatcher",
+      "rom_start": "0x01099A",
+      "rom_end": "0x011018",
+      "category": "objects",
+      "gdscript_target": "src/entities/projectile.gd",
+      "status": "implemented",
+      "notes": "0x010ADA object jump table for knives, pipes, katanas, kunais, shurikens, food/score pickups, and destructible props."
+    },
+    {
+      "id": "held_weapon_hand_attachment",
+      "rom_start": "0x01101A",
+      "rom_end": "0x011C60",
+      "category": "objects",
+      "gdscript_target": "src/entities/entity_25d.gd",
+      "status": "implemented",
+      "notes": "Exact discrete VDP weapon pose selector + 0x011024 (dx, dy, pose, z_behind, flip) hand-attachment tables (zero sprite rotation)."
+    },
+    {
+      "id": "sprite_anim_sequencer",
+      "rom_start": "0x020BF2",
+      "rom_end": "0x020EAA",
+      "category": "vdp",
+      "gdscript_target": "src/entities/entity_25d.gd",
+      "status": "implemented",
+      "notes": "60Hz frame duration & $18(a5) countdown animation sequencer + 0x020D0E VDP multi-piece sprite mapping renderer."
+    }
+  ],
+  "unimplemented_ranges": [
+    {
+      "rom_start": "0x006000",
+      "rom_end": "0x00762A",
+      "description": "Continue/join-in edge cases, demo attract playback, and 2P Battle score tally screens."
+    },
+    {
+      "rom_start": "0x011C62",
+      "rom_end": "0x020BF0",
+      "description": "Extended boss helper subroutines, stage-specific background object scripts (elevators, motorcycles, Stage 3 sub-bosses), and ending cutscenes."
+    }
+  ]
+}

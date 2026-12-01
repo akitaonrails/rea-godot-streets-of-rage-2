@@ -1,0 +1,10 @@
+# hold_frames  libretro_joypad_hex_mask  comment
+# Libretro joypad bits: B=0x0001(Attack), Y=0x0002(Special), START=0x0008, UP=0x0010, DOWN=0x0020, LEFT=0x0040, RIGHT=0x0080, A=0x0100(Jump)
+10  0x0000  # Settle idle at Round 1 start
+24  0x0080  # Walk RIGHT 24f (1.25 px/f -> +30.0 px)
+6   0x0000  # Stop idle 6f
+4   0x0100  # Tap Jump (Genesis C = libretro A = 0x0100)
+42  0x0000  # Complete jump squat (4f) + full parabolic air arc
+6   0x0001  # Tap Attack (Genesis B = libretro B = 0x0001) -> Jab 1
+14  0x0000  # Return to idle
+120 0x0080  # Walk RIGHT 120f -> scroll camera & trigger Wave 1 Galsia + Phone Booth #1!

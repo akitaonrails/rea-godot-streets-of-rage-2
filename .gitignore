@@ -10,11 +10,14 @@ export_presets.cfg
 data_*/
 mono_crash.*.json
 
-# Copyrighted ROMs & large intermediate RE dumps
+# Copyrighted ROMs, savestates & large intermediate RE dumps
 roms/*.gen
 roms/*.md
 roms/*.bin
 roms/*.smd
+*.state
+*.oracle.ppm
+*.godot.jsonl
 tools/.cache/
 tools/ghidra_proj/
 tools/extract_audio/fm_synth

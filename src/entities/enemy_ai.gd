@@ -95,7 +95,8 @@ static func step_approach(
 	var move_dz := target_z - en.pos_z
 
 	if en.enemy_slug == "jet":
-		en.pos_y = 22.0 + sin(float(Time.get_ticks_msec()) * 0.006) * 4.0
+		# Deterministic 60Hz hover oscillation (replaced by full 0x00DE00 Jet state machine in M3)
+		en.pos_y = 22.0 + sin(float(en.ai_tick) * 0.1) * 4.0
 
 	var in_strike_x := dist_x <= (desired_range + 12.0)
 	if en.enemy_slug == "jack":

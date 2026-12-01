@@ -133,6 +133,57 @@ static void (*p_retro_run)(void);
 static size_t (*p_retro_serialize_size)(void);
 static bool (*p_retro_serialize)(void *, size_t);
 static bool (*p_retro_unserialize)(const void *, size_t);
+static void *(*p_retro_get_memory_data)(unsigned);
+static size_t (*p_retro_get_memory_size)(unsigned);
+
+/* Genesis-Plus-GX on little-endian x86-64 stores 64 KB M68k Work RAM ($FF0000..$FFFFFF)
+ * as native uint16_t words (byte-swapped within each 16-bit word relative to big-endian M68k).
+ * These helpers read exact big-endian M68k values and export canonical big-endian 64 KB snapshots.
+ */
+static inline uint16_t md_ram_u16(const uint8_t *wram, uint32_t addr_ff) {
+    uint32_t off = addr_ff & 0xFFFFu;
+    uint16_t val;
+    memcpy(&val, wram + (off & ~1u), sizeof(val));
+    return val;
+}
+
+static inline int16_t md_ram_s16(const uint8_t *wram, uint32_t addr_ff) {
+    return (int16_t)md_ram_u16(wram, addr_ff);
+}
+
+static inline uint8_t md_ram_u8(const uint8_t *wram, uint32_t addr_ff) {
+    return wram[(addr_ff & 0xFFFFu) ^ 1u];
+}
+
+static inline int32_t md_ram_s32(const uint8_t *wram, uint32_t addr_ff) {
+    uint16_t hi = md_ram_u16(wram, addr_ff);
+    uint16_t lo = md_ram_u16(wram, addr_ff + 2);
+    return (int32_t)(((uint32_t)hi << 16) | (uint32_t)lo);
+}
+
+static void save_wram_be(const char *path, const uint8_t *wram) {
+    FILE *f = fopen(path, "wb");
+    if (!f || !wram) { if (f) fclose(f); return; }
+    for (uint32_t a = 0; a < 0x10000u; a++) {
+        fputc(md_ram_u8(wram, a), f);
+    }
+    fclose(f);
+}
+
+static void save_file_bytes(const char *path, const void *buf, size_t len) {
+    FILE *f = fopen(path, "wb");
+    if (!f) return;
+    fwrite(buf, 1, len, f);
+    fclose(f);
+}
+
+static bool load_file_bytes(const char *path, void *buf, size_t len) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    size_t got = fread(buf, 1, len, f);
+    fclose(f);
+    return got == len;
+}
 
 static void step_frames(int n, uint16_t mask) {
     g_joy_mask = mask;
@@ -172,6 +223,8 @@ int main(int argc, char **argv) {
     p_retro_serialize_size = dlsym(dl, "retro_serialize_size");
     p_retro_serialize = dlsym(dl, "retro_serialize");
     p_retro_unserialize = dlsym(dl, "retro_unserialize");
+    p_retro_get_memory_data = dlsym(dl, "retro_get_memory_data");
+    p_retro_get_memory_size = dlsym(dl, "retro_get_memory_size");
 
     p_retro_set_env(cb_env);
     p_retro_set_video(cb_video);
@@ -313,6 +366,182 @@ int main(int argc, char **argv) {
         }
         free(opt_silent);
         printf("Recorded 22 clean SFX WAVs\n");
+    } else if (strcmp(mode, "probe") == 0) {
+        const uint8_t *wram = (const uint8_t *)p_retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+        size_t wram_sz = p_retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+        printf("WRAM ptr=%p size=%zu\n", (const void *)wram, wram_sz);
+
+        /* Title -> START (Main Menu) -> START (1P Char Select on Axel) -> START (Confirm Axel -> Launch Round 1!) */
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 400); /* Confirm Axel on Char Select + wait for Round 1 fade-in */
+
+        snprintf(path, sizeof(path), "%s/round1_axel_start.state", out_dir);
+        void *r1_state = malloc(ssz);
+        p_retro_serialize(r1_state, ssz);
+        save_file_bytes(path, r1_state, ssz);
+
+        snprintf(path, sizeof(path), "%s/probe_00_idle.ppm", out_dir);
+        save_ppm(path);
+        snprintf(path, sizeof(path), "%s/wram_00_idle.bin", out_dir);
+        save_wram_be(path, wram);
+
+        /* Step 20 frames walking RIGHT */
+        step_frames(20, (uint16_t)(1u << RETRO_DEVICE_ID_JOYPAD_RIGHT));
+        snprintf(path, sizeof(path), "%s/probe_01_walk20.ppm", out_dir);
+        save_ppm(path);
+        snprintf(path, sizeof(path), "%s/wram_01_walk20.bin", out_dir);
+        save_wram_be(path, wram);
+
+        /* Step 10 frames Jump (C = JOYPAD_A in Genesis-Plus-GX default 3/6-button pad! Let's test both B and A!) */
+        p_retro_unserialize(r1_state, ssz);
+        step_frames(6, (uint16_t)(1u << RETRO_DEVICE_ID_JOYPAD_B));
+        step_frames(10, 0);
+        snprintf(path, sizeof(path), "%s/wram_02_btn_b.bin", out_dir);
+        save_wram_be(path, wram);
+
+        p_retro_unserialize(r1_state, ssz);
+        step_frames(6, (uint16_t)(1u << RETRO_DEVICE_ID_JOYPAD_A));
+        step_frames(10, 0);
+        snprintf(path, sizeof(path), "%s/wram_03_btn_a.bin", out_dir);
+        save_wram_be(path, wram);
+
+        /* Restore Round 1 start & walk RIGHT 180 frames to scroll camera and trigger Wave 1 */
+        p_retro_unserialize(r1_state, ssz);
+        step_frames(180, (uint16_t)(1u << RETRO_DEVICE_ID_JOYPAD_RIGHT));
+        snprintf(path, sizeof(path), "%s/probe_04_scroll180.ppm", out_dir);
+        save_ppm(path);
+        snprintf(path, sizeof(path), "%s/wram_04_scroll180.bin", out_dir);
+        save_wram_be(path, wram);
+
+        free(r1_state);
+        printf("Saved Round 1 probe state, PPMs, and 64KB big-endian WRAM snapshots to %s\n", out_dir);
+    } else if (strcmp(mode, "trace") == 0) {
+        /* Usage: md_oracle <core.so> <rom.gen> trace <inputs_file> <out_prefix> [optional_seed.state] */
+        if (argc < 6) {
+            fprintf(stderr, "Usage: %s <core.so> <rom.gen> trace <inputs_file> <out_prefix> [seed.state]\n", argv[0]);
+            return 1;
+        }
+        const char *inputs_path = argv[4];
+        const char *out_prefix = argv[5];
+        const char *seed_state_path = (argc >= 7) ? argv[6] : NULL;
+        const uint8_t *wram = (const uint8_t *)p_retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+
+        if (seed_state_path && seed_state_path[0] != '\0') {
+            void *sbuf = malloc(ssz);
+            if (!load_file_bytes(seed_state_path, sbuf, ssz) || !p_retro_unserialize(sbuf, ssz)) {
+                fprintf(stderr, "Failed to load seed state %s\n", seed_state_path);
+                free(sbuf);
+                return 6;
+            }
+            free(sbuf);
+        } else {
+            /* Default deterministic boot into Round 1 Area 0 (1P Axel, post-banner) */
+            tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
+            tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
+            tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 480);
+        }
+
+        FILE *inf = fopen(inputs_path, "r");
+        if (!inf) { fprintf(stderr, "Cannot open inputs %s\n", inputs_path); return 7; }
+
+        char jsonl_path[512];
+        snprintf(jsonl_path, sizeof(jsonl_path), "%s.oracle.jsonl", out_prefix);
+        FILE *jf = fopen(jsonl_path, "w");
+        if (!jf) { fclose(inf); return 8; }
+
+        char line[256];
+        int frame_idx = 0;
+        while (fgets(line, sizeof(line), inf)) {
+            char *p = line;
+            while (*p == ' ' || *p == '\t') p++;
+            if (*p == '#' || *p == '\n' || *p == '\r' || *p == '\0') continue;
+            int hold_frames = 0;
+            unsigned mask_val = 0;
+            if (sscanf(p, "%d %i", &hold_frames, &mask_val) != 2) continue;
+            for (int f = 0; f < hold_frames; f++) {
+                g_joy_mask = (uint16_t)mask_val;
+                p_retro_run();
+
+                int16_t cam_x = (int16_t)(-md_ram_s16(wram, 0xFC46));
+                int16_t cam_y = md_ram_s16(wram, 0xFC48);
+                uint16_t sec_x2 = md_ram_u16(wram, 0xFC44);
+                uint16_t bcd_tmr = md_ram_u16(wram, 0xFC3C);
+                uint16_t scroll_quota = md_ram_u16(wram, 0xFCD0);
+
+                uint16_t p1_state = md_ram_u16(wram, 0xEF00);
+                uint16_t p1_flags = md_ram_u16(wram, 0xEF0E);
+                uint16_t p1_anim = p1_flags & 0xFFFEu;
+                int32_t p1_x_q16 = md_ram_s32(wram, 0xEF20);
+                int32_t p1_z_q16 = md_ram_s32(wram, 0xEF24);
+                int32_t p1_vx_q16 = md_ram_s32(wram, 0xEF2A);
+                int32_t p1_vy_q16 = md_ram_s32(wram, 0xEF2E);
+                int32_t p1_y_q16 = -md_ram_s32(wram, 0xEF5E); /* Upward height >= 0 */
+                int16_t p1_hp = md_ram_s16(wram, 0xEF80);
+                uint8_t p1_wpn_f = md_ram_u8(wram, 0xEF32);
+                uint16_t p1_wpn_t = md_ram_u16(wram, 0xEF38);
+                uint8_t p1_hitstop = md_ram_u8(wram, 0xEF4A);
+
+                fprintf(jf,
+                    "{\"frame\":%d,\"input\":%u,\"cam_x\":%d,\"cam_y\":%d,\"sec_x2\":%u,\"scroll_quota\":%u,\"bcd_timer\":%u,"
+                    "\"p1\":{\"state\":%u,\"facing\":%d,\"anim\":%u,\"x_q16\":%d,\"y_q16\":%d,\"z_q16\":%d,"
+                    "\"vx_q16\":%d,\"vy_q16\":%d,\"hp\":%d,\"wpn_flag\":%u,\"wpn_type\":%u,\"hitstop\":%u},\"enemies\":[",
+                    frame_idx, mask_val, cam_x, cam_y, sec_x2, scroll_quota, bcd_tmr,
+                    p1_state, (p1_flags & 1) ? 1 : -1, p1_anim,
+                    p1_x_q16, p1_y_q16, p1_z_q16, p1_vx_q16, p1_vy_q16,
+                    p1_hp, p1_wpn_f, p1_wpn_t, p1_hitstop);
+
+                /* 6 Enemy/Boss 0x100-byte slots at $FFF100..$FFF600 (0x00DD8A) */
+                int first_slot = 1;
+                for (int s = 0; s < 6; s++) {
+                    uint32_t sb = 0xF100u + (uint32_t)s * 0x100u;
+                    uint16_t st = md_ram_u16(wram, sb + 0x00);
+                    if (st == 0) continue;
+                    uint16_t tid = md_ram_u16(wram, sb + 0x0C);
+                    uint16_t flg = md_ram_u16(wram, sb + 0x0E);
+                    uint16_t anm = flg & 0xFFFEu;
+                    int32_t sx = md_ram_s32(wram, sb + 0x20);
+                    int32_t sz = md_ram_s32(wram, sb + 0x24);
+                    int32_t sy = -md_ram_s32(wram, sb + 0x5E);
+                    int16_t shp = md_ram_s16(wram, sb + 0x80);
+                    if (!first_slot) fputc(',', jf);
+                    first_slot = 0;
+                    fprintf(jf,
+                        "{\"slot\":%d,\"state\":%u,\"type_id\":%u,\"facing\":%d,\"anim\":%u,"
+                        "\"x_q16\":%d,\"y_q16\":%d,\"z_q16\":%d,\"hp\":%d}",
+                        s, st, tid, (flg & 1) ? 1 : -1, anm, sx, sy, sz, shp);
+                }
+                fprintf(jf, "],\"objects\":[");
+                /* 6 Weapon/Item/Prop 0x80-byte slots at $FFF700..$FFF980 (0x010AF0) */
+                first_slot = 1;
+                for (int o = 0; o < 6; o++) {
+                    uint32_t ob = 0xF700u + (uint32_t)o * 0x80u;
+                    uint16_t st = md_ram_u16(wram, ob + 0x00);
+                    if (st == 0) continue;
+                    uint16_t tid = md_ram_u16(wram, ob + 0x0C);
+                    uint16_t flg = md_ram_u16(wram, ob + 0x0E);
+                    uint16_t anm = flg & 0xFFFEu;
+                    int32_t ox = md_ram_s32(wram, ob + 0x20);
+                    int32_t oz = md_ram_s32(wram, ob + 0x24);
+                    int32_t oy = -md_ram_s32(wram, ob + 0x5E);
+                    uint8_t drop_id = md_ram_u8(wram, ob + 0x33);
+                    if (!first_slot) fputc(',', jf);
+                    first_slot = 0;
+                    fprintf(jf,
+                        "{\"slot\":%d,\"state\":%u,\"type_id\":%u,\"facing\":%d,\"anim\":%u,"
+                        "\"x_q16\":%d,\"y_q16\":%d,\"z_q16\":%d,\"drop_id\":%u}",
+                        o, st, tid, (flg & 1) ? 1 : -1, anm, ox, oy, oz, drop_id);
+                }
+                fprintf(jf, "]}\n");
+                frame_idx++;
+            }
+        }
+        fclose(jf);
+        fclose(inf);
+
+        snprintf(path, sizeof(path), "%s.oracle.ppm", out_prefix);
+        save_ppm(path);
+        printf("Wrote %d trace frames to %s and %s\n", frame_idx, jsonl_path, path);
     }
 
     free(title_state);

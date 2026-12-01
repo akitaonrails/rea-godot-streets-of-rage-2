@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless unit & integration test runner for Streets of Rage 2 (Godot 4.7).
+## Headless unit & differential lockstep test runner for Streets of Rage 2 (Godot 4.7).
 ## Usage: GODOT_MCP_DISABLE_SERVER=1 godot --headless --path . -s res://tests/run_tests.gd
 
 var total_passed: int = 0
@@ -8,21 +8,19 @@ var failure_messages: Array[String] = []
 
 
 func _initialize() -> void:
-	print("=== Streets of Rage 2 Test Suite ===")
-	var dir := DirAccess.open("res://tests")
-	if dir == null:
-		push_error("Could not open res://tests")
-		quit(1)
-		return
-
+	print("=== Streets of Rage 2 Test Suite (Unit + Differential) ===")
 	var test_files: Array[String] = []
-	dir.list_dir_begin()
-	var fname := dir.get_next()
-	while fname != "":
-		if not dir.current_is_dir() and fname.begins_with("test_") and fname.ends_with(".gd"):
-			test_files.append("res://tests/" + fname)
-		fname = dir.get_next()
-	dir.list_dir_end()
+	for subdir in ["res://tests/unit", "res://tests/differential"]:
+		var dir := DirAccess.open(subdir)
+		if dir == null:
+			continue
+		dir.list_dir_begin()
+		var fname := dir.get_next()
+		while fname != "":
+			if not dir.current_is_dir() and fname.begins_with("test_") and fname.ends_with(".gd"):
+				test_files.append(subdir + "/" + fname)
+			fname = dir.get_next()
+		dir.list_dir_end()
 	test_files.sort()
 
 	for path in test_files:

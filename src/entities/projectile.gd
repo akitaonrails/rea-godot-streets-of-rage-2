@@ -13,7 +13,11 @@ var knockdown: bool = true
 var from_player: bool = true
 var owner_player_idx: int = 1
 var ttl_frames: int = 90
+var facing_right: bool = true
 var _sprite: Sprite2D
+var _anim_frames: Array = []
+var _anim_idx: int = 0
+var _anim_ticks: int = 0
 
 
 func init_projectile(
@@ -32,6 +36,7 @@ func init_projectile(
 	pos_x = x
 	pos_y = y
 	pos_z = z
+	facing_right = (dir >= 0)
 	vel_x = float(dir) * speed
 	damage = dmg
 	knockdown = kd
@@ -39,20 +44,47 @@ func init_projectile(
 	owner_player_idx = p_idx
 	ttl_frames = 45 if p_kind == "fire" else 90
 
-	if p_kind in ["knife", "kunai", "pipe", "katana"]:
+	if p_kind in ["knife", "kunai", "pipe", "katana", "shuriken"]:
+		# @rom 0x00C718 weapon throw table: knife/kunai fly point-first (0x0C); pipe/katana/shuriken spin via 8-frame VDP anim 0x14
+		var w_info: Dictionary = AssetRegistry.get_weapons_manifest().get("weapons", {}).get(p_kind, {})
+		var throw_meta: Dictionary = w_info.get("throw", {})
+		var throw_anim_id: int = int(throw_meta.get("anim_id", 0x0C))
+		if is_player_owned and throw_meta.has("vx_right_px"):
+			vel_x = float(dir) * float(throw_meta.get("vx_right_px", speed))
+			ttl_frames = int(throw_meta.get("ttl_frames", ttl_frames))
+		_anim_frames = w_info.get("animations", {}).get(str(throw_anim_id), [])
 		_sprite = Sprite2D.new()
+		_sprite.centered = false
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_sprite.texture = AssetRegistry.load_texture("res://assets/sprites/weapons/%s.png" % p_kind)
-		_sprite.flip_h = (dir < 0)
 		add_child(_sprite)
+		_apply_weapon_frame()
 	_sync_pos()
+
+
+func _apply_weapon_frame() -> void:
+	if _sprite == null or _anim_frames.is_empty():
+		return
+	var f: Dictionary = _anim_frames[_anim_idx % _anim_frames.size()]
+	var tex := AssetRegistry.load_texture("res://" + String(f.get("file", "")))
+	if tex != null:
+		_sprite.texture = tex
+	_sprite.flip_h = not facing_right
+	var w: float = float(f.get("width", 16))
+	var px: float = float(f.get("pivot_x", 8))
+	var py: float = float(f.get("pivot_y", 8))
+	_sprite.offset = Vector2(-px, -py) if facing_right else Vector2(-(w - px), -py)
 
 
 func step_projectile(cam_min_x: float, cam_max_x: float) -> bool:
 	pos_x += vel_x
 	ttl_frames -= 1
-	if _sprite != null and kind in ["knife", "kunai"]:
-		_sprite.rotation += 0.38 * signf(vel_x)
+	if _sprite != null and _anim_frames.size() > 1:
+		var dur: int = maxi(1, int(_anim_frames[_anim_idx % _anim_frames.size()].get("duration", 2)))
+		_anim_ticks += 1
+		if _anim_ticks >= dur:
+			_anim_ticks = 0
+			_anim_idx = (_anim_idx + 1) % _anim_frames.size()
+			_apply_weapon_frame()
 	_sync_pos()
 	if _sprite == null:
 		queue_redraw()

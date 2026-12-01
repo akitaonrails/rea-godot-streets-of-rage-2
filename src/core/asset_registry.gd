@@ -97,3 +97,11 @@ static func get_audio_manifest() -> Dictionary:
 static func get_sprite_manifest(category: String, slug: String) -> Dictionary:
 	var path := "res://assets/sprites/%s/%s/manifest.json" % [category, slug]
 	return load_json(path)
+
+
+static func get_weapons_manifest() -> Dictionary:
+	return load_json("res://assets/sprites/weapons/weapons_manifest.json")
+
+
+static func get_weapon_anchors() -> Dictionary:
+	return load_json("res://assets/sprites/weapons/weapon_anchors.json")

@@ -1,0 +1,1061 @@
+{
+  "schema_version": 1,
+  "rom_sha1": "8b656eec9692d88bbbb84787142aa732b44ce0be",
+  "provenance": {
+    "sprite_banks": "0x020EAC",
+    "throw_table": "0x00C718",
+    "spawn_offset_routine": "0x00C676..0x00C6F4"
+  },
+  "weapons": {
+    "knife": {
+      "rom_oid": "0x3C",
+      "tile_rom_offset": "0x14040E",
+      "vram_dst": "0x4400",
+      "anim_bank": "0x1EAEBE",
+      "throw": {
+        "anim_id": 12,
+        "vx_right_px": 8.0,
+        "ttl_frames": 50,
+        "spawn_dx_right_px": 60.0,
+        "spawn_y_px": 52.0
+      },
+      "animations": {
+        "0": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_00_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 24,
+            "pivot_x": 4,
+            "pivot_y": 18,
+            "map_ptr": "0x1401F8"
+          }
+        ],
+        "2": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_02_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 12,
+            "pivot_y": 11,
+            "map_ptr": "0x140204"
+          }
+        ],
+        "4": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_04_f00.png",
+            "duration": 8,
+            "width": 24,
+            "height": 8,
+            "pivot_x": 18,
+            "pivot_y": 4,
+            "map_ptr": "0x140210"
+          }
+        ],
+        "6": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_06_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 12,
+            "pivot_y": 4,
+            "map_ptr": "0x14021C"
+          }
+        ],
+        "8": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_08_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 24,
+            "pivot_x": 4,
+            "pivot_y": 6,
+            "map_ptr": "0x140228"
+          }
+        ],
+        "10": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_0a_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 3,
+            "pivot_y": 5,
+            "map_ptr": "0x140234"
+          }
+        ],
+        "12": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_0c_f00.png",
+            "duration": 8,
+            "width": 24,
+            "height": 8,
+            "pivot_x": 6,
+            "pivot_y": 4,
+            "map_ptr": "0x140240"
+          }
+        ],
+        "14": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_0e_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 5,
+            "pivot_y": 12,
+            "map_ptr": "0x14024C"
+          }
+        ],
+        "16": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_10_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 24,
+            "pivot_x": 4,
+            "pivot_y": 18,
+            "map_ptr": "0x1401F8"
+          }
+        ],
+        "18": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_12_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 24,
+            "pivot_x": 4,
+            "pivot_y": 18,
+            "map_ptr": "0x1401F8"
+          }
+        ],
+        "20": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f00.png",
+            "duration": 1,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x1402AC"
+          },
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f01.png",
+            "duration": 1,
+            "width": 24,
+            "height": 8,
+            "pivot_x": 12,
+            "pivot_y": 4,
+            "map_ptr": "0x1402A0"
+          },
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f02.png",
+            "duration": 1,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x140294"
+          },
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f03.png",
+            "duration": 1,
+            "width": 8,
+            "height": 24,
+            "pivot_x": 4,
+            "pivot_y": 12,
+            "map_ptr": "0x140288"
+          },
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f04.png",
+            "duration": 1,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x14027C"
+          },
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f05.png",
+            "duration": 1,
+            "width": 24,
+            "height": 8,
+            "pivot_x": 12,
+            "pivot_y": 4,
+            "map_ptr": "0x140270"
+          },
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f06.png",
+            "duration": 1,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x140264"
+          },
+          {
+            "file": "assets/sprites/weapons/knife/anim_14_f07.png",
+            "duration": 1,
+            "width": 8,
+            "height": 24,
+            "pivot_x": 4,
+            "pivot_y": 12,
+            "map_ptr": "0x140258"
+          }
+        ],
+        "22": [
+          {
+            "file": "assets/sprites/weapons/knife/anim_16_f00.png",
+            "duration": 10,
+            "width": 24,
+            "height": 8,
+            "pivot_x": 12,
+            "pivot_y": 4,
+            "map_ptr": "0x1402A0"
+          }
+        ]
+      }
+    },
+    "pipe": {
+      "rom_oid": "0x3E",
+      "tile_rom_offset": "0x1402B8",
+      "vram_dst": "0x45C0",
+      "anim_bank": "0x1EAED6",
+      "throw": {
+        "anim_id": 20,
+        "vx_right_px": 5.0,
+        "ttl_frames": 80,
+        "spawn_dx_right_px": 60.0,
+        "spawn_y_px": 52.0
+      },
+      "animations": {
+        "0": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_00_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 5,
+            "pivot_y": 45,
+            "map_ptr": "0x140000"
+          }
+        ],
+        "2": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_02_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 37,
+            "pivot_y": 36,
+            "map_ptr": "0x14001E"
+          }
+        ],
+        "4": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_04_f00.png",
+            "duration": 8,
+            "width": 56,
+            "height": 8,
+            "pivot_x": 50,
+            "pivot_y": 4,
+            "map_ptr": "0x14003C"
+          }
+        ],
+        "6": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_06_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 36,
+            "pivot_y": 2,
+            "map_ptr": "0x140060"
+          }
+        ],
+        "8": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_08_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 47,
+            "pivot_x": 2,
+            "pivot_y": 2,
+            "map_ptr": "0x14007E"
+          }
+        ],
+        "10": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_0a_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 3,
+            "pivot_y": 4,
+            "map_ptr": "0x14009C"
+          }
+        ],
+        "12": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_0c_f00.png",
+            "duration": 8,
+            "width": 56,
+            "height": 8,
+            "pivot_x": 6,
+            "pivot_y": 4,
+            "map_ptr": "0x1400BA"
+          }
+        ],
+        "14": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_0e_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 5,
+            "pivot_y": 38,
+            "map_ptr": "0x1400DE"
+          }
+        ],
+        "16": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_10_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 5,
+            "pivot_y": 45,
+            "map_ptr": "0x140000"
+          }
+        ],
+        "18": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_12_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 5,
+            "pivot_y": 45,
+            "map_ptr": "0x140000"
+          }
+        ],
+        "20": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f00.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 20,
+            "pivot_y": 21,
+            "map_ptr": "0x1401DA"
+          },
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f01.png",
+            "duration": 2,
+            "width": 56,
+            "height": 8,
+            "pivot_x": 30,
+            "pivot_y": 4,
+            "map_ptr": "0x1401B6"
+          },
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f02.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 18,
+            "pivot_y": 19,
+            "map_ptr": "0x140198"
+          },
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f03.png",
+            "duration": 2,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 4,
+            "pivot_y": 23,
+            "map_ptr": "0x14017A"
+          },
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f04.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 19,
+            "pivot_y": 19,
+            "map_ptr": "0x14015C"
+          },
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f05.png",
+            "duration": 2,
+            "width": 56,
+            "height": 8,
+            "pivot_x": 28,
+            "pivot_y": 4,
+            "map_ptr": "0x140138"
+          },
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f06.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 21,
+            "pivot_y": 20,
+            "map_ptr": "0x14011A"
+          },
+          {
+            "file": "assets/sprites/weapons/pipe/anim_14_f07.png",
+            "duration": 2,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 5,
+            "pivot_y": 26,
+            "map_ptr": "0x1400FC"
+          }
+        ],
+        "22": [
+          {
+            "file": "assets/sprites/weapons/pipe/anim_16_f00.png",
+            "duration": 10,
+            "width": 56,
+            "height": 8,
+            "pivot_x": 30,
+            "pivot_y": 4,
+            "map_ptr": "0x1401B6"
+          }
+        ]
+      }
+    },
+    "katana": {
+      "rom_oid": "0x42",
+      "tile_rom_offset": "0x1BBB52",
+      "vram_dst": "0x45C0",
+      "anim_bank": "0x1EAF06",
+      "throw": {
+        "anim_id": 20,
+        "vx_right_px": 4.0,
+        "ttl_frames": 100,
+        "spawn_dx_right_px": 60.0,
+        "spawn_y_px": 52.0
+      },
+      "animations": {
+        "0": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_00_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 4,
+            "pivot_y": 47,
+            "map_ptr": "0x1BB98A"
+          }
+        ],
+        "2": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_02_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 33,
+            "pivot_y": 34,
+            "map_ptr": "0x1BB9A8"
+          }
+        ],
+        "4": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_04_f00.png",
+            "duration": 8,
+            "width": 48,
+            "height": 8,
+            "pivot_x": 48,
+            "pivot_y": 3,
+            "map_ptr": "0x1BB9C6"
+          }
+        ],
+        "6": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_06_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 34,
+            "pivot_y": 5,
+            "map_ptr": "0x1BB9DE"
+          }
+        ],
+        "8": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_08_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 4,
+            "pivot_y": 0,
+            "map_ptr": "0x1BB9FC"
+          }
+        ],
+        "10": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_0a_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 8,
+            "pivot_y": 5,
+            "map_ptr": "0x1BBA1A"
+          }
+        ],
+        "12": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_0c_f00.png",
+            "duration": 8,
+            "width": 48,
+            "height": 8,
+            "pivot_x": 1,
+            "pivot_y": 4,
+            "map_ptr": "0x1BBA38"
+          }
+        ],
+        "14": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_0e_f00.png",
+            "duration": 8,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 7,
+            "pivot_y": 34,
+            "map_ptr": "0x1BBA50"
+          }
+        ],
+        "16": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_10_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 4,
+            "pivot_y": 47,
+            "map_ptr": "0x1BB98A"
+          }
+        ],
+        "18": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_12_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 4,
+            "pivot_y": 47,
+            "map_ptr": "0x1BB98A"
+          }
+        ],
+        "20": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f00.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 24,
+            "pivot_y": 18,
+            "map_ptr": "0x1BBB34"
+          },
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f01.png",
+            "duration": 2,
+            "width": 48,
+            "height": 8,
+            "pivot_x": 24,
+            "pivot_y": 5,
+            "map_ptr": "0x1BBB1C"
+          },
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f02.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 22,
+            "pivot_y": 21,
+            "map_ptr": "0x1BBAFE"
+          },
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f03.png",
+            "duration": 2,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 5,
+            "pivot_y": 22,
+            "map_ptr": "0x1BBAE0"
+          },
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f04.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 17,
+            "pivot_y": 21,
+            "map_ptr": "0x1BBAC2"
+          },
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f05.png",
+            "duration": 2,
+            "width": 48,
+            "height": 8,
+            "pivot_x": 23,
+            "pivot_y": 4,
+            "map_ptr": "0x1BBAAA"
+          },
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f06.png",
+            "duration": 2,
+            "width": 40,
+            "height": 40,
+            "pivot_x": 19,
+            "pivot_y": 19,
+            "map_ptr": "0x1BBA8C"
+          },
+          {
+            "file": "assets/sprites/weapons/katana/anim_14_f07.png",
+            "duration": 2,
+            "width": 8,
+            "height": 48,
+            "pivot_x": 4,
+            "pivot_y": 25,
+            "map_ptr": "0x1BBA6E"
+          }
+        ],
+        "22": [
+          {
+            "file": "assets/sprites/weapons/katana/anim_16_f00.png",
+            "duration": 10,
+            "width": 48,
+            "height": 8,
+            "pivot_x": 24,
+            "pivot_y": 5,
+            "map_ptr": "0x1BBB1C"
+          }
+        ]
+      }
+    },
+    "kunai": {
+      "rom_oid": "0x44",
+      "tile_rom_offset": "0x1BB8E4",
+      "vram_dst": "0x4400",
+      "anim_bank": "0x1EAEEE",
+      "throw": {
+        "anim_id": 12,
+        "vx_right_px": 6.0,
+        "ttl_frames": 67,
+        "spawn_dx_right_px": 60.0,
+        "spawn_y_px": 52.0
+      },
+      "animations": {
+        "0": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_00_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 14,
+            "map_ptr": "0x1BB824"
+          }
+        ],
+        "2": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_02_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 14,
+            "pivot_y": 13,
+            "map_ptr": "0x1BB830"
+          }
+        ],
+        "4": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_04_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 15,
+            "pivot_y": 4,
+            "map_ptr": "0x1BB83C"
+          }
+        ],
+        "6": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_06_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 14,
+            "pivot_y": 2,
+            "map_ptr": "0x1BB848"
+          }
+        ],
+        "8": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_08_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 1,
+            "map_ptr": "0x1BB854"
+          }
+        ],
+        "10": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_0a_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 3,
+            "pivot_y": 2,
+            "map_ptr": "0x1BB860"
+          }
+        ],
+        "12": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_0c_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 2,
+            "pivot_y": 4,
+            "map_ptr": "0x1BB86C"
+          }
+        ],
+        "14": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_0e_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 3,
+            "pivot_y": 13,
+            "map_ptr": "0x1BB878"
+          }
+        ],
+        "16": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_10_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 14,
+            "map_ptr": "0x1BB824"
+          }
+        ],
+        "18": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_12_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 14,
+            "map_ptr": "0x1BB824"
+          }
+        ],
+        "20": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f00.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 9,
+            "pivot_y": 8,
+            "map_ptr": "0x1BB8D8"
+          },
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f01.png",
+            "duration": 2,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 8,
+            "pivot_y": 4,
+            "map_ptr": "0x1BB8CC"
+          },
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f02.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 9,
+            "pivot_y": 8,
+            "map_ptr": "0x1BB8C0"
+          },
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f03.png",
+            "duration": 2,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 8,
+            "map_ptr": "0x1BB8B4"
+          },
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f04.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 7,
+            "pivot_y": 8,
+            "map_ptr": "0x1BB8A8"
+          },
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f05.png",
+            "duration": 2,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 9,
+            "pivot_y": 4,
+            "map_ptr": "0x1BB89C"
+          },
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f06.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 7,
+            "pivot_y": 8,
+            "map_ptr": "0x1BB890"
+          },
+          {
+            "file": "assets/sprites/weapons/kunai/anim_14_f07.png",
+            "duration": 2,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 7,
+            "map_ptr": "0x1BB884"
+          }
+        ],
+        "22": [
+          {
+            "file": "assets/sprites/weapons/kunai/anim_16_f00.png",
+            "duration": 10,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 8,
+            "pivot_y": 4,
+            "map_ptr": "0x1BB8CC"
+          }
+        ]
+      }
+    },
+    "shuriken": {
+      "rom_oid": "0x46",
+      "tile_rom_offset": "0x1BBD68",
+      "vram_dst": "0x4940",
+      "anim_bank": "0x1EAF1E",
+      "throw": {
+        "anim_id": 20,
+        "vx_right_px": 3.0,
+        "ttl_frames": 133,
+        "spawn_dx_right_px": 60.0,
+        "spawn_y_px": 52.0
+      },
+      "animations": {
+        "0": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_00_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 14,
+            "map_ptr": "0x1BBCA8"
+          }
+        ],
+        "2": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_02_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 13,
+            "pivot_y": 12,
+            "map_ptr": "0x1BBCB4"
+          }
+        ],
+        "4": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_04_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 15,
+            "pivot_y": 5,
+            "map_ptr": "0x1BBCC0"
+          }
+        ],
+        "6": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_06_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 13,
+            "pivot_y": 4,
+            "map_ptr": "0x1BBCCC"
+          }
+        ],
+        "8": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_08_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 2,
+            "map_ptr": "0x1BBCD8"
+          }
+        ],
+        "10": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_0a_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 3,
+            "pivot_y": 4,
+            "map_ptr": "0x1BBCE4"
+          }
+        ],
+        "12": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_0c_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 1,
+            "pivot_y": 4,
+            "map_ptr": "0x1BBCF0"
+          }
+        ],
+        "14": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_0e_f00.png",
+            "duration": 8,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 3,
+            "pivot_y": 12,
+            "map_ptr": "0x1BBCFC"
+          }
+        ],
+        "16": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_10_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 14,
+            "map_ptr": "0x1BBCA8"
+          }
+        ],
+        "18": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_12_f00.png",
+            "duration": 8,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 14,
+            "map_ptr": "0x1BBCA8"
+          }
+        ],
+        "20": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f00.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x1BBD5C"
+          },
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f01.png",
+            "duration": 2,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 8,
+            "pivot_y": 4,
+            "map_ptr": "0x1BBD50"
+          },
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f02.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x1BBD44"
+          },
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f03.png",
+            "duration": 2,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 9,
+            "map_ptr": "0x1BBD38"
+          },
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f04.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x1BBD2C"
+          },
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f05.png",
+            "duration": 2,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 9,
+            "pivot_y": 5,
+            "map_ptr": "0x1BBD20"
+          },
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f06.png",
+            "duration": 2,
+            "width": 16,
+            "height": 16,
+            "pivot_x": 8,
+            "pivot_y": 8,
+            "map_ptr": "0x1BBD14"
+          },
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_14_f07.png",
+            "duration": 2,
+            "width": 8,
+            "height": 16,
+            "pivot_x": 4,
+            "pivot_y": 8,
+            "map_ptr": "0x1BBD08"
+          }
+        ],
+        "22": [
+          {
+            "file": "assets/sprites/weapons/shuriken/anim_16_f00.png",
+            "duration": 10,
+            "width": 16,
+            "height": 8,
+            "pivot_x": 8,
+            "pivot_y": 4,
+            "map_ptr": "0x1BBD50"
+          }
+        ]
+      }
+    }
+  }
+}

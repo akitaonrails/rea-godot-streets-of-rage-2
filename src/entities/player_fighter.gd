@@ -59,7 +59,6 @@ var _vault_end_x: float = 0.0
 var held_weapon_slug: String = ""
 var held_weapon_drops_left: int = 3
 var _weapon_sprite: Sprite2D = null
-var _weapon_tex_cache: Dictionary = {}
 
 # Visually verified ROM non-attack animation IDs (canonical source: RomProvenance.HERO_ANIM_*)
 const ANIM_IDLE: int = RomProvenance.HERO_ANIM_IDLE
@@ -114,8 +113,7 @@ func init_character(p_index: int, slug: String) -> void:
 		_weapon_sprite = Sprite2D.new()
 		_weapon_sprite.name = "HeldWeaponSprite"
 		_weapon_sprite.centered = false
-		_weapon_sprite.offset = Vector2(-6.0, -4.0) # Anchor at handle/grip end so weapon extends outward from fist
-		_weapon_sprite.z_index = 2
+		_weapon_sprite.z_index = 1
 		_weapon_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_weapon_sprite.visible = false
 		add_child(_weapon_sprite)
@@ -131,57 +129,8 @@ func _update_weapon_sprite() -> void:
 	if held_weapon_slug == "" or state in [State.KNOCKDOWN, State.LYING, State.KO, State.GRAB_FRONT, State.GRAB_BACK, State.VAULT, State.THROW]:
 		_weapon_sprite.visible = false
 		return
-	var tex: Texture2D = _weapon_tex_cache.get(held_weapon_slug, null)
-	if tex == null:
-		tex = AssetRegistry.load_texture("res://assets/sprites/weapons/%s.png" % held_weapon_slug)
-		if tex != null:
-			_weapon_tex_cache[held_weapon_slug] = tex
-	if tex == null:
-		_weapon_sprite.visible = false
-		return
-	_weapon_sprite.texture = tex
-	_weapon_sprite.visible = true
-	var f := float(facing)
-	# Mirror via scale.x so offset (-6, -4) ALWAYS stays at the grip/handle end in the hero's fist
-	_weapon_sprite.scale = Vector2(f, 1.0)
-	var hand_y_base := -42.0 if char_slug == "skate" else -50.0
-	if state == State.ATTACK and current_move_key.begins_with("weapon_"):
-		if held_weapon_slug in ["knife", "kunai"]:
-			# Matched to ROM 0x54 knife stab frames (0-1: chamber, 2: full forward thrust, 3: retract)
-			match anim_frame_idx:
-				0, 1:
-					_weapon_sprite.position = Vector2(f * 12.0, -pos_y + hand_y_base)
-					_weapon_sprite.rotation_degrees = 0.0
-				2:
-					_weapon_sprite.position = Vector2(f * 24.0, -pos_y + hand_y_base - 2.0)
-					_weapon_sprite.rotation_degrees = 0.0
-				_:
-					_weapon_sprite.position = Vector2(f * 14.0, -pos_y + hand_y_base)
-					_weapon_sprite.rotation_degrees = 0.0
-		else:
-			# Matched to ROM 0x56/0x5A pipe/katana swing frames (0: guard, 1: overhead, 2: forward smash, 3-4: low follow-through)
-			match anim_frame_idx:
-				0:
-					_weapon_sprite.position = Vector2(f * 10.0, -pos_y + hand_y_base)
-					_weapon_sprite.rotation_degrees = -52.0 * f
-				1:
-					_weapon_sprite.position = Vector2(f * -4.0, -pos_y + hand_y_base - 24.0)
-					_weapon_sprite.rotation_degrees = -135.0 * f
-				2:
-					_weapon_sprite.position = Vector2(f * 18.0, -pos_y + hand_y_base)
-					_weapon_sprite.rotation_degrees = 8.0 * f
-				3:
-					_weapon_sprite.position = Vector2(f * 16.0, -pos_y + hand_y_base + 16.0)
-					_weapon_sprite.rotation_degrees = 42.0 * f
-				_:
-					_weapon_sprite.position = Vector2(f * 12.0, -pos_y + hand_y_base + 18.0)
-					_weapon_sprite.rotation_degrees = 30.0 * f
-	else:
-		# Idle / Walk / Jump: gripped firmly in front fist, angled upward/forward (never floating over torso)
-		var bob := -2.0 if (state == State.WALK and (anim_frame_idx % 2 == 1)) else 0.0
-		_weapon_sprite.position = Vector2(f * 10.0, -pos_y + hand_y_base + bob)
-		var carry_angle := -15.0 if held_weapon_slug in ["knife", "kunai"] else -52.0
-		_weapon_sprite.rotation_degrees = carry_angle * f
+	# @rom 0x011060..0x011120 discrete VDP weapon poses + 0x011024 hand-attachment table (zero rotation)
+	sync_held_weapon_sprite(_weapon_sprite, held_weapon_slug)
 
 
 func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, enemies: Array) -> void:
