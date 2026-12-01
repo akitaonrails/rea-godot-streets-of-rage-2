@@ -18,6 +18,12 @@ var _stream_cache: Dictionary = {}
 
 
 func _ready() -> void:
+	_ensure_initialized()
+
+
+func _ensure_initialized() -> void:
+	if not _manifest.is_empty():
+		return
 	_manifest = AssetRegistry.get_audio_manifest()
 	for b in _manifest.get("bgm", []):
 		_bgm_by_slug[b["slug"]] = b
@@ -58,6 +64,7 @@ func set_bgm_paused(paused: bool) -> void:
 
 
 func play_bgm(slug: String, force_restart: bool = false) -> void:
+	_ensure_initialized()
 	if slug == _current_bgm_slug and not force_restart and _bgm_player.playing:
 		return
 	var entry: Dictionary = _bgm_by_slug.get(slug, {})
@@ -71,11 +78,13 @@ func play_bgm(slug: String, force_restart: bool = false) -> void:
 		ogg.loop = bool(entry.get("loop", true))
 		ogg.loop_offset = float(entry.get("loop_offset", 0.0))
 	_bgm_player.stream = st
-	_bgm_player.play()
+	if _bgm_player.is_inside_tree():
+		_bgm_player.play()
 	_current_bgm_slug = slug
 
 
 func play_stage_bgm(stage_num: int) -> void:
+	_ensure_initialized()
 	var s_map: Dictionary = _manifest.get("stage_bgm_map", {})
 	var slug: String = String(s_map.get(str(stage_num), "go_straight"))
 	play_bgm(slug)
@@ -88,6 +97,7 @@ func stop_bgm() -> void:
 
 
 func play_sfx(slug: String) -> void:
+	_ensure_initialized()
 	var entry: Dictionary = _sfx_by_slug.get(slug, {})
 	if entry.is_empty() or _sfx_pool.is_empty():
 		return
@@ -97,10 +107,12 @@ func play_sfx(slug: String) -> void:
 	var p := _sfx_pool[_sfx_idx]
 	_sfx_idx = (_sfx_idx + 1) % _sfx_pool.size()
 	p.stream = st
-	p.play()
+	if p.is_inside_tree():
+		p.play()
 
 
 func play_voice(voice_id: String) -> void:
+	_ensure_initialized()
 	var entry: Dictionary = _voice_by_id.get(voice_id, {})
 	if entry.is_empty() or _voice_player == null:
 		return
@@ -108,4 +120,5 @@ func play_voice(voice_id: String) -> void:
 	if st == null:
 		return
 	_voice_player.stream = st
-	_voice_player.play()
+	if _voice_player.is_inside_tree():
+		_voice_player.play()

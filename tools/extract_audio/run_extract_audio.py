@@ -16,10 +16,12 @@ Extracts directly from roms/streets_of_rage_2.gen:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
 import pathlib
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -64,30 +66,157 @@ BGM_TITLES = [
     (0x1A, "ranking_theme", "High Score Ranking"),
 ]
 
-SFX_NAMES = {
-    0x1B: "menu_cursor",
-    0x1C: "menu_confirm",
-    0x1D: "punch_swing",
-    0x1E: "hit_light",
-    0x1F: "hit_heavy",
-    0x20: "hit_knockdown",
-    0x21: "jump_whoosh",
-    0x22: "pickup_item",
-    0x23: "pickup_food",
-    0x24: "extra_life_1up",
-    0x25: "glass_break",
-    0x26: "barrel_break",
-    0x27: "pipe_hit",
-    0x28: "knife_slash",
-    0x29: "go_arrow_beep",
-    0x2A: "special_burst",
-    0x2B: "blitz_whoosh",
-    0x2C: "explosion",
-    0x2D: "laser_beam",
-    0x2E: "gun_shot",
-    0x2F: "boss_roar",
-    0x30: "ko_fall",
-}
+# Exact M68000 `jsr $40008.l` Mucom-MD Sound Test command IDs -> (slug, cache_wav_name, rom_provenance)
+HARDWARE_SFX_SPEC: list[tuple[int, str, str, str]] = [
+    (0x0437, "menu_cursor",      "se_23_0437.wav",    "0x006796"),
+    (0x0438, "menu_confirm",     "se_24_0438.wav",    "0x006878"),
+    (0x0439, "go_arrow_beep",    "se_25_0439.wav",    "0x0081A4"),
+    (0x0420, "punch_swing",      "se_00_0420.wav",    "0x00BDA2"),
+    (0x0421, "jump_whoosh",      "se_01_0421.wav",    "0x00BDE6"),
+    (0x0422, "jump_land",        "se_02_0422.wav",    "0x00C1FE"),
+    (0x0423, "pipe_swing",       "se_03_0423.wav",    "0x00BFD0"),
+    (0x0424, "knife_slash",      "se_04_0424.wav",    "0x00BD50"),
+    (0x0200, "hit_light",        "voice_00_0200.wav", "0x004E54"),
+    (0x0200, "punch_hit",        "voice_00_0200.wav", "0x004E54"),
+    (0x0201, "hit_medium",       "voice_01_0201.wav", "0x004E54"),
+    (0x0202, "hit_heavy",        "voice_02_0202.wav", "0x004E54"),
+    (0x0203, "hit_knockdown",    "voice_03_0203.wav", "0x004F5A"),
+    (0x0203, "heavy_knockdown",  "voice_03_0203.wav", "0x004F5A"),
+    (0x0425, "thrown_body_hit",  "se_05_0425.wav",    "0x0051F6"),
+    (0x0426, "body_slam",        "se_06_0426.wav",    "0x00C352"),
+    (0x0427, "pickup_food",      "se_07_0427.wav",    "0x004B02"),
+    (0x0428, "extra_life_1up",   "se_08_0428.wav",    "0x001BEE"),
+    (0x0429, "pickup_item",      "se_09_0429.wav",    "0x004AA0"),
+    (0x042A, "pipe_hit",         "se_10_042a.wav",    "0x004E4A"),
+    (0x042D, "glass_break",      "se_13_042d.wav",    "0x010CA4"),
+    (0x042E, "barrel_break",     "se_14_042e.wav",    "0x010CB2"),
+    (0x042F, "weapon_drop",      "se_15_042f.wav",    "0x004CA6"),
+    (0x0430, "special_def_axel", "se_16_0430.wav",    "0x00AE0E"),
+    (0x0430, "special_burst",    "se_16_0430.wav",    "0x00AE0E"),
+    (0x0431, "special_def_max",  "se_17_0431.wav",    "0x00AE0E"),
+    (0x0432, "special_def_blaze","se_18_0432.wav",    "0x00AE0E"),
+    (0x0433, "special_def_skate","se_19_0433.wav",    "0x00AE0E"),
+    (0x0434, "blitz_whoosh",     "se_20_0434.wav",    "0x00BE5C"),
+    (0x0435, "skate_dash",       "se_21_0435.wav",    "0x00BEBE"),
+    (0x043C, "fire_breath",      "se_28_043c.wav",    "0x01721A"),
+    (0x043D, "explosion",        "se_29_043d.wav",    "0x01CDDC"),
+    (0x043E, "laser_beam",       "se_30_043e.wav",    "0x01E022"),
+    (0x0444, "gun_shot",         "se_36_0444.wav",    "0x01F150"),
+    (0x022E, "boss_roar",        "voice_46_022e.wav", "0x013216"),
+    (0x020A, "ko_fall",          "voice_10_020a.wav", "0x00E6DA"),
+    (0x020B, "ko_female",        "voice_11_020b.wav", "0x00E800"),
+]
+
+# Exact M68000 `jsr $40008.l` 0x02XX Z80 PCM Hero Voice Callouts -> (voice_id, title, cache_wav_name, rom_provenance)
+HARDWARE_VOICE_CALLOUTS: list[tuple[str, str, str, str]] = [
+    ("voice_axel_grand_upper",   "Axel Grand Upper! (0x0216)",      "voice_22_0216.wav", "0x00BE7A"),
+    ("voice_blaze_kikou_shou",   "Blaze Kikou Shou! (0x0225)",      "voice_37_0225.wav", "0x00BE98"),
+    ("voice_blaze_hishou",       "Blaze Hishou Souzan! (0x0226)",   "voice_38_0226.wav", "0x00AE56"),
+    ("voice_max_thunder_tackle", "Max Thunder Tackle! (0x0229)",    "voice_41_0229.wav", "0x00AE3E"),
+    ("voice_skate_inline_rush",  "Skate Inline Rush! (0x022A)",     "voice_42_022a.wav", "0x00AE74"),
+    ("voice_throw_max",          "Max Throw Yell (0x0215)",         "voice_21_0215.wav", "0x00CDAA"),
+    ("voice_throw_axel",         "Axel Throw Yell (0x0206)",        "voice_06_0206.wav", "0x00CDAA"),
+    ("voice_throw_blaze",        "Blaze Throw Yell (0x0227)",       "voice_39_0227.wav", "0x00CDAA"),
+    ("voice_throw_skate",        "Skate Throw Yell (0x0207)",       "voice_07_0207.wav", "0x00CDAA"),
+    ("voice_skate_headbutt",     "Skate Migraine Yell (0x022B)",    "voice_43_022b.wav", "0x00CB06"),
+    ("voice_skate_vault_slam",   "Skate Vault Slam Yell (0x022C)",  "voice_44_022c.wav", "0x00D040"),
+    ("voice_ko_max",             "Max KO Scream (0x0223)",          "voice_35_0223.wav", "0x00BC78"),
+    ("voice_ko_axel",            "Axel KO Scream (0x0234)",         "voice_52_0234.wav", "0x00BC78"),
+    ("voice_ko_blaze",           "Blaze KO Scream (0x0217)",        "voice_23_0217.wav", "0x00BC78"),
+    ("voice_ko_skate",           "Skate KO Scream (0x0218)",        "voice_24_0218.wav", "0x00BC78"),
+]
+
+
+def trim_and_copy_hardware_wav(src_wav: pathlib.Path, dst_wav: pathlib.Path, gain: float = 1.65) -> tuple[int, int]:
+    """Trim leading/trailing silence from md_oracle stereo WAV and normalize cleanly for zero-latency playback."""
+    with wave.open(str(src_wav), "rb") as wf:
+        sr = wf.getframerate()
+        nch = wf.getnchannels()
+        nframes = wf.getnframes()
+        raw = wf.readframes(nframes)
+    samples = struct.unpack(f"<{len(raw)//2}h", raw)
+
+    first_frame = 0
+    last_frame = nframes - 1
+    for f in range(nframes):
+        base = f * nch
+        if max(abs(samples[base + c]) for c in range(nch)) > 35:
+            first_frame = max(0, f - int(sr * 0.004))
+            break
+    for f in range(nframes - 1, first_frame, -1):
+        base = f * nch
+        if max(abs(samples[base + c]) for c in range(nch)) > 35:
+            last_frame = min(nframes - 1, f + int(sr * 0.035))
+            break
+
+    if last_frame - first_frame < 2048:
+        last_frame = min(nframes - 1, first_frame + 2048)
+
+    sliced = samples[first_frame * nch : (last_frame + 1) * nch]
+    boosted = [max(-32767, min(32767, int(v * gain))) for v in sliced]
+    dst_wav.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(dst_wav), "wb") as wf:
+        wf.setnchannels(nch)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(struct.pack(f"<{len(boosted)}h", *boosted))
+    return sr, (last_frame - first_frame + 1)
+
+
+def ensure_oracle_sfx_cache() -> pathlib.Path:
+    cache_dir = ROOT / "tools" / ".cache" / "rom_audio"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    if not (cache_dir / "se_16_0430.wav").exists() or not (cache_dir / "voice_22_0216.wav").exists():
+        oracle_bin = ROOT / "tools" / ".cache" / "md_oracle"
+        oracle_src = SCRIPT_DIR / "md_oracle.c"
+        if not oracle_bin.exists() or oracle_bin.stat().st_mtime < oracle_src.stat().st_mtime:
+            subprocess.run(["gcc", "-O2", str(oracle_src), "-ldl", "-lm", "-o", str(oracle_bin)], check=True)
+        core_so = ROOT / "tools" / ".cache" / "genesis-plus-gx" / "genesis_plus_gx_libretro.so"
+        subprocess.run([str(oracle_bin), str(core_so), str(ROM_PATH), "sfx_voices", str(cache_dir)], check=True)
+    return cache_dir
+
+
+def package_hardware_sfx_and_voices(base_voices: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    cache_dir = ensure_oracle_sfx_cache()
+    sfx_dir = AUDIO_DIR / "sfx"
+    if sfx_dir.exists():
+        shutil.rmtree(sfx_dir)
+    sfx_dir.mkdir(parents=True, exist_ok=True)
+
+    sfx_manifest: list[dict[str, Any]] = []
+    written_files: dict[str, tuple[int, int]] = {}
+    for cmd_id, slug, cache_name, rom_off in HARDWARE_SFX_SPEC:
+        out_name = f"{cmd_id:04x}_{slug}.wav"
+        dst_wav = sfx_dir / out_name
+        sr, nf = trim_and_copy_hardware_wav(cache_dir / cache_name, dst_wav)
+        written_files[out_name] = (sr, nf)
+        sfx_manifest.append(
+            {
+                "sound_id": cmd_id,
+                "slug": slug,
+                "file": f"assets/audio/sfx/{out_name}",
+                "rom_offset": rom_off,
+                "duration_sec": round(nf / float(sr), 3),
+            }
+        )
+
+    voices_out = list(base_voices)
+    voices_dir = AUDIO_DIR / "voices"
+    voices_dir.mkdir(parents=True, exist_ok=True)
+    for vid, vtitle, cache_name, rom_off in HARDWARE_VOICE_CALLOUTS:
+        dst_wav = voices_dir / f"{vid}.wav"
+        sr, nf = trim_and_copy_hardware_wav(cache_dir / cache_name, dst_wav, gain=1.75)
+        voices_out.append(
+            {
+                "id": vid,
+                "name": vtitle,
+                "file": f"assets/audio/voices/{vid}.wav",
+                "rom_offset": rom_off,
+                "sample_rate": sr,
+                "samples": nf,
+            }
+        )
+    return sfx_manifest, voices_out
 
 
 def compile_synth() -> pathlib.Path:
@@ -416,75 +545,66 @@ def mix_dpcm_drums_into_wav(wav_path: pathlib.Path, drum_kit: list[list[int]], t
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sfx-only", action="store_true", help="Refresh hardware SFX and Voice WAVs while preserving existing BGM .ogg files")
+    args = ap.parse_args()
+
     rom = ROM_PATH.read_bytes()
-    synth_bin = compile_synth()
 
     for sub in ["bgm", "sfx", "voices", "reference/vgm", "reference/midi", "reference/patches"]:
         (AUDIO_DIR / sub).mkdir(parents=True, exist_ok=True)
 
-    # 1. Extract all raw ROM PCM voices & DPCM drums
-    voices = extract_pcm_voices(rom)
-    drum_kit = load_dpcm_drum_kit()
-    print(f"Extracted {len(voices)} raw ROM PCM/DPCM voice & drum .wav files")
+    # 1. Extract raw ROM PCM voices & DPCM drums + hardware-exact YM2612/PSG/Z80 SFX & Voice callouts
+    raw_voices = extract_pcm_voices(rom)
+    sfx_manifest, voices = package_hardware_sfx_and_voices(raw_voices)
+    print(f"Packaged {len(sfx_manifest)} hardware YM2612/PSG SFX .wav files and {len(voices)} voice .wav files")
 
-    # 2. Synthesize all 27 BGM tracks -> .ogg + .vgm + .mid + .dmp/.json
-    bgm_manifest: list[dict[str, Any]] = []
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp = pathlib.Path(tmpdir)
-        for tid, slug, title in BGM_TITLES:
-            parsed = parse_mucom_track(rom, tid, is_sfx=False)
-            wav_tmp = tmp / f"{tid:02d}_{slug}.wav"
-            total_samples = synthesize_events_to_wav(synth_bin, parsed["events"], parsed["total_ticks"], wav_tmp)
-            if slug not in ("stage_clear", "game_over", "good_end", "little_money_avenue"):
-                mix_dpcm_drums_into_wav(wav_tmp, drum_kit, parsed["total_ticks"])
-            ogg_path = AUDIO_DIR / "bgm" / f"{tid:02d}_{slug}.ogg"
-            subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_tmp), "-c:a", "libvorbis", "-qscale:a", "7", str(ogg_path)],
-                check=True,
-            )
-
-            loop_offset_sec = round(parsed["loop_tick"] / 60.0, 4)
-            loop_sample = int(loop_offset_sec * SAMPLE_RATE)
-            write_midi_file(parsed["events"], AUDIO_DIR / "reference" / "midi" / f"{tid:02d}_{slug}.mid")
-            write_vgm_file(parsed["events"], total_samples, loop_sample, AUDIO_DIR / "reference" / "vgm" / f"{tid:02d}_{slug}.vgm")
-            if parsed["patches"]:
-                (AUDIO_DIR / "reference" / "patches" / f"{tid:02d}_{slug}_patches.json").write_text(
-                    json.dumps({"track_id": tid, "patches_hex": [p.hex() for p in parsed["patches"]]}, indent=2) + "\n"
+    if args.sfx_only and (AUDIO_DIR / "audio_manifest.json").exists():
+        prev_manifest = json.loads((AUDIO_DIR / "audio_manifest.json").read_text(encoding="utf-8"))
+        bgm_manifest = prev_manifest["bgm"]
+    else:
+        synth_bin = compile_synth()
+        drum_kit = load_dpcm_drum_kit()
+        bgm_manifest = []
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = pathlib.Path(tmpdir)
+            for tid, slug, title in BGM_TITLES:
+                parsed = parse_mucom_track(rom, tid, is_sfx=False)
+                wav_tmp = tmp / f"{tid:02d}_{slug}.wav"
+                total_samples = synthesize_events_to_wav(synth_bin, parsed["events"], parsed["total_ticks"], wav_tmp)
+                if slug not in ("stage_clear", "game_over", "good_end", "little_money_avenue"):
+                    mix_dpcm_drums_into_wav(wav_tmp, drum_kit, parsed["total_ticks"])
+                ogg_path = AUDIO_DIR / "bgm" / f"{tid:02d}_{slug}.ogg"
+                subprocess.run(
+                    ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_tmp), "-c:a", "libvorbis", "-qscale:a", "7", str(ogg_path)],
+                    check=True,
                 )
 
-            does_loop = slug not in ("stage_clear", "game_over")
-            bgm_manifest.append(
-                {
-                    "sound_id": tid,
-                    "slug": slug,
-                    "title": title,
-                    "file": f"assets/audio/bgm/{tid:02d}_{slug}.ogg",
-                    "rom_offset": parsed["rom_offset"],
-                    "duration_sec": round(total_samples / SAMPLE_RATE, 3),
-                    "loop": does_loop,
-                    "loop_offset": loop_offset_sec if does_loop else 0.0,
-                    "midi_ref": f"assets/audio/reference/midi/{tid:02d}_{slug}.mid",
-                    "vgm_ref": f"assets/audio/reference/vgm/{tid:02d}_{slug}.vgm",
-                }
-            )
-    print(f"Synthesized {len(bgm_manifest)} BGM .ogg tracks (+ .vgm, .mid, FM patches)")
+                loop_offset_sec = round(parsed["loop_tick"] / 60.0, 4)
+                loop_sample = int(loop_offset_sec * SAMPLE_RATE)
+                write_midi_file(parsed["events"], AUDIO_DIR / "reference" / "midi" / f"{tid:02d}_{slug}.mid")
+                write_vgm_file(parsed["events"], total_samples, loop_sample, AUDIO_DIR / "reference" / "vgm" / f"{tid:02d}_{slug}.vgm")
+                if parsed["patches"]:
+                    (AUDIO_DIR / "reference" / "patches" / f"{tid:02d}_{slug}_patches.json").write_text(
+                        json.dumps({"track_id": tid, "patches_hex": [p.hex() for p in parsed["patches"]]}, indent=2) + "\n"
+                    )
 
-    # 3. Synthesize FM/PSG SFX -> zero-latency 16-bit .wav
-    sfx_manifest: list[dict[str, Any]] = []
-    for tid, slug in SFX_NAMES.items():
-        parsed = parse_mucom_track(rom, tid, is_sfx=True)
-        wav_path = AUDIO_DIR / "sfx" / f"{tid:02d}_{slug}.wav"
-        total_samples = synthesize_events_to_wav(synth_bin, parsed["events"], parsed["total_ticks"], wav_path)
-        sfx_manifest.append(
-            {
-                "sound_id": tid,
-                "slug": slug,
-                "file": f"assets/audio/sfx/{tid:02d}_{slug}.wav",
-                "rom_offset": parsed["rom_offset"],
-                "duration_sec": round(total_samples / SAMPLE_RATE, 3),
-            }
-        )
-    print(f"Synthesized {len(sfx_manifest)} FM/PSG SFX .wav files")
+                does_loop = slug not in ("stage_clear", "game_over")
+                bgm_manifest.append(
+                    {
+                        "sound_id": tid,
+                        "slug": slug,
+                        "title": title,
+                        "file": f"assets/audio/bgm/{tid:02d}_{slug}.ogg",
+                        "rom_offset": parsed["rom_offset"],
+                        "duration_sec": round(total_samples / SAMPLE_RATE, 3),
+                        "loop": does_loop,
+                        "loop_offset": loop_offset_sec if does_loop else 0.0,
+                        "midi_ref": f"assets/audio/reference/midi/{tid:02d}_{slug}.mid",
+                        "vgm_ref": f"assets/audio/reference/vgm/{tid:02d}_{slug}.vgm",
+                    }
+                )
+        print(f"Synthesized {len(bgm_manifest)} BGM .ogg tracks (+ .vgm, .mid, FM patches)")
 
     manifest = {
         "schema_version": 1,

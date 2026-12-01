@@ -447,6 +447,8 @@ func step_enemy(
 					vel_y = pending_launch_vy
 				if pending_proj_kind != "":
 					_fire_pending_projectile()
+				elif held_weapon_slug == "pipe":
+					sfx_requested.emit("pipe_swing")
 				else:
 					sfx_requested.emit("knife_slash" if held_weapon_slug in ["knife", "katana", "kunai"] else "punch_swing")
 		State.ATTACK_ACTIVE:
@@ -547,7 +549,7 @@ func _fire_pending_projectile() -> void:
 	match kind:
 		"bullet": sfx_requested.emit("gun_shot")
 		"laser": sfx_requested.emit("laser_beam")
-		"fire": sfx_requested.emit("special_burst")
+		"fire": sfx_requested.emit("fire_breath")
 		_: sfx_requested.emit("knife_slash")
 
 
@@ -622,7 +624,12 @@ func take_hit(damage: int, knockdown: bool, attacker_x: float) -> bool:
 		vel_y = float(res["launch_vy"])
 		vel_x = (3.0 if hp <= 0 else 2.0) * float(res["push_dir"])
 		play_anim(RomProvenance.ENEMY_ANIM_KNOCKDOWN if _anim_map.has(RomProvenance.ENEMY_ANIM_KNOCKDOWN) else RomProvenance.ENEMY_ANIM_LYING, false, true)
-		sfx_requested.emit("ko_fall" if hp <= 0 else "hit_knockdown")
+		if hp <= 0:
+			# @rom 0x00E800 (0x020B Electra), 0x013216 (0x022E heavy boss roar), 0x00E6DA (0x020A KO scream)
+			var ko_sfx := "ko_female" if module_id == "electra" else ("boss_roar" if module_id in ["abadede", "zamza", "rbear"] else "ko_fall")
+			sfx_requested.emit(ko_sfx)
+		else:
+			sfx_requested.emit("hit_knockdown")
 	else:
 		state = State.HITSTUN
 		state_timer = int(res["hitstun_frames"])

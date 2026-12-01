@@ -347,158 +347,263 @@
   ],
   "sfx": [
     {
-      "sound_id": 27,
+      "sound_id": 1079,
       "slug": "menu_cursor",
-      "file": "assets/audio/sfx/27_menu_cursor.wav",
-      "rom_offset": "0x05342A",
-      "duration_sec": 1.5
+      "file": "assets/audio/sfx/0437_menu_cursor.wav",
+      "rom_offset": "0x006796",
+      "duration_sec": 0.143
     },
     {
-      "sound_id": 28,
+      "sound_id": 1080,
       "slug": "menu_confirm",
-      "file": "assets/audio/sfx/28_menu_confirm.wav",
-      "rom_offset": "0x000000",
-      "duration_sec": 0.5
+      "file": "assets/audio/sfx/0438_menu_confirm.wav",
+      "rom_offset": "0x006878",
+      "duration_sec": 1.205
     },
     {
-      "sound_id": 29,
-      "slug": "punch_swing",
-      "file": "assets/audio/sfx/29_punch_swing.wav",
-      "rom_offset": "0x000000",
-      "duration_sec": 0.5
-    },
-    {
-      "sound_id": 30,
-      "slug": "hit_light",
-      "file": "assets/audio/sfx/30_hit_light.wav",
-      "rom_offset": "0x000000",
-      "duration_sec": 0.5
-    },
-    {
-      "sound_id": 31,
-      "slug": "hit_heavy",
-      "file": "assets/audio/sfx/31_hit_heavy.wav",
-      "rom_offset": "0x000000",
-      "duration_sec": 0.5
-    },
-    {
-      "sound_id": 32,
-      "slug": "hit_knockdown",
-      "file": "assets/audio/sfx/32_hit_knockdown.wav",
-      "rom_offset": "0x053C92",
-      "duration_sec": 1.2
-    },
-    {
-      "sound_id": 33,
-      "slug": "jump_whoosh",
-      "file": "assets/audio/sfx/33_jump_whoosh.wav",
-      "rom_offset": "0x053D1C",
-      "duration_sec": 1.5
-    },
-    {
-      "sound_id": 34,
-      "slug": "pickup_item",
-      "file": "assets/audio/sfx/34_pickup_item.wav",
-      "rom_offset": "0x053DAE",
-      "duration_sec": 1.5
-    },
-    {
-      "sound_id": 35,
-      "slug": "pickup_food",
-      "file": "assets/audio/sfx/35_pickup_food.wav",
-      "rom_offset": "0x053E1E",
-      "duration_sec": 1.5
-    },
-    {
-      "sound_id": 36,
-      "slug": "extra_life_1up",
-      "file": "assets/audio/sfx/36_extra_life_1up.wav",
-      "rom_offset": "0x053E88",
-      "duration_sec": 0.5
-    },
-    {
-      "sound_id": 37,
-      "slug": "glass_break",
-      "file": "assets/audio/sfx/37_glass_break.wav",
-      "rom_offset": "0x053F10",
-      "duration_sec": 0.5
-    },
-    {
-      "sound_id": 38,
-      "slug": "barrel_break",
-      "file": "assets/audio/sfx/38_barrel_break.wav",
-      "rom_offset": "0x053F94",
-      "duration_sec": 0.5
-    },
-    {
-      "sound_id": 39,
-      "slug": "pipe_hit",
-      "file": "assets/audio/sfx/39_pipe_hit.wav",
-      "rom_offset": "0x054036",
-      "duration_sec": 1.5
-    },
-    {
-      "sound_id": 40,
-      "slug": "knife_slash",
-      "file": "assets/audio/sfx/40_knife_slash.wav",
-      "rom_offset": "0x0540A2",
-      "duration_sec": 0.883
-    },
-    {
-      "sound_id": 41,
+      "sound_id": 1081,
       "slug": "go_arrow_beep",
-      "file": "assets/audio/sfx/41_go_arrow_beep.wav",
-      "rom_offset": "0x054124",
-      "duration_sec": 1.5
+      "file": "assets/audio/sfx/0439_go_arrow_beep.wav",
+      "rom_offset": "0x0081A4",
+      "duration_sec": 0.524
     },
     {
-      "sound_id": 42,
+      "sound_id": 1056,
+      "slug": "punch_swing",
+      "file": "assets/audio/sfx/0420_punch_swing.wav",
+      "rom_offset": "0x00BDA2",
+      "duration_sec": 0.251
+    },
+    {
+      "sound_id": 1057,
+      "slug": "jump_whoosh",
+      "file": "assets/audio/sfx/0421_jump_whoosh.wav",
+      "rom_offset": "0x00BDE6",
+      "duration_sec": 0.356
+    },
+    {
+      "sound_id": 1058,
+      "slug": "jump_land",
+      "file": "assets/audio/sfx/0422_jump_land.wav",
+      "rom_offset": "0x00C1FE",
+      "duration_sec": 0.122
+    },
+    {
+      "sound_id": 1059,
+      "slug": "pipe_swing",
+      "file": "assets/audio/sfx/0423_pipe_swing.wav",
+      "rom_offset": "0x00BFD0",
+      "duration_sec": 0.369
+    },
+    {
+      "sound_id": 1060,
+      "slug": "knife_slash",
+      "file": "assets/audio/sfx/0424_knife_slash.wav",
+      "rom_offset": "0x00BD50",
+      "duration_sec": 0.22
+    },
+    {
+      "sound_id": 512,
+      "slug": "hit_light",
+      "file": "assets/audio/sfx/0200_hit_light.wav",
+      "rom_offset": "0x004E54",
+      "duration_sec": 0.397
+    },
+    {
+      "sound_id": 512,
+      "slug": "punch_hit",
+      "file": "assets/audio/sfx/0200_punch_hit.wav",
+      "rom_offset": "0x004E54",
+      "duration_sec": 0.397
+    },
+    {
+      "sound_id": 513,
+      "slug": "hit_medium",
+      "file": "assets/audio/sfx/0201_hit_medium.wav",
+      "rom_offset": "0x004E54",
+      "duration_sec": 0.434
+    },
+    {
+      "sound_id": 514,
+      "slug": "hit_heavy",
+      "file": "assets/audio/sfx/0202_hit_heavy.wav",
+      "rom_offset": "0x004E54",
+      "duration_sec": 0.471
+    },
+    {
+      "sound_id": 515,
+      "slug": "hit_knockdown",
+      "file": "assets/audio/sfx/0203_hit_knockdown.wav",
+      "rom_offset": "0x004F5A",
+      "duration_sec": 0.508
+    },
+    {
+      "sound_id": 515,
+      "slug": "heavy_knockdown",
+      "file": "assets/audio/sfx/0203_heavy_knockdown.wav",
+      "rom_offset": "0x004F5A",
+      "duration_sec": 0.508
+    },
+    {
+      "sound_id": 1061,
+      "slug": "thrown_body_hit",
+      "file": "assets/audio/sfx/0425_thrown_body_hit.wav",
+      "rom_offset": "0x0051F6",
+      "duration_sec": 0.472
+    },
+    {
+      "sound_id": 1062,
+      "slug": "body_slam",
+      "file": "assets/audio/sfx/0426_body_slam.wav",
+      "rom_offset": "0x00C352",
+      "duration_sec": 0.692
+    },
+    {
+      "sound_id": 1063,
+      "slug": "pickup_food",
+      "file": "assets/audio/sfx/0427_pickup_food.wav",
+      "rom_offset": "0x004B02",
+      "duration_sec": 0.374
+    },
+    {
+      "sound_id": 1064,
+      "slug": "extra_life_1up",
+      "file": "assets/audio/sfx/0428_extra_life_1up.wav",
+      "rom_offset": "0x001BEE",
+      "duration_sec": 1.669
+    },
+    {
+      "sound_id": 1065,
+      "slug": "pickup_item",
+      "file": "assets/audio/sfx/0429_pickup_item.wav",
+      "rom_offset": "0x004AA0",
+      "duration_sec": 1.139
+    },
+    {
+      "sound_id": 1066,
+      "slug": "pipe_hit",
+      "file": "assets/audio/sfx/042a_pipe_hit.wav",
+      "rom_offset": "0x004E4A",
+      "duration_sec": 0.343
+    },
+    {
+      "sound_id": 1069,
+      "slug": "glass_break",
+      "file": "assets/audio/sfx/042d_glass_break.wav",
+      "rom_offset": "0x010CA4",
+      "duration_sec": 0.337
+    },
+    {
+      "sound_id": 1070,
+      "slug": "barrel_break",
+      "file": "assets/audio/sfx/042e_barrel_break.wav",
+      "rom_offset": "0x010CB2",
+      "duration_sec": 1.373
+    },
+    {
+      "sound_id": 1071,
+      "slug": "weapon_drop",
+      "file": "assets/audio/sfx/042f_weapon_drop.wav",
+      "rom_offset": "0x004CA6",
+      "duration_sec": 0.231
+    },
+    {
+      "sound_id": 1072,
+      "slug": "special_def_axel",
+      "file": "assets/audio/sfx/0430_special_def_axel.wav",
+      "rom_offset": "0x00AE0E",
+      "duration_sec": 1.609
+    },
+    {
+      "sound_id": 1072,
       "slug": "special_burst",
-      "file": "assets/audio/sfx/42_special_burst.wav",
-      "rom_offset": "0x054198",
-      "duration_sec": 0.5
+      "file": "assets/audio/sfx/0430_special_burst.wav",
+      "rom_offset": "0x00AE0E",
+      "duration_sec": 1.609
     },
     {
-      "sound_id": 43,
+      "sound_id": 1073,
+      "slug": "special_def_max",
+      "file": "assets/audio/sfx/0431_special_def_max.wav",
+      "rom_offset": "0x00AE0E",
+      "duration_sec": 1.019
+    },
+    {
+      "sound_id": 1074,
+      "slug": "special_def_blaze",
+      "file": "assets/audio/sfx/0432_special_def_blaze.wav",
+      "rom_offset": "0x00AE0E",
+      "duration_sec": 0.754
+    },
+    {
+      "sound_id": 1075,
+      "slug": "special_def_skate",
+      "file": "assets/audio/sfx/0433_special_def_skate.wav",
+      "rom_offset": "0x00AE0E",
+      "duration_sec": 0.968
+    },
+    {
+      "sound_id": 1076,
       "slug": "blitz_whoosh",
-      "file": "assets/audio/sfx/43_blitz_whoosh.wav",
-      "rom_offset": "0x054212",
-      "duration_sec": 0.5
+      "file": "assets/audio/sfx/0434_blitz_whoosh.wav",
+      "rom_offset": "0x00BE5C",
+      "duration_sec": 1.172
     },
     {
-      "sound_id": 44,
+      "sound_id": 1077,
+      "slug": "skate_dash",
+      "file": "assets/audio/sfx/0435_skate_dash.wav",
+      "rom_offset": "0x00BEBE",
+      "duration_sec": 0.968
+    },
+    {
+      "sound_id": 1084,
+      "slug": "fire_breath",
+      "file": "assets/audio/sfx/043c_fire_breath.wav",
+      "rom_offset": "0x01721A",
+      "duration_sec": 1.038
+    },
+    {
+      "sound_id": 1085,
       "slug": "explosion",
-      "file": "assets/audio/sfx/44_explosion.wav",
-      "rom_offset": "0x05429C",
-      "duration_sec": 1.5
+      "file": "assets/audio/sfx/043d_explosion.wav",
+      "rom_offset": "0x01CDDC",
+      "duration_sec": 0.729
     },
     {
-      "sound_id": 45,
+      "sound_id": 1086,
       "slug": "laser_beam",
-      "file": "assets/audio/sfx/45_laser_beam.wav",
-      "rom_offset": "0x05432C",
-      "duration_sec": 1.5
+      "file": "assets/audio/sfx/043e_laser_beam.wav",
+      "rom_offset": "0x01E022",
+      "duration_sec": 0.889
     },
     {
-      "sound_id": 46,
+      "sound_id": 1092,
       "slug": "gun_shot",
-      "file": "assets/audio/sfx/46_gun_shot.wav",
-      "rom_offset": "0x0543B6",
-      "duration_sec": 1.5
+      "file": "assets/audio/sfx/0444_gun_shot.wav",
+      "rom_offset": "0x01F150",
+      "duration_sec": 0.583
     },
     {
-      "sound_id": 47,
+      "sound_id": 558,
       "slug": "boss_roar",
-      "file": "assets/audio/sfx/47_boss_roar.wav",
-      "rom_offset": "0x054444",
-      "duration_sec": 0.5
+      "file": "assets/audio/sfx/022e_boss_roar.wav",
+      "rom_offset": "0x013216",
+      "duration_sec": 1.288
     },
     {
-      "sound_id": 48,
+      "sound_id": 522,
       "slug": "ko_fall",
-      "file": "assets/audio/sfx/48_ko_fall.wav",
-      "rom_offset": "0x0544BC",
-      "duration_sec": 0.5
+      "file": "assets/audio/sfx/020a_ko_fall.wav",
+      "rom_offset": "0x00E6DA",
+      "duration_sec": 0.755
+    },
+    {
+      "sound_id": 523,
+      "slug": "ko_female",
+      "file": "assets/audio/sfx/020b_ko_female.wav",
+      "rom_offset": "0x00E800",
+      "duration_sec": 0.953
     }
   ],
   "voices": [
@@ -957,6 +1062,126 @@
       "rom_offset": "0x07EC73",
       "sample_rate": 10120,
       "samples": 2524
+    },
+    {
+      "id": "voice_axel_grand_upper",
+      "name": "Axel Grand Upper! (0x0216)",
+      "file": "assets/audio/voices/voice_axel_grand_upper.wav",
+      "rom_offset": "0x00BE7A",
+      "sample_rate": 44100,
+      "samples": 49974
+    },
+    {
+      "id": "voice_blaze_kikou_shou",
+      "name": "Blaze Kikou Shou! (0x0225)",
+      "file": "assets/audio/voices/voice_blaze_kikou_shou.wav",
+      "rom_offset": "0x00BE98",
+      "sample_rate": 44100,
+      "samples": 44988
+    },
+    {
+      "id": "voice_blaze_hishou",
+      "name": "Blaze Hishou Souzan! (0x0226)",
+      "file": "assets/audio/voices/voice_blaze_hishou.wav",
+      "rom_offset": "0x00AE56",
+      "sample_rate": 44100,
+      "samples": 36345
+    },
+    {
+      "id": "voice_max_thunder_tackle",
+      "name": "Max Thunder Tackle! (0x0229)",
+      "file": "assets/audio/voices/voice_max_thunder_tackle.wav",
+      "rom_offset": "0x00AE3E",
+      "sample_rate": 44100,
+      "samples": 47186
+    },
+    {
+      "id": "voice_skate_inline_rush",
+      "name": "Skate Inline Rush! (0x022A)",
+      "file": "assets/audio/voices/voice_skate_inline_rush.wav",
+      "rom_offset": "0x00AE74",
+      "sample_rate": 44100,
+      "samples": 53609
+    },
+    {
+      "id": "voice_throw_max",
+      "name": "Max Throw Yell (0x0215)",
+      "file": "assets/audio/voices/voice_throw_max.wav",
+      "rom_offset": "0x00CDAA",
+      "sample_rate": 44100,
+      "samples": 22271
+    },
+    {
+      "id": "voice_throw_axel",
+      "name": "Axel Throw Yell (0x0206)",
+      "file": "assets/audio/voices/voice_throw_axel.wav",
+      "rom_offset": "0x00CDAA",
+      "sample_rate": 44100,
+      "samples": 29700
+    },
+    {
+      "id": "voice_throw_blaze",
+      "name": "Blaze Throw Yell (0x0227)",
+      "file": "assets/audio/voices/voice_throw_blaze.wav",
+      "rom_offset": "0x00CDAA",
+      "sample_rate": 44100,
+      "samples": 17434
+    },
+    {
+      "id": "voice_throw_skate",
+      "name": "Skate Throw Yell (0x0207)",
+      "file": "assets/audio/voices/voice_throw_skate.wav",
+      "rom_offset": "0x00CDAA",
+      "sample_rate": 44100,
+      "samples": 25133
+    },
+    {
+      "id": "voice_skate_headbutt",
+      "name": "Skate Migraine Yell (0x022B)",
+      "file": "assets/audio/voices/voice_skate_headbutt.wav",
+      "rom_offset": "0x00CB06",
+      "sample_rate": 44100,
+      "samples": 18001
+    },
+    {
+      "id": "voice_skate_vault_slam",
+      "name": "Skate Vault Slam Yell (0x022C)",
+      "file": "assets/audio/voices/voice_skate_vault_slam.wav",
+      "rom_offset": "0x00D040",
+      "sample_rate": 44100,
+      "samples": 19468
+    },
+    {
+      "id": "voice_ko_max",
+      "name": "Max KO Scream (0x0223)",
+      "file": "assets/audio/voices/voice_ko_max.wav",
+      "rom_offset": "0x00BC78",
+      "sample_rate": 44100,
+      "samples": 30677
+    },
+    {
+      "id": "voice_ko_axel",
+      "name": "Axel KO Scream (0x0234)",
+      "file": "assets/audio/voices/voice_ko_axel.wav",
+      "rom_offset": "0x00BC78",
+      "sample_rate": 44100,
+      "samples": 30015
+    },
+    {
+      "id": "voice_ko_blaze",
+      "name": "Blaze KO Scream (0x0217)",
+      "file": "assets/audio/voices/voice_ko_blaze.wav",
+      "rom_offset": "0x00BC78",
+      "sample_rate": 44100,
+      "samples": 46730
+    },
+    {
+      "id": "voice_ko_skate",
+      "name": "Skate KO Scream (0x0218)",
+      "file": "assets/audio/voices/voice_ko_skate.wav",
+      "rom_offset": "0x00BC78",
+      "sample_rate": 44100,
+      "samples": 23808
     }
   ]
 }

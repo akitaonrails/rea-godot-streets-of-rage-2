@@ -147,6 +147,11 @@ static inline uint16_t md_ram_u16(const uint8_t *wram, uint32_t addr_ff) {
     return val;
 }
 
+static inline void md_ram_set_u16(uint8_t *wram, uint32_t addr_ff, uint16_t val) {
+    uint32_t off = addr_ff & 0xFFFFu;
+    memcpy(wram + (off & ~1u), &val, sizeof(val));
+}
+
 static inline int16_t md_ram_s16(const uint8_t *wram, uint32_t addr_ff) {
     return (int16_t)md_ram_u16(wram, addr_ff);
 }
@@ -366,6 +371,78 @@ int main(int argc, char **argv) {
         }
         free(opt_silent);
         printf("Recorded 22 clean SFX WAVs\n");
+    } else if (strcmp(mode, "sfx_voices") == 0) {
+        /* Navigate to Options -> SE row, let cursor tick decay completely, then record all 50 SE (0x0420..0x0456)
+         * and all 53 VOICE (0x0200..0x0234) with zero cursor bleed via WRAM $FD0A / $FD0C!
+         */
+        uint8_t *wram_rw = (uint8_t *)p_retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 5, 12);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 5, 12);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 5, 12);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 145);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 6, 15);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 6, 15);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 6, 45); /* Cursor on SE row, silent! */
+
+        void *se_silent = malloc(ssz);
+        p_retro_serialize(se_silent, ssz);
+
+        for (int s = 0; s <= 0x31; s++) {
+            p_retro_unserialize(se_silent, ssz);
+            md_ram_set_u16(wram_rw, 0xFD0Au, (uint16_t)s);
+            /* Compute exact Mucom-MD command ID per @rom 0x00FAF0..0x00FB06 */
+            int d0 = s;
+            if (d0 > 0x2B) d0 += 4;
+            if (d0 > 0x34) d0 += 1;
+            d0 += 0x0420;
+            snprintf(path, sizeof(path), "%s/se_%02d_%04x.wav", out_dir, s, d0);
+            g_wav_fp = fopen(path, "wb");
+            uint8_t zero_hdr[44] = {0};
+            fwrite(zero_hdr, 1, 44, g_wav_fp);
+            g_wav_frames = 0;
+            g_recording = 1;
+            tap_btn(RETRO_DEVICE_ID_JOYPAD_Y, 4, 96); /* ~1.67s hardware YM2612+PSG render */
+            g_recording = 0;
+            write_wav_header(g_wav_fp, sr, g_wav_frames);
+            fclose(g_wav_fp);
+            g_wav_fp = NULL;
+        }
+        free(se_silent);
+
+        /* Move DOWN 1 more row to VOICE ($FD0C = 0..0x34 -> 0x0200..0x0234) */
+        p_retro_unserialize(title_state, ssz);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 5, 12);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 5, 12);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 5, 12);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 145);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 6, 15);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 6, 15);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 6, 15);
+        tap_btn(RETRO_DEVICE_ID_JOYPAD_DOWN, 6, 45); /* Cursor on VOICE row, silent! */
+
+        void *vc_silent = malloc(ssz);
+        p_retro_serialize(vc_silent, ssz);
+
+        for (int v = 0; v <= 0x34; v++) {
+            p_retro_unserialize(vc_silent, ssz);
+            md_ram_set_u16(wram_rw, 0xFD0Cu, (uint16_t)v);
+            int d0 = 0x0200 + v;
+            snprintf(path, sizeof(path), "%s/voice_%02d_%04x.wav", out_dir, v, d0);
+            g_wav_fp = fopen(path, "wb");
+            uint8_t zero_hdr[44] = {0};
+            fwrite(zero_hdr, 1, 44, g_wav_fp);
+            g_wav_frames = 0;
+            g_recording = 1;
+            tap_btn(RETRO_DEVICE_ID_JOYPAD_Y, 4, 76); /* ~1.33s hardware Z80 PCM render */
+            g_recording = 0;
+            write_wav_header(g_wav_fp, sr, g_wav_frames);
+            fclose(g_wav_fp);
+            g_wav_fp = NULL;
+        }
+        free(vc_silent);
+        printf("Recorded 50 hardware SE WAVs and 53 hardware VOICE WAVs to %s\n", out_dir);
     } else if (strcmp(mode, "probe") == 0) {
         const uint8_t *wram = (const uint8_t *)p_retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
         size_t wram_sz = p_retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);

@@ -128,7 +128,7 @@
       "category": "player",
       "gdscript_target": "src/entities/player_fighter.gd",
       "status": "oracle_trace_verified",
-      "notes": "Max, Axel, Blaze, Skate Q16.16 walk/dash/jump physics, 5f pre-jump squat + 3f landing squat, non-locking combos, blitz, specials, weapon throw."
+      "notes": "Max, Axel, Blaze, Skate Q16.16 walk/dash/jump physics, 5f pre-jump squat + 3f landing squat, non-locking combos, blitz, specials, weapon throw, and exact per-hero 0x00AE0E/0x00AE3E/0x00BE5C/0x00CDAA/0x00BC78 SFX & Z80 PCM voice routing."
     },
     {
       "id": "enemy_wave_spawner_and_shared_ai_core",
@@ -201,6 +201,15 @@
       "gdscript_target": "src/entities/entity_25d.gd",
       "status": "oracle_trace_verified",
       "notes": "60Hz frame duration & $18(a5) countdown animation sequencer + 0x020D0E VDP multi-piece sprite mapping renderer."
+    },
+    {
+      "id": "mucom_md_sound_driver",
+      "rom_start": "0x040008",
+      "rom_end": "0x040A00",
+      "category": "audio",
+      "gdscript_target": "src/audio/sound_driver.gd",
+      "status": "oracle_trace_verified",
+      "notes": "Mucom-MD Ver0.85 command router ($00xx BGM, $02xx Z80 PCM voices/impacts via $FD0C, $04xx YM2612/PSG SE via $FD0A) recorded directly from Genesis Plus GX hardware emulation (27 BGM, 37 SE, 72 PCM/DPCM voices)."
     }
   ],
   "unimplemented_ranges": [

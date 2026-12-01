@@ -212,7 +212,7 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 				def_special_connected = false
 				is_vulnerable = false
 				_start_move("defensive_special", State.DEF_SPECIAL)
-				sfx_requested.emit("special_burst")
+				_emit_defensive_special_audio()
 				sync_transform_to_screen()
 				_update_weapon_sprite()
 				return
@@ -268,8 +268,7 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 	if blitz_dir != 0:
 		facing = blitz_dir
 		_start_move("blitz_attack", State.BLITZ)
-		voice_requested.emit("pcm_20")
-		sfx_requested.emit("blitz_whoosh")
+		_emit_blitz_audio()
 		return
 
 	# 3. Check Specials (A = Defensive, → + A = Offensive; requires HP > 8)
@@ -279,13 +278,13 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 			if h != 0:
 				facing = h
 			_start_move("offensive_special", State.OFF_SPECIAL)
-			sfx_requested.emit("special_burst")
+			_emit_offensive_special_audio()
 			return
 		elif input_buf.is_defensive_special_pressed():
 			def_special_connected = false
 			is_vulnerable = false # ROM 0x00ADB6: invulnerable during defensive special
 			_start_move("defensive_special", State.DEF_SPECIAL)
-			sfx_requested.emit("special_burst")
+			_emit_defensive_special_audio()
 			return
 
 	# 4. Check Jump (C) (@rom 0x00BDB0: 5-frame squat with anim 0x04)
@@ -303,8 +302,7 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 	if input_buf.is_just_pressed(InputBuffer.BIT_B):
 		if state == State.DASH and dash_vx > 0.0 and held_weapon_slug == "":
 			_start_move("blitz_attack", State.BLITZ)
-			voice_requested.emit("pcm_20")
-			sfx_requested.emit("blitz_whoosh")
+			_emit_blitz_audio()
 			return
 		if held_weapon_slug != "":
 			_start_weapon_attack(enemies)
@@ -381,7 +379,7 @@ func _step_jump_air(z_min: float, z_max: float, cam_min_x: float, cam_max_x: flo
 	step_animation()
 
 	if pos_y <= 0.0:
-		# @rom 0x00C1EC..0x00C254: Enter 3-frame 0x1E landing squat
+		# @rom 0x00C1EC..0x00C254: Enter 3-frame 0x1E landing squat + 0x0422 landing thud (@rom 0x00C1FE)
 		pos_y = 0.0
 		vel_x = 0.0
 		vel_y = 0.0
@@ -392,6 +390,7 @@ func _step_jump_air(z_min: float, z_max: float, cam_min_x: float, cam_max_x: flo
 		state = State.JUMP_LAND
 		state_timer = 3
 		play_anim(ANIM_SQUAT_DASH, false, true)
+		sfx_requested.emit("jump_land")
 
 
 func _start_combo_attack() -> void:
@@ -435,7 +434,50 @@ func _start_weapon_attack(enemies: Array = []) -> void:
 		"katana": key = "weapon_katana_swing"
 		"kunai": key = "weapon_kunai_stab"
 	_start_move(key, State.ATTACK)
-	sfx_requested.emit("knife_slash" if held_weapon_slug in ["knife", "katana", "kunai"] else "punch_swing")
+	# @rom 0x00BFD0 (0x0423 pipe/katana heavy swing) vs @rom 0x00BD50 (0x0424 knife/kunai slash)
+	sfx_requested.emit("pipe_swing" if held_weapon_slug in ["pipe", "katana"] else "knife_slash")
+
+
+func _emit_defensive_special_audio() -> void:
+	# @rom 0x00AE0E: per-hero Defensive Special SFX (Max=0x0431, Axel=0x0430, Blaze=0x0432, Skate=0x0433)
+	sfx_requested.emit("special_def_" + char_slug)
+
+
+func _emit_offensive_special_audio() -> void:
+	# @rom 0x00AE3E..0x00AE7C: per-hero Offensive Special Z80 PCM voice callout + YM2612 SFX
+	match char_slug:
+		"max":
+			voice_requested.emit("voice_max_thunder_tackle")
+			sfx_requested.emit("blitz_whoosh")
+		"axel":
+			voice_requested.emit("voice_axel_grand_upper")
+			sfx_requested.emit("special_def_axel")
+		"blaze":
+			voice_requested.emit("voice_blaze_hishou")
+			sfx_requested.emit("special_def_blaze")
+		"skate":
+			voice_requested.emit("voice_skate_inline_rush")
+			sfx_requested.emit("skate_dash")
+		_:
+			sfx_requested.emit("special_def_axel")
+
+
+func _emit_blitz_audio() -> void:
+	# @rom 0x00BE5C..0x00BEA0: per-hero Blitz (→→B) Z80 PCM voice callout + YM2612 SFX
+	match char_slug:
+		"max":
+			sfx_requested.emit("blitz_whoosh")
+		"axel":
+			voice_requested.emit("voice_axel_grand_upper")
+			sfx_requested.emit("punch_swing")
+		"blaze":
+			voice_requested.emit("voice_blaze_kikou_shou")
+			sfx_requested.emit("punch_swing")
+		"skate":
+			sfx_requested.emit("skate_dash")
+			sfx_requested.emit("jump_whoosh")
+		_:
+			sfx_requested.emit("blitz_whoosh")
 
 
 func _select_move_data(move_key: String) -> void:
@@ -463,7 +505,7 @@ func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x:
 		combo_queued = false
 		combo_stage = 0
 		_start_move("defensive_special", State.DEF_SPECIAL)
-		sfx_requested.emit("special_burst")
+		_emit_defensive_special_audio()
 		return
 
 	# @rom 0x00C468..0x00C4B6: NEVER auto-chain into next jab without passing through IDLE!
@@ -571,14 +613,14 @@ func _step_grab_state(_enemies: Array, cam_min_x: float = 0.0, cam_max_x: float 
 			if h_sp != 0:
 				facing = h_sp
 			_start_move("offensive_special", State.OFF_SPECIAL)
-			sfx_requested.emit("special_burst")
+			_emit_offensive_special_audio()
 			return
 		elif input_buf.is_defensive_special_pressed():
 			_release_grab_cleanly()
 			def_special_connected = false
 			is_vulnerable = false
 			_start_move("defensive_special", State.DEF_SPECIAL)
-			sfx_requested.emit("special_burst")
+			_emit_defensive_special_audio()
 			return
 
 	# @rom 0x00CA44..0x00CB34 & 0x00CD00..0x00CD24:
@@ -683,6 +725,9 @@ func _start_grab_pummel(anim_id: int, dmg: int, is_finisher: bool, hit_frame: in
 		for fr in _anim_map[anim_id].get("frames", []):
 			dur_sum += maxi(1, int(fr.get("duration", 6)))
 	state_timer = clampi(dur_sum, 8, 34)
+	if char_slug == "skate" and anim_id == RomProvenance.HERO_ANIM_GRAB_KNEE:
+		# @rom 0x00CB06: Skate Migraine yell (0x022B)
+		voice_requested.emit("voice_skate_headbutt")
 	sfx_requested.emit("punch_swing")
 
 
@@ -749,7 +794,9 @@ func _step_vault_state(cam_min_x: float, cam_max_x: float) -> void:
 		state = State.THROW
 		state_timer = 20
 		play_anim(RomProvenance.HERO_ANIM_MAX_ATOMIC_DROP, false, true)
-		sfx_requested.emit("hit_knockdown")
+		# @rom 0x00D040: Skate mid-vault slam yell (0x022C) + body slam thud (0x0426)
+		voice_requested.emit("voice_skate_vault_slam")
+		sfx_requested.emit("body_slam")
 		return
 
 	step_animation()
@@ -815,7 +862,9 @@ func _step_max_grab_jump_state(cam_min_x: float, cam_max_x: float) -> void:
 			grab_cooldown = 16
 			state = State.THROW
 			state_timer = 14
-			sfx_requested.emit("hit_knockdown")
+			# @rom 0x00CF1A: Max slam yell (0x0215) + body slam thud (0x0426)
+			voice_requested.emit("voice_throw_max")
+			sfx_requested.emit("body_slam")
 		else:
 			_release_grab_cleanly()
 
@@ -845,6 +894,8 @@ func _begin_rom_throw(is_back: bool, cam_min_x: float, cam_max_x: float) -> void
 	play_anim(throw_anim, false, true)
 	state_timer = maxi(20, int(traj.get("total_frames", 50)))
 	_apply_throw_frame_attachment(cam_min_x, cam_max_x)
+	# @rom 0x00CDAA: per-hero throw yell (Max=0x0215, Axel=0x0206, Blaze=0x0227, Skate=0x0207)
+	voice_requested.emit("voice_throw_" + char_slug)
 	sfx_requested.emit("punch_swing")
 
 
@@ -882,7 +933,8 @@ func _release_thrown_enemy() -> void:
 			grabbed_enemy.facing = -facing
 		grabbed_enemy.launch_from_throw(dmg, lvx, lvy, col_dmg)
 		grabbed_enemy = null
-		sfx_requested.emit("hit_knockdown")
+		# @rom 0x00C352: Back suplex pavement slam uses 0x0426 body_slam; front throw uses knockdown impact
+		sfx_requested.emit("body_slam" if _is_back_throw else "hit_knockdown")
 		# @rom 0x00C9D2..0x00CA1E: Axel hops backward off German Suplex impact!
 		if _is_back_throw and char_slug == "axel":
 			_throw_hop_active = true
@@ -983,7 +1035,10 @@ func take_hit(damage: int, knockdown: bool, attacker_x: float, is_coop_ff: bool 
 		vel_y = float(res["launch_vy"])
 		vel_x = (3.0 if hp <= 0 else 2.0) * float(res["push_dir"])
 		play_anim(ANIM_KNOCKDOWN, false, true)
-		sfx_requested.emit("ko_fall" if hp <= 0 else "hit_knockdown")
+		if hp <= 0:
+			# @rom 0x00BC78: per-hero Z80 PCM KO scream (Max=0x0223, Axel=0x0234, Blaze=0x0217, Skate=0x0218)
+			voice_requested.emit("voice_ko_" + char_slug)
+		sfx_requested.emit("hit_knockdown")
 	else:
 		state = State.HITSTUN
 		state_timer = int(res["hitstun_frames"])

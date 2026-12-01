@@ -286,6 +286,8 @@ func _on_player_weapon_thrown(player: PlayerFighter, wslug: String, x: float, y:
 
 
 func _on_player_weapon_dropped(wslug: String, drops_left: int, x: float, z: float) -> void:
+	# @rom 0x004CA6: weapon clattering onto street emits 0x042F
+	sound_driver.play_sfx("weapon_drop")
 	var fbounds := _get_floor_z_bounds_at_x(x)
 	_spawn_pickup(wslug, true, 16, clampf(x, camera_x + 16.0, camera_x + 304.0), clampf(z, fbounds.x, fbounds.y), drops_left)
 
@@ -445,7 +447,13 @@ func step_simulation_frame() -> void:
 		var collected := false
 		for p in players:
 			if p is PlayerFighter and p.hp > 0 and item.try_collect(p, session, true):
-				sound_driver.play_sfx("pickup_food" if not item.is_weapon else "pickup_item")
+				# @rom 0x001BEE (0x0428 1UP), 0x004AA0 (0x0429 weapon/treasure), 0x004B02 (0x0427 food)
+				if item.item_slug == "extra_life":
+					sound_driver.play_sfx("extra_life_1up")
+				elif item.is_weapon or item.item_slug in ["money_bag", "gold_bar"]:
+					sound_driver.play_sfx("pickup_item")
+				else:
+					sound_driver.play_sfx("pickup_food")
 				collected = true
 				break
 		if not collected:
@@ -718,7 +726,8 @@ func _resolve_all_combat(players: Array) -> void:
 				if is_instance_valid(other) and other.hp > 0 and other.state != EnemyFighter.State.THROWN:
 					if absf(en.pos_z - other.pos_z) <= 12.0 and absf(en.pos_x - other.pos_x) <= 22.0:
 						if other.take_hit(en.thrown_collateral_dmg, true, en.pos_x):
-							sound_driver.play_sfx("heavy_knockdown")
+							# @rom 0x0051F6: thrown enemy bowling into bystander emits 0x0425
+							sound_driver.play_sfx("thrown_body_hit")
 							_spawn_fx(other.pos_x, 32.0, other.pos_z, true)
 
 		var ehb: Dictionary = en.get_active_hitbox()

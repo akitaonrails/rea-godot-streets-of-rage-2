@@ -158,3 +158,67 @@ func test_exact_rom_props_and_placed_enemies_stage1() -> bool:
 			tier_ok = false
 	sc.free()
 	return prop_ok and no_fake_knife and has_secret_1up and has_placed and tier_ok
+
+
+func test_per_hero_special_and_blitz_audio_routing() -> bool:
+	var sd := SoundDriver.new()
+	add_child(sd)
+	sd._ensure_initialized()
+	var required_sfx := [
+		"special_def_axel", "special_def_max", "special_def_blaze", "special_def_skate",
+		"punch_hit", "heavy_knockdown", "weapon_drop", "blitz_whoosh", "skate_dash",
+		"pipe_swing", "jump_land", "body_slam", "thrown_body_hit", "fire_breath",
+		"menu_cursor", "menu_confirm",
+	]
+	for slug in required_sfx:
+		if not sd._sfx_by_slug.has(slug):
+			printerr("Missing SFX slug in SoundDriver: %s" % slug)
+			sd.free()
+			return false
+		var st := sd._load_stream("res://" + String(sd._sfx_by_slug[slug]["file"]))
+		if st == null:
+			printerr("Failed to load AudioStreamWAV for SFX: %s" % slug)
+			sd.free()
+			return false
+
+	var expected_off_voice := {
+		"axel": "voice_axel_grand_upper",
+		"max": "voice_max_thunder_tackle",
+		"blaze": "voice_blaze_hishou",
+		"skate": "voice_skate_inline_rush",
+	}
+	for hero: String in ["axel", "max", "blaze", "skate"]:
+		var vid: String = String(expected_off_voice[hero])
+		if not sd._voice_by_id.has(vid) or sd._load_stream("res://" + String(sd._voice_by_id[vid]["file"])) == null:
+			printerr("Missing or unloadable hero voice: %s" % vid)
+			sd.free()
+			return false
+
+		var p := PlayerFighter.new()
+		add_child(p)
+		p.init_character(1, hero)
+		var got_sfx: Array[String] = []
+		var got_voices: Array[String] = []
+		p.sfx_requested.connect(func(s: String) -> void: got_sfx.append(s))
+		p.voice_requested.connect(func(v: String) -> void: got_voices.append(v))
+
+		# Defensive Special (A) -> exact per-hero special_def_<hero> (@rom 0x00AE0E)
+		p.step_player(InputBuffer.BIT_A, 136.0, 212.0, 0.0, 320.0, [])
+		var def_ok: bool = (got_sfx.size() == 1 and got_sfx[0] == "special_def_" + hero)
+
+		# Reset to IDLE and trigger Offensive Special (RIGHT + A) -> exact voice + SFX (@rom 0x00AE3E..0x00AE7C)
+		p.state = PlayerFighter.State.IDLE
+		p.hp = p.max_hp
+		got_sfx.clear()
+		got_voices.clear()
+		p.step_player(0, 136.0, 212.0, 0.0, 320.0, [])
+		p.step_player(InputBuffer.BIT_RIGHT | InputBuffer.BIT_A, 136.0, 212.0, 0.0, 320.0, [])
+		var off_ok: bool = (got_voices.size() == 1 and got_voices[0] == vid and not got_sfx.is_empty())
+		p.free()
+		if not (def_ok and off_ok):
+			printerr("Hero special audio mismatch for %s: def_ok=%s off_ok=%s sfx=%s voices=%s" % [hero, def_ok, off_ok, got_sfx, got_voices])
+			sd.free()
+			return false
+
+	sd.free()
+	return true
