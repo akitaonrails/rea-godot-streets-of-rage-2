@@ -1,0 +1,10 @@
+# Skate: walk right 16f (1.625 px/f), double-tap RIGHT dash 20f, stop 8f, jump + air arc + 3f landing squat
+8   0x0000
+16  0x0080
+6   0x0000
+4   0x0080
+3   0x0000
+20  0x0080
+8   0x0000
+4   0x0100
+48  0x0000

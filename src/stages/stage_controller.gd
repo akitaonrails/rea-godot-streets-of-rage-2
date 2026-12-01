@@ -166,16 +166,17 @@ func load_stage_area(stg: int, area: int) -> void:
 		if int(rec.get("trigger_type", 0)) != 3:
 			next_wave_queue.append(rec)
 
-	# Spawn Players (@rom WRAM $FFEF20 = 72.50 px, $FFEF24 = 216.0 px on area start)
+	# Spawn Players (@rom 0x008496 walk-in from x=-40.0 until pos_x >= 72.0 -> 72.0 Max, 72.5 Axel/Blaze, 72.125 Skate)
 	var init_z_p1 := 176.0 if session.is_duel_mode else clampf(216.0, z_min, z_max)
 	var init_z_p2 := 176.0 if session.is_duel_mode else clampf(192.0, z_min, z_max)
 	p1 = PlayerFighter.new()
 	p1.name = "Player1"
-	p1.pos_x = 90.0 if session.is_duel_mode else 72.5
 	p1.pos_z = init_z_p1
 	p1.facing = 1
 	p1.is_duel_mode = session.is_duel_mode
 	p1.init_character(1, session.p1_char)
+	p1.pos_x = 90.0 if session.is_duel_mode else (-40.0 + ceilf(112.0 / maxf(0.25, p1.walk_vx)) * p1.walk_vx)
+	p1.sync_transform_to_screen()
 	p1.sfx_requested.connect(func(s: String) -> void: sound_driver.play_sfx(s))
 	p1.voice_requested.connect(func(v: String) -> void: sound_driver.play_voice(v))
 	p1.weapon_thrown.connect(_on_player_weapon_thrown)

@@ -1,0 +1,8 @@
+# Blaze: walk right 20f (1.50 px/f), idle 6f, jump + full air arc + 3f landing squat, walk left 12f
+8   0x0000
+20  0x0080
+6   0x0000
+4   0x0100
+46  0x0000
+12  0x0040
+6   0x0000

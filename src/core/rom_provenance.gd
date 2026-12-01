@@ -50,7 +50,7 @@ const VDP_Z_OVERLAY: int = 1850               # Stage 1 Area 1 Bar light cones &
 # ==============================================================================
 const HERO_ANIM_IDLE: int = 0x00
 const HERO_ANIM_WALK: int = 0x02
-const HERO_ANIM_VICTORY: int = 0x04
+const HERO_ANIM_JUMP: int = 0x04              # @rom 0x00BDB0 / WRAM $FFEF0E=0x04 (3f Max/Axel/Blaze, 12f Skate somersault)
 const HERO_ANIM_VAULT: int = 0x06
 const HERO_ANIM_GRAB_FRONT: int = 0x08
 const HERO_ANIM_GRAB_BACK: int = 0x0A
@@ -59,8 +59,8 @@ const HERO_ANIM_KNOCKDOWN: int = 0x14
 const HERO_ANIM_LYING: int = 0x16
 const HERO_ANIM_WAKEUP: int = 0x18
 const HERO_ANIM_PICKUP: int = 0x1C
-const HERO_ANIM_SQUAT_DASH: int = 0x1E
-const HERO_ANIM_JUMP: int = 0x22
+const HERO_ANIM_SQUAT_DASH: int = 0x1E        # @rom 0x00C1F8 3-frame landing squat & Skate dash
+const HERO_ANIM_VICTORY: int = 0x22
 const HERO_ANIM_THROW_FRONT: int = 0x26
 const HERO_ANIM_THROW_BACK: int = 0x28
 const HERO_ANIM_GRAB_KNEE: int = 0x4E

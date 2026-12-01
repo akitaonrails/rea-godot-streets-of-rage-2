@@ -10,6 +10,7 @@ enum State {
 	DASH,
 	JUMP_SQUAT,
 	JUMP_AIR,
+	JUMP_LAND,
 	ATTACK,
 	BLITZ,
 	DEF_SPECIAL,
@@ -24,6 +25,10 @@ enum State {
 	LYING,
 	KO,
 }
+
+# @rom 0x00561A (Front Grab) & 0x005692 (Back Grab) exact per-hero snap distances in pixels
+const FRONT_GRAB_SNAP_PX: Dictionary = {"max": 32.0, "axel": 40.0, "blaze": 32.0, "skate": 24.0}
+const BACK_GRAB_SNAP_PX: Dictionary = {"max": 24.0, "axel": 16.0, "blaze": 16.0, "skate": 24.0}
 
 var player_index: int = 1 # 1 or 2
 var char_slug: String = "axel"
@@ -152,21 +157,29 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 		State.IDLE, State.WALK, State.DASH:
 			_step_ground_neutral(z_min, z_max, cam_min_x, cam_max_x, enemies)
 		State.JUMP_SQUAT:
+			step_animation()
 			state_timer -= 1
 			if state_timer <= 0:
 				state = State.JUMP_AIR
 				vel_y = jump_vy0
 				air_attack_used = false
-				play_anim(ANIM_JUMP, false, true)
 				sfx_requested.emit("jump_whoosh")
 		State.JUMP_AIR:
 			_step_jump_air(z_min, z_max, cam_min_x, cam_max_x)
+		State.JUMP_LAND:
+			# @rom 0x00C1EC..0x00C254: 3-frame landing recovery squat (0x1E) before returning to IDLE
+			step_animation()
+			state_timer -= 1
+			if state_timer <= 0:
+				state = State.IDLE
+				play_anim(ANIM_IDLE, true, true)
 		State.ATTACK, State.BLITZ, State.DEF_SPECIAL, State.OFF_SPECIAL, State.BACK_ATTACK:
 			_step_attack_state(z_min, z_max, cam_min_x, cam_max_x)
 		State.GRAB_FRONT, State.GRAB_BACK:
 			_step_grab_state(enemies)
 		State.VAULT:
-			is_vulnerable = false # Full i-frames during grab-vault so you can safely escape crowds!
+			# @rom 0x00CF68..0x00D01E: Full i-frames during vault; flips facing and transitions between Front & Back Grab
+			is_vulnerable = false
 			state_timer -= 1
 			var vt := clampf(1.0 - float(state_timer) / 14.0, 0.0, 1.0)
 			pos_x = clampf(lerpf(_vault_start_x, _vault_end_x, vt), cam_min_x, cam_max_x)
@@ -176,9 +189,15 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 				pos_y = 0.0
 				facing = -facing
 				grab_away_frames = 0
-				state = State.GRAB_BACK
-				state_timer = 120
-				play_anim(ANIM_GRAB_BACK, true, true)
+				if grabbed_enemy != null and is_instance_valid(grabbed_enemy) and grabbed_enemy.hp > 0:
+					var same_dir: bool = (grabbed_enemy.facing == facing)
+					state = State.GRAB_BACK if same_dir else State.GRAB_FRONT
+					state_timer = 120
+					var snap_d: float = float(BACK_GRAB_SNAP_PX.get(char_slug, 16.0)) if same_dir else float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
+					pos_x = clampf(grabbed_enemy.pos_x - float(facing) * snap_d, cam_min_x, cam_max_x)
+					play_anim(ANIM_GRAB_BACK if same_dir else ANIM_GRAB_FRONT, true, true)
+				else:
+					_release_grab_cleanly()
 		State.THROW:
 			step_animation()
 			state_timer -= 1
@@ -268,21 +287,20 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 			sfx_requested.emit("special_burst")
 			return
 
-	# 4. Check Jump (C)
+	# 4. Check Jump (C) (@rom 0x00BDB0: 5-frame squat with anim 0x04)
 	if input_buf.is_just_pressed(InputBuffer.BIT_C):
 		var was_dashing := (state == State.DASH)
 		state = State.JUMP_SQUAT
-		state_timer = 4 # ROM 0x00BDB0 4-frame pre-jump squat
+		state_timer = 4 # 5 total squat ticks (frame of press + 4 countdown ticks)
 		var cur_spd := dash_vx if (was_dashing and dash_vx > 0.0) else walk_vx
 		vel_x = float(input_buf.get_horizontal_axis()) * cur_spd
 		vel_z = 0.0
-		play_anim(ANIM_SQUAT_DASH, false, true)
+		play_anim(ANIM_JUMP, false, true)
 		return
 
 	# 5. Check Attack / Dash Attack / Weapon Swing or Throw (B)
 	if input_buf.is_just_pressed(InputBuffer.BIT_B):
 		if state == State.DASH and dash_vx > 0.0 and held_weapon_slug == "":
-			# Skate pressing Attack while rollerblade-dashing immediately triggers Blitz!
 			_start_move("blitz_attack", State.BLITZ)
 			voice_requested.emit("pcm_20")
 			sfx_requested.emit("blitz_whoosh")
@@ -293,12 +311,22 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 			_start_combo_attack()
 		return
 
-	# 6. Movement (D-pad + Skate's continuous rollerblade dash →→ hold!)
+	# 6. Movement & Turn-around (@rom 0x00C054..0x00C0AE: turning resets combo stage & window!)
 	var hx := input_buf.get_horizontal_axis()
 	var vz := input_buf.get_vertical_axis()
 	var dash_dir := input_buf.get_double_tap_held_dir()
 	if hx != 0:
+		if hx != facing:
+			combo_stage = 0
+			combo_window_timer = 0
 		facing = hx
+
+	# @rom 0x00C06C / 0x00C09A: short post-jab stationary window ($9e) prevents drifting mid-combo while keeping turn/jump/special instant!
+	if combo_window_timer > 0 and dash_dir == 0:
+		state = State.IDLE
+		play_anim(ANIM_IDLE, true, false)
+		step_animation()
+		return
 
 	if dash_vx > 0.0 and dash_dir != 0 and hx == dash_dir:
 		state = State.DASH
@@ -313,13 +341,14 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 		play_anim(ANIM_WALK, true, false)
 		step_animation()
 
-		# Auto-grab check when walking empty-handed into contact with a standing enemy (ROM front grab)
+		# @rom 0x0052B4..0x005418: Auto-grab check on contact with non-invulnerable grounded enemy
 		if grab_cooldown <= 0 and held_weapon_slug == "":
 			for en in enemies:
-				if en != null and is_instance_valid(en) and en.has_method("can_be_grabbed") and en.can_be_grabbed():
+				if en != null and is_instance_valid(en) and en.invuln_frames == 0 and en.has_method("can_be_grabbed") and en.can_be_grabbed():
 					var dx_en: float = en.pos_x - pos_x
 					var dz_en: float = absf(en.pos_z - pos_z)
-					if dz_en <= 11.0 and absf(dx_en) <= 20.0 and (absf(dx_en) <= 10.0 or signf(dx_en) == float(facing)):
+					var z_tol_sum: float = hurt_z_tol + float(en.hurt_z_tol)
+					if dz_en <= maxf(10.0, z_tol_sum) and absf(dx_en) <= maxf(19.0, float(en.hurt_half_w) + 5.0) and (absf(dx_en) <= 8.0 or signf(dx_en) == float(facing)):
 						if absf(dx_en) > 1.0:
 							facing = 1 if dx_en >= 0.0 else -1
 						_enter_front_grab(en, cam_min_x, cam_max_x)
@@ -331,7 +360,7 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 
 
 func _step_jump_air(z_min: float, z_max: float, cam_min_x: float, cam_max_x: float) -> void:
-	# ROM 0x00BDB0: Mid-air horizontal accel ±0.25 px/f² clamped to ±2.0 px/f
+	# @rom 0x00C1BA..0x00C1E2: Mid-air horizontal accel ±0.25 px/f² clamped to ±2.0 px/f
 	var hx := input_buf.get_horizontal_axis()
 	if hx != 0:
 		vel_x = clampf(vel_x + float(hx) * 0.25, -2.0, 2.0)
@@ -349,6 +378,7 @@ func _step_jump_air(z_min: float, z_max: float, cam_min_x: float, cam_max_x: flo
 	step_animation()
 
 	if pos_y <= 0.0:
+		# @rom 0x00C1EC..0x00C254: Enter 3-frame 0x1E landing squat
 		pos_y = 0.0
 		vel_x = 0.0
 		vel_y = 0.0
@@ -356,8 +386,9 @@ func _step_jump_air(z_min: float, z_max: float, cam_min_x: float, cam_max_x: flo
 		current_move_key = ""
 		current_move_data = {}
 		hit_targets_this_swing.clear()
-		state = State.IDLE
-		play_anim(0x00, true, true)
+		state = State.JUMP_LAND
+		state_timer = 3
+		play_anim(ANIM_SQUAT_DASH, false, true)
 
 
 func _start_combo_attack() -> void:
@@ -390,7 +421,8 @@ func _start_weapon_attack(enemies: Array = []) -> void:
 		var wslug := held_weapon_slug
 		held_weapon_slug = ""
 		_start_move("weapon_throw_knife" if wslug in ["knife", "kunai"] else "weapon_throw_heavy", State.ATTACK)
-		weapon_thrown.emit(self, wslug, pos_x + float(facing) * 16.0, pos_y + 44.0, pos_z, facing)
+		# @rom 0x00C6C6..0x00C6E0: spawn_dx = ±36..60 px, spawn_y = 52.0 px (-$34)
+		weapon_thrown.emit(self, wslug, pos_x + float(facing) * 36.0, pos_y + 52.0, pos_z, facing)
 		sfx_requested.emit("knife_slash")
 		return
 
@@ -431,12 +463,11 @@ func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x:
 		sfx_requested.emit("special_burst")
 		return
 
-	# Allow queuing next combo hit only if player is NOT holding opposite direction to turn around
+	# @rom 0x00C468..0x00C4B6: NEVER auto-chain into next jab without passing through IDLE!
+	# Returning to IDLE after every swing guarantees instant turn-around, B+C back-attack, jump, or special.
 	var hx_atk := input_buf.get_horizontal_axis()
 	if state == State.ATTACK and hx_atk == -facing:
 		combo_queued = false
-	elif state == State.ATTACK and not current_move_key.begins_with("weapon_") and current_move_key != "combo_4_finisher" and input_buf.is_just_pressed(InputBuffer.BIT_B):
-		combo_queued = true
 
 	# Forward momentum during Blitz & Offensive Special
 	if state == State.BLITZ:
@@ -447,7 +478,6 @@ func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x:
 	step_animation()
 	state_timer -= 1
 	if state_timer <= 0 or anim_finished:
-		# Apply exact ROM Special HP cost rules upon completion
 		if state == State.DEF_SPECIAL and def_special_connected:
 			hp = maxi(1, hp - 8)
 		elif state == State.OFF_SPECIAL:
@@ -460,18 +490,15 @@ func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x:
 		current_move_key = ""
 		current_move_data = {}
 		hit_targets_this_swing.clear()
+		combo_queued = false
 
-		if was_attack and had_hit and not was_finisher:
+		if was_attack and had_hit and not was_finisher and hx_atk != -facing:
 			combo_stage = (combo_stage + 1) % 4
-			combo_window_timer = 14 # ROM combo chain window
-			if combo_queued and combo_stage > 0 and hx_atk != -facing:
-				_start_combo_attack()
-				return
+			combo_window_timer = 8 # @rom 0x00C024: $9e(a2) short stationary chain window
 		elif was_attack:
 			combo_stage = 0
 			combo_window_timer = 0
 
-		# Immediately allow turning around if player was holding opposite direction!
 		if hx_atk != 0:
 			facing = hx_atk
 		state = State.IDLE
@@ -483,9 +510,10 @@ func _enter_front_grab(enemy: Node, cam_min_x: float = 0.0, cam_max_x: float = 9
 	grab_hits_done = 0
 	grab_away_frames = 0
 	state = State.GRAB_FRONT
-	state_timer = 140
-	# Keep the enemy planted in place and smoothly anchor the player at 20px distance (no weird teleport!)
-	pos_x = clampf(enemy.pos_x - float(facing) * 20.0, cam_min_x, cam_max_x)
+	state_timer = 120 # @rom grab hold auto-breakout timer (never trapped indefinitely)
+	# @rom 0x00561A exact per-hero Front Grab snap distance (Max=32, Axel=40, Blaze=32, Skate=24)
+	var snap_dx := float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
+	pos_x = clampf(floorf(enemy.pos_x) - float(facing) * snap_dx + fposmod(pos_x, 1.0), cam_min_x, cam_max_x)
 	pos_z = enemy.pos_z
 	enemy.facing = -facing
 	enemy.set_grabbed(self, true)
@@ -497,13 +525,13 @@ func _release_grab_cleanly() -> void:
 		grabbed_enemy.release_grab()
 	grabbed_enemy = null
 	grab_away_frames = 0
-	grab_cooldown = 24 # Prevent instant re-grab on the next frame!
+	grab_cooldown = 24
 	state = State.IDLE
 	play_anim(ANIM_IDLE, true, true)
 
 
 func _step_grab_state(_enemies: Array) -> void:
-	if grabbed_enemy == null or not is_instance_valid(grabbed_enemy) or grabbed_enemy.hp <= 0:
+	if grabbed_enemy == null or not is_instance_valid(grabbed_enemy) or grabbed_enemy.hp <= 0 or grabbed_enemy.state != EnemyFighter.State.GRABBED:
 		_release_grab_cleanly()
 		return
 
@@ -512,52 +540,51 @@ func _step_grab_state(_enemies: Array) -> void:
 		_release_grab_cleanly()
 		return
 
-	# Emergency Defensive Special (A) breaks out of grab immediately with invulnerability!
-	if hp > 8 and input_buf.is_defensive_special_pressed():
-		_release_grab_cleanly()
-		def_special_connected = false
-		is_vulnerable = false
-		_start_move("defensive_special", State.DEF_SPECIAL)
-		sfx_requested.emit("special_burst")
-		return
+	# @rom 0x00CBC8..0x00CC46 & 0x00CC5A..0x00CC94: BOTH Offensive (→+A) and Defensive (A) Specials break out of grabs!
+	if hp > 8:
+		if state == State.GRAB_FRONT and input_buf.is_offensive_special_pressed():
+			var h_sp := input_buf.get_horizontal_axis()
+			_release_grab_cleanly()
+			if h_sp != 0:
+				facing = h_sp
+			_start_move("offensive_special", State.OFF_SPECIAL)
+			sfx_requested.emit("special_burst")
+			return
+		elif input_buf.is_defensive_special_pressed():
+			_release_grab_cleanly()
+			def_special_connected = false
+			is_vulnerable = false
+			_start_move("defensive_special", State.DEF_SPECIAL)
+			sfx_requested.emit("special_burst")
+			return
 
-	# Crisp walk-away release (just ~4 frames holding away or ~5 frames up/down — never trapped!)
+	# @rom 0x00CA4E..0x00CA58: Walk-away release (holding opposite direction or vertical escape)
 	var hx_away := input_buf.get_horizontal_axis()
 	var vz_away := input_buf.get_vertical_axis()
-	if hx_away == -facing:
-		grab_away_frames += 2
-	elif vz_away != 0:
+	if hx_away == -facing or vz_away != 0:
 		grab_away_frames += 2
 	else:
-		grab_away_frames = maxi(0, grab_away_frames - 1)
+		grab_away_frames = 0
 	if grab_away_frames >= 8:
 		_release_grab_cleanly()
 		return
 
-	# Keep grabbed enemy anchored relative to player without teleporting across screen
-	var grab_dist := 18.0 if state == State.GRAB_BACK else 20.0
+	# Keep grabbed enemy anchored at exact ROM 0x00561A / 0x005692 snap distance
+	var grab_dist := float(BACK_GRAB_SNAP_PX.get(char_slug, 16.0)) if state == State.GRAB_BACK else float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
 	grabbed_enemy.pos_x = pos_x + float(facing) * grab_dist
 	grabbed_enemy.pos_z = pos_z
 
-	# Jump (C): from front-grab -> smooth vault over to back-grab; from back-grab -> clean jump release!
+	# @rom 0x00CB58 & 0x00CF68: Jump (C) vaults over enemy from BOTH Front Grab and Back Grab (zero direction required!)
 	if input_buf.is_just_pressed(InputBuffer.BIT_C):
-		if state == State.GRAB_FRONT:
-			_vault_start_x = pos_x
-			_vault_end_x = grabbed_enemy.pos_x + float(facing) * 18.0
-			state = State.VAULT
-			state_timer = 14
-			play_anim(ANIM_VAULT, false, true)
-			sfx_requested.emit("jump_whoosh")
-			return
-		else:
-			_release_grab_cleanly()
-			state = State.JUMP_AIR
-			vel_y = jump_vy0
-			vel_x = -float(facing) * walk_vx
-			air_attack_used = false
-			play_anim(ANIM_JUMP, false, true)
-			sfx_requested.emit("jump_whoosh")
-			return
+		var next_back := (state == State.GRAB_FRONT)
+		var target_snap := float(BACK_GRAB_SNAP_PX.get(char_slug, 16.0)) if next_back else float(FRONT_GRAB_SNAP_PX.get(char_slug, 32.0))
+		_vault_start_x = pos_x
+		_vault_end_x = grabbed_enemy.pos_x + float(facing) * target_snap
+		state = State.VAULT
+		state_timer = 14
+		play_anim(ANIM_VAULT, false, true)
+		sfx_requested.emit("jump_whoosh")
+		return
 
 	if input_buf.is_just_pressed(InputBuffer.BIT_B):
 		var hx := input_buf.get_horizontal_axis()

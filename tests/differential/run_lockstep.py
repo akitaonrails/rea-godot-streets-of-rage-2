@@ -30,13 +30,29 @@ TRACE_MANIFEST: list[dict[str, Any]] = [
         "stage": 1,
         "area": 0,
         "char": "axel",
-        # Promoted to strict=True once M1 (spawn/camera quota) + M2 (5f/3f jump squat) land:
-        "strict": False,
-        "invariants": {
-            "walk_frame_start": 10,
-            "walk_frame_end": 33,
-            "jump_press_frame": 40,
-        },
+        "strict": True,
+        "strict_max_frame": 150,
+    },
+    {
+        "name": "blaze_walk_jump",
+        "stage": 1,
+        "area": 0,
+        "char": "blaze",
+        "strict": True,
+    },
+    {
+        "name": "max_walk_jump",
+        "stage": 1,
+        "area": 0,
+        "char": "max",
+        "strict": True,
+    },
+    {
+        "name": "skate_dash_jump",
+        "stage": 1,
+        "area": 0,
+        "char": "skate",
+        "strict": True,
     },
 ]
 
@@ -83,12 +99,19 @@ def run_godot_trace(entry: dict[str, Any]) -> pathlib.Path:
     return out_path
 
 
-def compare_strict(name: str, oracle_rows: list[dict[str, Any]], godot_rows: list[dict[str, Any]]) -> list[str]:
+def compare_strict(
+    name: str,
+    oracle_rows: list[dict[str, Any]],
+    godot_rows: list[dict[str, Any]],
+    max_frame: int | None = None,
+) -> list[str]:
     errors: list[str] = []
     if len(oracle_rows) != len(godot_rows):
         errors.append(f"{name}: frame count mismatch oracle={len(oracle_rows)} vs godot={len(godot_rows)}")
         return errors
-    for idx, (o, g) in enumerate(zip(oracle_rows, godot_rows)):
+    limit = min(len(oracle_rows), max_frame + 1) if max_frame is not None else len(oracle_rows)
+    for idx in range(limit):
+        o, g = oracle_rows[idx], godot_rows[idx]
         for k in ("cam_x", "cam_y"):
             if o[k] != g[k]:
                 errors.append(f"{name} frame {idx}: {k} oracle={o[k]} != godot={g[k]}")
@@ -147,9 +170,11 @@ def main() -> int:
         godot_rows = load_jsonl(godot_path)
 
         if args.strict_all or entry.get("strict", False):
-            errs = compare_strict(name, oracle_rows, godot_rows)
+            max_f = None if args.strict_all else entry.get("strict_max_frame")
+            errs = compare_strict(name, oracle_rows, godot_rows, max_frame=max_f)
             all_errors.extend(errs)
-            status = "PASS (strict)" if not errs else f"FAIL ({errs[0]})"
+            scope = f"0..{max_f}" if max_f is not None else f"0..{len(oracle_rows) - 1}"
+            status = f"PASS (strict frames {scope})" if not errs else f"FAIL ({errs[0]})"
             print(f"[lockstep] {name}: {status}")
         else:
             errs, diag = compare_invariants(name, entry.get("invariants", {}), oracle_rows, godot_rows)

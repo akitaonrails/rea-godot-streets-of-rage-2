@@ -427,7 +427,7 @@ int main(int argc, char **argv) {
         const char *seed_state_path = (argc >= 7) ? argv[6] : NULL;
         const uint8_t *wram = (const uint8_t *)p_retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
 
-        if (seed_state_path && seed_state_path[0] != '\0') {
+        if (seed_state_path && seed_state_path[0] != '\0' && strncmp(seed_state_path, "char:", 5) != 0) {
             void *sbuf = malloc(ssz);
             if (!load_file_bytes(seed_state_path, sbuf, ssz) || !p_retro_unserialize(sbuf, ssz)) {
                 fprintf(stderr, "Failed to load seed state %s\n", seed_state_path);
@@ -436,9 +436,18 @@ int main(int argc, char **argv) {
             }
             free(sbuf);
         } else {
-            /* Default deterministic boot into Round 1 Area 0 (1P Axel, post-banner) */
+            /* Deterministic boot into Round 1 Area 0 (axel / blaze / skate / max, post-banner) */
+            const char *cslug = (seed_state_path && strncmp(seed_state_path, "char:", 5) == 0) ? (seed_state_path + 5) : "axel";
             tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
             tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 90);
+            if (strcmp(cslug, "blaze") == 0) {
+                tap_btn(RETRO_DEVICE_ID_JOYPAD_RIGHT, 6, 20);
+            } else if (strcmp(cslug, "skate") == 0) {
+                tap_btn(RETRO_DEVICE_ID_JOYPAD_RIGHT, 6, 20);
+                tap_btn(RETRO_DEVICE_ID_JOYPAD_RIGHT, 6, 20);
+            } else if (strcmp(cslug, "max") == 0) {
+                tap_btn(RETRO_DEVICE_ID_JOYPAD_LEFT, 6, 20);
+            }
             tap_btn(RETRO_DEVICE_ID_JOYPAD_START, 6, 480);
         }
 

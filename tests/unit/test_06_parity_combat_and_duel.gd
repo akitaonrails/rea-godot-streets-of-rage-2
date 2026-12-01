@@ -93,12 +93,12 @@ func test_normal_jump_anim_and_enemy_grab_vault() -> bool:
 	p.pos_x = 100.0
 	p.pos_z = 172.0
 
-	# 1. Normal jump must use 0x1E (squat) -> 0x22 (jump), NOT 0x06 (vault)
+	# 1. Normal jump uses ROM 0x04 (jump squat + air arc) -> 0x1E (3f landing squat), NOT 0x06 (vault)
 	p.step_player(InputBuffer.BIT_C, 136.0, 212.0, 14.0, 306.0, [])
-	var squat_ok := (p.state == PlayerFighter.State.JUMP_SQUAT and p.current_anim_id == 0x1E)
+	var squat_ok := (p.state == PlayerFighter.State.JUMP_SQUAT and p.current_anim_id == 0x04)
 	for _i in range(5):
 		p.step_player(0, 136.0, 212.0, 14.0, 306.0, [])
-	var air_ok := (p.state == PlayerFighter.State.JUMP_AIR and p.current_anim_id == 0x22)
+	var air_ok := (p.state == PlayerFighter.State.JUMP_AIR and p.current_anim_id == 0x04)
 
 	# Land back on ground
 	for _i in range(45):
