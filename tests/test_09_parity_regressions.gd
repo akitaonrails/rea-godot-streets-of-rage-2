@@ -102,3 +102,23 @@ func test_select_skip_sub_level_advances_area() -> bool:
 	var a1 := gm.stage_controller.area_idx
 	gm.free()
 	return a0 == 0 and a1 == 1
+
+
+func test_weapon_grip_anchor_and_combo_turn_cancel() -> bool:
+	var p := PlayerFighter.new()
+	add_child(p)
+	p.init_character(1, "axel")
+	p.held_weapon_slug = "pipe"
+	p._update_weapon_sprite()
+	# Grip must be anchored at handle end (centered=false, offset=(-6,-4)), not floating centered across torso
+	var grip_ok := (not p._weapon_sprite.centered and p._weapon_sprite.offset == Vector2(-6.0, -4.0))
+	# Holding opposite direction during attack cancels combo_queued and turns player around cleanly
+	p.held_weapon_slug = ""
+	p.facing = 1
+	p._start_combo_attack()
+	p.combo_queued = true
+	p.state_timer = 1
+	p.step_player(InputBuffer.BIT_LEFT, 136.0, 212.0, 0.0, 320.0, [])
+	var turned_ok := (p.state == PlayerFighter.State.IDLE and p.facing == -1 and not p.combo_queued)
+	p.free()
+	return grip_ok and turned_ok

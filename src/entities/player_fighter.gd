@@ -113,15 +113,15 @@ func init_character(p_index: int, slug: String) -> void:
 	if _weapon_sprite == null:
 		_weapon_sprite = Sprite2D.new()
 		_weapon_sprite.name = "HeldWeaponSprite"
-		_weapon_sprite.centered = true
+		_weapon_sprite.centered = false
+		_weapon_sprite.offset = Vector2(-6.0, -4.0) # Anchor at handle/grip end so weapon extends outward from fist
 		_weapon_sprite.z_index = 2
 		_weapon_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_weapon_sprite.visible = false
 		add_child(_weapon_sprite)
 	state = State.IDLE
-	invuln_frames = 120 # ROM 0x00C452 spawn i-frames
+	invuln_frames = 120 # @rom 0x00C452 spawn i-frames
 	sync_transform_to_screen()
-	_update_weapon_sprite()
 	_update_weapon_sprite()
 
 
@@ -141,22 +141,47 @@ func _update_weapon_sprite() -> void:
 		return
 	_weapon_sprite.texture = tex
 	_weapon_sprite.visible = true
-	_weapon_sprite.flip_h = (facing < 0)
 	var f := float(facing)
+	# Mirror via scale.x so offset (-6, -4) ALWAYS stays at the grip/handle end in the hero's fist
+	_weapon_sprite.scale = Vector2(f, 1.0)
+	var hand_y_base := -42.0 if char_slug == "skate" else -50.0
 	if state == State.ATTACK and current_move_key.begins_with("weapon_"):
-		if anim_frame_idx == 0:
-			# Wind-up pose (raised behind/above shoulder)
-			_weapon_sprite.position = Vector2(f * 6.0, -pos_y - 54.0)
-			_weapon_sprite.rotation_degrees = -60.0 * f
+		if held_weapon_slug in ["knife", "kunai"]:
+			# Matched to ROM 0x54 knife stab frames (0-1: chamber, 2: full forward thrust, 3: retract)
+			match anim_frame_idx:
+				0, 1:
+					_weapon_sprite.position = Vector2(f * 12.0, -pos_y + hand_y_base)
+					_weapon_sprite.rotation_degrees = 0.0
+				2:
+					_weapon_sprite.position = Vector2(f * 24.0, -pos_y + hand_y_base - 2.0)
+					_weapon_sprite.rotation_degrees = 0.0
+				_:
+					_weapon_sprite.position = Vector2(f * 14.0, -pos_y + hand_y_base)
+					_weapon_sprite.rotation_degrees = 0.0
 		else:
-			# Active horizontal swing forward!
-			_weapon_sprite.position = Vector2(f * 26.0, -pos_y - 38.0)
-			_weapon_sprite.rotation_degrees = 10.0 * f
+			# Matched to ROM 0x56/0x5A pipe/katana swing frames (0: guard, 1: overhead, 2: forward smash, 3-4: low follow-through)
+			match anim_frame_idx:
+				0:
+					_weapon_sprite.position = Vector2(f * 10.0, -pos_y + hand_y_base)
+					_weapon_sprite.rotation_degrees = -52.0 * f
+				1:
+					_weapon_sprite.position = Vector2(f * -4.0, -pos_y + hand_y_base - 24.0)
+					_weapon_sprite.rotation_degrees = -135.0 * f
+				2:
+					_weapon_sprite.position = Vector2(f * 18.0, -pos_y + hand_y_base)
+					_weapon_sprite.rotation_degrees = 8.0 * f
+				3:
+					_weapon_sprite.position = Vector2(f * 16.0, -pos_y + hand_y_base + 16.0)
+					_weapon_sprite.rotation_degrees = 42.0 * f
+				_:
+					_weapon_sprite.position = Vector2(f * 12.0, -pos_y + hand_y_base + 18.0)
+					_weapon_sprite.rotation_degrees = 30.0 * f
 	else:
-		# Idle / Walk / Jump: visibly held in front hand
+		# Idle / Walk / Jump: gripped firmly in front fist, angled upward/forward (never floating over torso)
 		var bob := -2.0 if (state == State.WALK and (anim_frame_idx % 2 == 1)) else 0.0
-		_weapon_sprite.position = Vector2(f * 14.0, -pos_y - 34.0 + bob)
-		_weapon_sprite.rotation_degrees = -22.0 * f
+		_weapon_sprite.position = Vector2(f * 10.0, -pos_y + hand_y_base + bob)
+		var carry_angle := -15.0 if held_weapon_slug in ["knife", "kunai"] else -52.0
+		_weapon_sprite.rotation_degrees = carry_angle * f
 
 
 func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, cam_max_x: float, enemies: Array) -> void:
@@ -192,11 +217,13 @@ func step_player(input_mask: int, z_min: float, z_max: float, cam_min_x: float, 
 		State.GRAB_FRONT, State.GRAB_BACK:
 			_step_grab_state(enemies)
 		State.VAULT:
+			is_vulnerable = false # Full i-frames during grab-vault so you can safely escape crowds!
 			state_timer -= 1
 			var vt := clampf(1.0 - float(state_timer) / 14.0, 0.0, 1.0)
 			pos_x = clampf(lerpf(_vault_start_x, _vault_end_x, vt), cam_min_x, cam_max_x)
 			pos_y = sin(vt * PI) * 28.0
 			if state_timer <= 0:
+				is_vulnerable = true
 				pos_y = 0.0
 				facing = -facing
 				grab_away_frames = 0
@@ -337,13 +364,13 @@ func _step_ground_neutral(z_min: float, z_max: float, cam_min_x: float, cam_max_
 		play_anim(ANIM_WALK, true, false)
 		step_animation()
 
-		# Auto-grab check when walking empty-handed into a standing enemy (ROM front grab)
+		# Auto-grab check when walking empty-handed into contact with a standing enemy (ROM front grab)
 		if grab_cooldown <= 0 and held_weapon_slug == "":
 			for en in enemies:
 				if en != null and is_instance_valid(en) and en.has_method("can_be_grabbed") and en.can_be_grabbed():
 					var dx_en: float = en.pos_x - pos_x
 					var dz_en: float = absf(en.pos_z - pos_z)
-					if dz_en <= 12.0 and absf(dx_en) <= 24.0 and (absf(dx_en) <= 10.0 or signf(dx_en) == float(facing)):
+					if dz_en <= 11.0 and absf(dx_en) <= 20.0 and (absf(dx_en) <= 10.0 or signf(dx_en) == float(facing)):
 						if absf(dx_en) > 1.0:
 							facing = 1 if dx_en >= 0.0 else -1
 						_enter_front_grab(en, cam_min_x, cam_max_x)
@@ -445,8 +472,21 @@ func _start_move(move_key: String, target_state: State) -> void:
 
 
 func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x: float) -> void:
-	# Allow queuing next combo hit during attack
-	if state == State.ATTACK and input_buf.is_just_pressed(InputBuffer.BIT_B):
+	# Allow Defensive Special (A) emergency cancel out of normal attacks when flanked from behind!
+	if state == State.ATTACK and hp > 8 and input_buf.is_defensive_special_pressed():
+		def_special_connected = false
+		is_vulnerable = false
+		combo_queued = false
+		combo_stage = 0
+		_start_move("defensive_special", State.DEF_SPECIAL)
+		sfx_requested.emit("special_burst")
+		return
+
+	# Allow queuing next combo hit only if player is NOT holding opposite direction to turn around
+	var hx_atk := input_buf.get_horizontal_axis()
+	if state == State.ATTACK and hx_atk == -facing:
+		combo_queued = false
+	elif state == State.ATTACK and not current_move_key.begins_with("weapon_") and current_move_key != "combo_4_finisher" and input_buf.is_just_pressed(InputBuffer.BIT_B):
 		combo_queued = true
 
 	# Forward momentum during Blitz & Offensive Special
@@ -466,22 +506,27 @@ func _step_attack_state(z_min: float, z_max: float, cam_min_x: float, cam_max_x:
 
 		is_vulnerable = true
 		var was_attack := (state == State.ATTACK)
+		var was_finisher := (current_move_key == "combo_4_finisher" or current_move_key.begins_with("weapon_"))
 		var had_hit := not hit_targets_this_swing.is_empty()
 		current_move_key = ""
 		current_move_data = {}
 		hit_targets_this_swing.clear()
 
-		if was_attack and had_hit:
+		if was_attack and had_hit and not was_finisher:
 			combo_stage = (combo_stage + 1) % 4
-			combo_window_timer = 16 # ROM 16-frame combo chain window
-			if combo_queued and combo_stage > 0:
+			combo_window_timer = 14 # ROM combo chain window
+			if combo_queued and combo_stage > 0 and hx_atk != -facing:
 				_start_combo_attack()
 				return
 		elif was_attack:
 			combo_stage = 0
+			combo_window_timer = 0
 
+		# Immediately allow turning around if player was holding opposite direction!
+		if hx_atk != 0:
+			facing = hx_atk
 		state = State.IDLE
-		play_anim(0x00, true, true)
+		play_anim(ANIM_IDLE, true, true)
 
 
 func _enter_front_grab(enemy: Node, cam_min_x: float = 0.0, cam_max_x: float = 99999.0) -> void:
@@ -518,16 +563,25 @@ func _step_grab_state(_enemies: Array) -> void:
 		_release_grab_cleanly()
 		return
 
-	# Allow walking away cleanly to let go (hold opposite direction 10f or up/down 14f)
+	# Emergency Defensive Special (A) breaks out of grab immediately with invulnerability!
+	if hp > 8 and input_buf.is_defensive_special_pressed():
+		_release_grab_cleanly()
+		def_special_connected = false
+		is_vulnerable = false
+		_start_move("defensive_special", State.DEF_SPECIAL)
+		sfx_requested.emit("special_burst")
+		return
+
+	# Crisp walk-away release (just ~4 frames holding away or ~5 frames up/down — never trapped!)
 	var hx_away := input_buf.get_horizontal_axis()
 	var vz_away := input_buf.get_vertical_axis()
 	if hx_away == -facing:
 		grab_away_frames += 2
 	elif vz_away != 0:
-		grab_away_frames += 1
+		grab_away_frames += 2
 	else:
 		grab_away_frames = maxi(0, grab_away_frames - 1)
-	if grab_away_frames >= 16:
+	if grab_away_frames >= 8:
 		_release_grab_cleanly()
 		return
 
@@ -601,22 +655,33 @@ func get_active_hitbox() -> Dictionary:
 	if current_move_data.is_empty():
 		return {}
 	var hbs: Array = current_move_data.get("hitboxes", [])
+	var chosen: Dictionary = {}
 	for h in hbs:
 		var fi := int(h.get("frame_index", -1))
 		if fi == anim_frame_idx:
-			# On multi-hit moves (Combo 4, Blitz, Specials), allow each distinct hitbox frame to land!
 			if hbs.size() > 1 and fi != _last_hitbox_frame_idx:
 				hit_targets_this_swing.clear()
 				_last_hitbox_frame_idx = fi
-			return h
-	# Hold active hitbox during jump kicks until landing
-	if state == State.JUMP_AIR and air_attack_used and not hbs.is_empty():
-		return hbs[0]
-	# Fallback to first hitbox during active mid-frames if exact frame index passed
-	if not hbs.is_empty() and state in [State.ATTACK, State.BLITZ, State.DEF_SPECIAL, State.OFF_SPECIAL, State.BACK_ATTACK]:
-		if anim_frame_idx >= 1 and anim_frame_idx <= maxi(1, int(current_move_data.get("frame_count", 3)) - 1):
-			return hbs[0]
-	return {}
+			chosen = h
+			break
+	if chosen.is_empty():
+		if state == State.JUMP_AIR and air_attack_used and not hbs.is_empty():
+			chosen = hbs[0]
+		elif not hbs.is_empty() and state in [State.ATTACK, State.BLITZ, State.DEF_SPECIAL, State.OFF_SPECIAL, State.BACK_ATTACK]:
+			if anim_frame_idx >= 1 and anim_frame_idx <= maxi(1, int(current_move_data.get("frame_count", 3)) - 1):
+				chosen = hbs[0]
+	if chosen.is_empty():
+		return {}
+	# Enforce authentic SoR2 4-hit combo rhythm: Hits 1-3 stun (no early knockdown on hit 3), Hit 4 ALWAYS knocks down!
+	if current_move_key == "combo_4_finisher":
+		var out := chosen.duplicate()
+		out["knockdown"] = true
+		return out
+	if current_move_key == "combo_3_strike" and char_slug in ["axel", "blaze"]:
+		var out := chosen.duplicate()
+		out["knockdown"] = false
+		return out
+	return chosen
 
 
 func register_hit_landed(target: Object) -> void:
